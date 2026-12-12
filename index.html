@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Margins">
 <meta name="theme-color" content="#F6F1E7">
+<meta name="margins-version" content="2026-12-12.4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -761,8 +762,32 @@ function endDrag(e) {
 app.addEventListener('pointerup', endDrag);
 app.addEventListener('pointercancel', endDrag);
 
+// ---------- self-update: always run the newest version from GitHub ----------
+const VERSION = (document.querySelector('meta[name=margins-version]') || {}).content || '';
+function flushSave() { clearTimeout(saveTimer); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+let checking = false;
+function checkForUpdate() {
+  if (checking || !VERSION || location.protocol !== 'https:') return;
+  checking = true;
+  fetch('./index.html?check=' + Date.now(), { cache: 'no-store' })
+    .then((r) => (r.ok ? r.text() : ''))
+    .then((html) => {
+      const m = html.match(/name="margins-version" content="([^"]+)"/);
+      if (!m || m[1] === VERSION) return;
+      let tried = ''; try { tried = sessionStorage.getItem('margins-tried') || ''; } catch (e) {}
+      if (tried === m[1]) return; // avoid a reload loop if the cache is stubborn
+      try { sessionStorage.setItem('margins-tried', m[1]); sessionStorage.setItem('margins-updated', '1'); } catch (e) {}
+      flushSave();
+      location.replace(location.pathname + '?v=' + encodeURIComponent(m[1]));
+    })
+    .catch(() => {})
+    .then(() => { checking = false; });
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkForUpdate(); else flushSave(); });
 window.addEventListener('pagehide', () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} });
 render();
+checkForUpdate();
+try { if (sessionStorage.getItem('margins-updated') === '1') { sessionStorage.removeItem('margins-updated'); if (!T.locked) toast('Margins updated to the latest version'); } } catch (e) {}
 })();
 </script>
 </body>
