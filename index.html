@@ -66,6 +66,8 @@ textarea.field{font-family:var(--serif);font-size:17px;line-height:1.5;resize:no
 .hl{display:flex;gap:14px;padding:22px 0;border-bottom:1px solid var(--line)}
 .hl-text{margin:0;font-family:var(--serif);font-size:21px;line-height:1.62;border-radius:4px;-webkit-user-select:text;user-select:text}
 .hl.speaking .hl-text{background:var(--mark)}
+.hl-note{margin:10px 0 0;padding-left:14px;border-left:2px solid var(--accent);font-family:var(--serif);font-style:italic;font-size:17px;line-height:1.5;color:var(--soft)}
+.hl-note span{font-family:var(--sans);font-style:normal;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-right:6px}
 .hl-actions{display:flex;gap:8px;margin-top:12px;align-items:center}
 .check{flex-shrink:0;width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--on);display:flex;align-items:center;justify-content:center;padding:0}
 .check.on{background:var(--accent);border-color:var(--accent)}
@@ -147,7 +149,7 @@ function defaults() {
 }
 let S;
 try { S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) { S = defaults(); }
-const T = { locked: true, selecting: false, selected: {}, pending: null, toast: null, listening: false, showOther: false,
+const T = { confirmBook: null, locked: true, selecting: false, selected: {}, pending: null, toast: null, listening: false, showOther: false,
   confirmDelete: false, exportMsg: '', exportFile: null, importMsg: '', paste: { text: '', title: '', author: '' },
   seconds: 900, running: false, timer: null, speaking: null, rate: 1, voices: [], voiceURI: '' };
 
@@ -193,19 +195,52 @@ function renderToast() {
 
 // ---------- markdown import ----------
 function parseMd(txt, bid) {
-  let title = 'Untitled book', author = '', section = '';
-  const hs = [];
-  String(txt).split(/\r?\n/).forEach((l) => {
-    const s = l.trim();
-    if (!s) return;
-    if (/^#\s/.test(s)) { const p = s.slice(2).split(/\s+by\s+/); title = p[0].trim(); author = (p.slice(1).join(' by ') || '').trim(); return; }
-    if (/^#{2,}\s/.test(s)) { section = s.replace(/^#+\s/, ''); return; }
-    if (/^(URL|Author|Full Title|Category|Document Tags|Highlights first synced|Highlights last synced):/i.test(s)) return;
-    if (/^[-*_]{3,}$/.test(s) || /^!\[/.test(s)) return;
-    const text = s.replace(/^[-*]\s+/, '').replace(/\s*\(\[Location[^\]]*\]\([^)]*\)\)\s*$/i, '').replace(/\s*\(\[View Highlight\]\([^)]*\)\)\s*$/i, '').replace(/\s*\(\[Page[^\]]*\]\([^)]*\)\)\s*$/i, '');
-    if (!text || /^(Tags|Note):/i.test(text)) return;
-    hs.push({ id: bid + '-' + hs.length, text: text, section: section || 'Highlights' });
+  const lines = String(txt).split(/\r?\n/);
+  const META = /^(URL|Author|Full Title|Category|Document Tags|Summary|Published Date|Highlights first synced|Highlights last synced)\s*:/i;
+  const NOTE = /^(?:[-*]\s+)?\*{0,2}Note\*{0,2}\s*:\s*\*{0,2}\s*(.*)$/i;
+  const TAGS = /^(?:[-*]\s+)?\*{0,2}Tags\*{0,2}\s*:/i;
+  // Readwise exports put each highlight on a "- " bullet; Reader-style exports separate highlights with blank lines.
+  let inMeta = false;
+  const bullet = lines.some((l) => {
+    if (/^#{2,}\s/.test(l.trim())) inMeta = /^#+\s+metadata\s*$/i.test(l.trim());
+    return !inMeta && /^-\s+\S/.test(l) && !META.test(l.replace(/^-\s+/, '')) && !NOTE.test(l) && !TAGS.test(l);
   });
+  let title = 'Untitled book', author = '', section = '', cur = null, inNote = false, noteTo = null;
+  inMeta = false;
+  const hs = [];
+  const clean = (t) => t.replace(/&#(\d+);/g, (m, n) => String.fromCharCode(Number(n))).replace(/&amp;/g, '&').replace(/\s*\(\[(?:Location|Page|View Highlight)[^\]]*\]\([^)]*\)\)/gi, '').replace(/\s+/g, ' ').trim();
+  const push = () => {
+    if (cur) {
+      const text = clean(cur.text);
+      if (text) hs.push({ id: bid + '-' + hs.length, text: text, section: cur.section || 'Highlights', note: clean(cur.note) });
+    }
+    cur = null; inNote = false;
+  };
+  lines.forEach((raw) => {
+    const s = raw.trim();
+    if (!s) { if (!bullet) { push(); noteTo = null; } return; }
+    if (/^#\s/.test(s)) { push(); const p = s.slice(2).split(/\s+by\s+/); title = p[0].trim(); author = (p.slice(1).join(' by ') || '').trim(); return; }
+    if (/^#{2,}\s/.test(s)) { push(); section = s.replace(/^#+\s/, ''); inMeta = /^metadata$/i.test(section.trim()); return; }
+    const am = s.replace(/^-\s+/, '').match(/^Author\s*:\s*(.+)$/i);
+    if (am && (inMeta || !cur)) { if (!author) author = am[1].replace(/\[\[|\]\]/g, '').trim(); return; }
+    if (inMeta || /^!\[/.test(s) || /^[-*_]{3,}$/.test(s)) return;
+    const atTop = raw === raw.trimStart();
+    if (atTop && META.test(s.replace(/^-\s+/, '')) && (!cur || /^-\s+/.test(raw))) return;
+    const nm = s.match(NOTE);
+    if (nm) { if (cur) { cur.note += (cur.note ? ' ' : '') + nm[1]; inNote = true; } else if (hs.length) { noteTo = hs[hs.length - 1]; noteTo.note = clean((noteTo.note ? noteTo.note + ' ' : '') + nm[1]); } return; }
+    if (TAGS.test(s)) { inNote = false; noteTo = null; return; }
+    if (bullet) {
+      if (/^-\s+/.test(raw)) { push(); cur = { text: s.replace(/^-\s+/, ''), note: '', section: section }; return; }
+      if (!cur || /^[*•¢·]$/.test(s)) return;
+      if (inNote) cur.note += ' ' + s; else cur.text += ' ' + s;
+    } else {
+      if (noteTo) { noteTo.note = clean(noteTo.note + ' ' + s); return; }
+      if (!cur) cur = { text: s, note: '', section: section };
+      else if (inNote) cur.note += ' ' + s;
+      else cur.text += ' ' + s;
+    }
+  });
+  push();
   return { id: bid, title: title, author: author, highlights: hs };
 }
 function importText(txt, name) {
@@ -382,7 +417,11 @@ function viewLibrary() {
     const meta = b.highlights.length + ' highlights · ' + b.highlights.filter((h) => inH[h.id]).length + ' in prompts' + (del ? ' · ' + del + ' deleted' : '');
     return '<article class="card book"><div class="cover" aria-hidden="true">' + esc((b.title || '?').replace(/^(A|An|The)\s+/i, '').charAt(0)) + '</div>'
       + '<div style="flex:1;min-width:0"><h2 class="h2" style="font-size:21px">' + esc(b.title) + '</h2><p class="muted" style="margin:4px 0 0;font-size:14px">' + esc(b.author || 'Unknown author') + '</p><p class="muted" style="margin:8px 0 0;font-size:13px">' + meta + '</p></div>'
-      + '<button class="btn" data-act="openBook" data-id="' + b.id + '">Read</button></article>';
+      + '<div style="display:flex;flex-direction:column;gap:8px;align-items:stretch">'
+      + (T.confirmBook === b.id
+        ? '<span style="font-size:13px;max-width:200px">Remove this book and its highlights from Margins? Prompts and drafts stay.</span><button class="btn sm danger" data-act="removeBook" data-id="' + b.id + '">Remove book</button><button class="btn sm" data-act="cancelBook">Cancel</button>'
+        : '<button class="btn" data-act="openBook" data-id="' + b.id + '">Read</button><button class="btn sm ghost" data-act="askBook" data-id="' + b.id + '">Remove</button>')
+      + '</div></article>';
   }).join('');
   return '<section class="pane"><div style="padding:36px 40px 100px;display:flex;flex-direction:column;gap:20px;max-width:860px">'
     + '<div><h1 class="h1">Library</h1><p class="muted" style="margin:8px 0 0;font-size:15px;line-height:1.55;max-width:560px">Import a book’s highlights as a Readwise Markdown export. Importing the same book again adds only new highlights; anything you deleted stays deleted.</p></div>'
@@ -410,7 +449,7 @@ function viewRead() {
     const sel = !!T.selected[h.id], ih = !!inH[h.id];
     return head + '<article class="hl' + (T.speaking === h.id ? ' speaking' : '') + '" data-hl="' + h.id + '">'
       + (T.selecting ? '<button class="check' + (sel ? ' on' : '') + '" role="checkbox" aria-checked="' + sel + '" aria-label="Select highlight" data-act="toggleSel" data-id="' + h.id + '">' + ICON.tick + '</button>' : '')
-      + '<div style="flex:1;min-width:0"><p class="hl-text">' + esc(h.text) + '</p><div class="hl-actions">'
+      + '<div style="flex:1;min-width:0"><p class="hl-text">' + esc(h.text) + '</p>' + (h.note ? '<p class="hl-note"><span>Your note</span> ' + esc(h.note) + '</p>' : '') + '<div class="hl-actions">'
       + (T.showOther ? '<button class="btn sm pill" data-act="speakOne" data-id="' + h.id + '">Listen</button>' : '')
       + '<button class="btn sm pill' + (ih ? ' on' : '') + '" aria-pressed="' + ih + '" data-act="togglePrompt" data-id="' + h.id + '">' + (ih ? '✓ In prompts' : 'Add to prompts') + '</button>'
       + '<button class="btn sm icon pill" style="margin-left:auto;color:var(--soft)" aria-label="Delete highlight" data-act="delOne" data-id="' + h.id + '">' + ICON.bin + '</button>'
@@ -556,6 +595,15 @@ app.addEventListener('click', (e) => {
     case 'go': go(id); break;
     case 'theme': S.theme = S.theme === 'paper' ? 'night' : 'paper'; save(); render(); break;
     case 'undo': if (T.toast && T.toast.snap) { Object.assign(S, T.toast.snap); T.toast = null; save(); render(); } break;
+    case 'askBook': T.confirmBook = id; render(); break;
+    case 'cancelBook': T.confirmBook = null; render(); break;
+    case 'removeBook': {
+      const gone = S.books.find((x) => x.id === id);
+      S.books = S.books.filter((x) => x.id !== id);
+      if (S.activeBook === id) S.activeBook = S.books[0] ? S.books[0].id : null;
+      T.confirmBook = null; T.importMsg = ''; save(); render();
+      toast('Removed ' + (gone ? gone.title : 'book') + '. Import it again to bring it back.'); break;
+    }
     case 'openBook': S.activeBook = id; S.section = 'all'; go('read'); break;
     case 'addPasted': {
       const q = T.paste.text.trim(); if (!q) { toast('Paste a highlight first.'); return; }
