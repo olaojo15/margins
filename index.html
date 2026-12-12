@@ -408,7 +408,7 @@ function header() {
   const tabs = [['library', 'Library'], ['read', 'Read'], ['write', 'Write'], ['draft', 'Draft']]
     .map(([k, l]) => '<button class="tab' + (S.screen === k ? ' on' : '') + '" data-act="go" data-id="' + k + '"' + (S.screen === k ? ' aria-current="page"' : '') + '>' + l + '</button>').join('');
   return '<header class="top"><div style="display:flex;align-items:center;gap:24px"><div class="brand">Margins</div><nav class="nav" aria-label="Views">' + tabs + '</nav></div>'
-    + '<div class="top-right"><span id="words" class="hide-narrow">' + wordsToday() + ' words today</span><button class="btn" data-act="theme">' + (S.theme === 'paper' ? 'Night look' : 'Paper look') + '</button></div></header>';
+    + '<div class="top-right"><span id="words" class="hide-narrow">' + wordsToday() + ' words today</span><button class="btn" data-act="theme">' + (S.theme === 'paper' ? 'Night look' : 'Paper look') + '</button><button class="btn ghost" data-act="lock" title="Lock Margins and ask for the passcode next time">Lock</button></div></header>';
 }
 function viewLibrary() {
   const inH = {}; S.holder.forEach((p) => { inH[p.id] = true; });
@@ -536,6 +536,7 @@ function viewLock() {
     + '<p class="muted" style="margin:0 0 6px;font-size:15px;line-height:1.5">' + (has ? 'Enter your passcode.' : 'Create a passcode for this device. Your notes and drafts stay on this device only.') + '</p>'
     + '<label class="sr" for="pc1">Passcode</label><input id="pc1" class="field" type="password" inputmode="numeric" placeholder="Passcode" style="text-align:center;font-size:20px;min-height:52px" required>'
     + (has ? '' : '<label class="sr" for="pc2">Confirm passcode</label><input id="pc2" class="field" type="password" inputmode="numeric" placeholder="Confirm passcode" style="text-align:center;font-size:20px;min-height:52px" required>')
+    + '<label style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;min-height:44px" class="muted"><input id="remember" type="checkbox" checked style="width:20px;height:20px">Keep me signed in on this device</label>'
     + '<p id="lockMsg" style="margin:0;min-height:20px;font-size:14px;color:var(--danger)"></p><button class="btn primary" type="submit" style="min-height:52px">' + (has ? 'Unlock' : 'Set passcode') + '</button></form></div>';
 }
 
@@ -564,6 +565,19 @@ async function hash(code, salt) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + code));
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
+function unlock() {
+  T.locked = false;
+  try {
+    sessionStorage.setItem('margins-open', '1');
+    const r = document.getElementById('remember');
+    if (r && r.checked) localStorage.setItem('margins-remember', '1'); else localStorage.removeItem('margins-remember');
+  } catch (er) {}
+  render();
+}
+function lockNow() {
+  try { localStorage.removeItem('margins-remember'); sessionStorage.removeItem('margins-open'); } catch (er) {}
+  stopSpeech(); T.locked = true; T.listening = false; render();
+}
 app.addEventListener('submit', async (e) => {
   if (e.target.id !== 'lockForm') return;
   e.preventDefault();
@@ -573,7 +587,7 @@ app.addEventListener('submit', async (e) => {
   if (!window.crypto || !crypto.subtle) { msg.textContent = 'Open this page over https (GitHub Pages) to use a passcode.'; return; }
   if (stored) {
     const rec = JSON.parse(stored);
-    if (await hash(c1, rec.salt) === rec.hash) { T.locked = false; try { sessionStorage.setItem('margins-open', '1'); } catch (er) {} render(); }
+    if (await hash(c1, rec.salt) === rec.hash) unlock();
     else { msg.textContent = 'That passcode doesn’t match.'; document.getElementById('pc1').value = ''; }
   } else {
     const c2 = document.getElementById('pc2').value.trim();
@@ -581,10 +595,10 @@ app.addEventListener('submit', async (e) => {
     if (c1 !== c2) { msg.textContent = 'The two passcodes don’t match.'; return; }
     const salt = uid();
     localStorage.setItem(PASS, JSON.stringify({ salt: salt, hash: await hash(c1, salt) }));
-    T.locked = false; try { sessionStorage.setItem('margins-open', '1'); } catch (er) {} render();
+    unlock();
   }
 });
-try { if (sessionStorage.getItem('margins-open') === '1' && localStorage.getItem(PASS)) T.locked = false; } catch (e) {}
+try { if (localStorage.getItem(PASS) && (sessionStorage.getItem('margins-open') === '1' || localStorage.getItem('margins-remember') === '1')) T.locked = false; } catch (e) {}
 
 // ---------- events ----------
 app.addEventListener('click', (e) => {
@@ -593,6 +607,7 @@ app.addEventListener('click', (e) => {
   const b = book();
   switch (act) {
     case 'go': go(id); break;
+    case 'lock': lockNow(); break;
     case 'theme': S.theme = S.theme === 'paper' ? 'night' : 'paper'; save(); render(); break;
     case 'undo': if (T.toast && T.toast.snap) { Object.assign(S, T.toast.snap); T.toast = null; save(); render(); } break;
     case 'askBook': T.confirmBook = id; render(); break;
