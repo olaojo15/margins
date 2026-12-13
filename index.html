@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Margins">
 <meta name="theme-color" content="#F6F1E7">
-<meta name="margins-version" content="2026-12-13.1">
+<meta name="margins-version" content="2026-12-13.2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -346,6 +346,7 @@ function nvWorkerSource() {
     + "} catch (err) { self.postMessage({ type: 'error', id: m.id, message: String((err && err.message) || err) }); } };";
 }
 function nvLoad() {
+  if (isIOS) return; // too large for iPad and iPhone Safari: it crashed the iPad (13 Dec)
   if (NV.state === 'loading' || NV.state === 'ready') return;
   NV.state = 'loading'; NV.pct = 0;
   nvSet('Downloading the natural voice… (one time only)');
@@ -580,7 +581,8 @@ function viewRead() {
     + '<div class="toolbar"><button class="btn primary pill" data-act="listen">' + ICON.speaker + 'Listen with Siri voice</button><span class="muted hide-narrow" style="font-size:13px">or select any passage and tap Speak</span>'
     + '<button class="btn pill' + (T.showNatural ? ' on' : '') + '" style="margin-left:auto" aria-expanded="' + T.showNatural + '" data-act="toggleNatural">Natural voice (beta)</button>'
     + '<button class="btn link" style="min-height:44px" aria-expanded="' + T.showOther + '" data-act="toggleOther">' + (T.showOther ? 'Hide back-up voices' : 'Back-up voices') + '</button></div>'
-    + (T.showNatural ? '<div class="backup">'
+    + (T.showNatural && isIOS ? '<div class="backup"><span style="font-size:13px;line-height:1.5;width:100%">The natural voice isn’t available on iPad or iPhone: the voice model needs more memory than Safari allows here, and it crashed the iPad. Use <strong>Listen with Siri voice</strong>. A free cloud voice that works on iPad is the next option being considered.</span></div>' : '')
+    + (T.showNatural && !isIOS ? '<div class="backup">'
       + '<span class="muted" style="font-size:12px;width:100%">Natural voice runs on this device, with no account and nothing sent anywhere. The first time, it downloads a voice model (about 300 MB, or about 90 MB on devices without graphics acceleration); after that it starts in a couple of seconds.</span>'
       + (NV.state === 'ready'
         ? '<button class="btn sm pill primary" data-act="nvAll">Play all</button><button class="btn sm pill ghost" data-act="nvStop">Stop</button><button class="btn sm pill ghost" aria-label="Change reading speed" data-act="nvRate">' + (S.nvRate || 1) + '×</button><label class="sr" for="nvVoice">Natural voice</label><select id="nvVoice" class="field" style="width:auto;max-width:260px;min-height:40px;padding:0 10px;font-size:13px" data-field="nvVoice">' + NV_VOICES.map(([k, l]) => '<option value="' + k + '"' + ((S.nvVoice || 'af_heart') === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>'
