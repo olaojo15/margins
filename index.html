@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Margins">
 <meta name="theme-color" content="#F6F1E7">
-<meta name="margins-version" content="2026-12-13.3">
+<meta name="margins-version" content="2026-12-13.4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -150,7 +150,7 @@ function defaults() {
 }
 let S;
 try { S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) { S = defaults(); }
-const T = { showAzure: false, azDraft: { key: '', region: 'uksouth' }, storageInfo: '', showNatural: false, nvStatus: '', confirmBook: null, locked: true, selecting: false, selected: {}, pending: null, toast: null, listening: false, showOther: false,
+const T = { showAzure: false, azDraft: { key: '', region: 'uksouth' }, storageInfo: '', confirmBook: null, locked: true, selecting: false, selected: {}, pending: null, toast: null, listening: false, showOther: false,
   confirmDelete: false, exportMsg: '', exportFile: null, importMsg: '', paste: { text: '', title: '', author: '' },
   seconds: 900, running: false, timer: null, speaking: null, rate: 1, voices: [], voiceURI: '' };
 
@@ -290,89 +290,15 @@ function deleteHighlights(ids) {
   save(); render(); toast(ids.length === 1 ? 'Highlight deleted' : ids.length + ' highlights deleted', sn);
 }
 
-// ---------- speech (back-up voices only) ----------
-function loadVoices() {
-  try {
-    const vs = speechSynthesis.getVoices().filter((v) => /^en/i.test(v.lang));
-    if (!vs.length) return;
-    const score = (v) => (/premium/i.test(v.name) ? 4 : 0) + (/enhanced/i.test(v.name) ? 3 : 0) + (/en-GB/i.test(v.lang) ? 2 : 0) + (v.default ? 1 : 0);
-    T.voices = vs.map((v) => ({ uri: v.voiceURI, label: v.name + ' (' + v.lang + ')' }));
-    if (!T.voiceURI) T.voiceURI = vs.slice().sort((a, b) => score(b) - score(a))[0].voiceURI;
-  } catch (e) {}
-}
-try { loadVoices(); speechSynthesis.addEventListener('voiceschanged', () => { loadVoices(); if (T.showOther) render(); }); } catch (e) {}
+// ---------- speech ----------
 function markSpeaking(id) {
   document.querySelectorAll('.hl.speaking').forEach((n) => n.classList.remove('speaking'));
   if (id) { const n = document.querySelector('[data-hl="' + id + '"]'); if (n) n.classList.add('speaking'); }
 }
-function speak(items) {
-  let synth; try { synth = window.speechSynthesis; } catch (e) {}
-  if (!synth || typeof SpeechSynthesisUtterance === 'undefined') { toast('Back-up voices are not available on this device.'); return; }
-  synth.cancel();
-  const voice = synth.getVoices().find((v) => v.voiceURI === T.voiceURI);
-  items.forEach((it, i) => {
-    const u = new SpeechSynthesisUtterance(it.text);
-    if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-GB';
-    u.rate = T.rate;
-    u.onstart = () => { T.speaking = it.id; markSpeaking(it.id); };
-    if (i === items.length - 1) u.onend = () => { T.speaking = null; markSpeaking(null); };
-    synth.speak(u);
-  });
-}
-function stopSpeech() { try { speechSynthesis.cancel(); } catch (e) {} T.speaking = null; markSpeaking(null); nvStop(); }
+function stopSpeech() { T.speaking = null; markSpeaking(null); nvStop(); }
 
-// ---------- natural voice (Kokoro, runs on this device) ----------
-const KOKORO_URL = 'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js';
-const NV_VOICES = [
-  ['af_heart', 'Heart · American · best quality'], ['af_bella', 'Bella · American'], ['bf_emma', 'Emma · British'],
-  ['bm_george', 'George · British'], ['bm_fable', 'Fable · British'], ['am_michael', 'Michael · American'], ['am_fenrir', 'Fenrir · American']
-];
-const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const NV = { worker: null, state: 'idle', pct: 0, device: '', genId: 0, pending: new Map(), audio: null, session: 0, url: null };
-function nvSet(msg) { T.nvStatus = msg; const el = document.getElementById('nvStatus'); if (el) el.textContent = msg; }
-function nvWorkerSource() {
-  return "let tts = null;\n"
-    + "self.onmessage = async (e) => { const m = e.data; try {\n"
-    + "  if (m.type === 'load') {\n"
-    + "    const mod = await import('" + KOKORO_URL + "');\n"
-    + "    let device = 'wasm', dtype = 'q8';\n"
-    + "    if (m.allowGpu && self.navigator && self.navigator.gpu) { try { const a = await self.navigator.gpu.requestAdapter(); if (a) { device = 'webgpu'; dtype = 'fp32'; } } catch (er) {} }\n"
-    + "    tts = await mod.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', { dtype: dtype, device: device, progress_callback: (p) => { if (p && p.status === 'progress' && /onnx/.test(p.file || '')) self.postMessage({ type: 'progress', pct: p.progress }); } });\n"
-    + "    self.postMessage({ type: 'ready', device: device });\n"
-    + "  } else if (m.type === 'gen') {\n"
-    + "    const a = await tts.generate(m.text, { voice: m.voice, speed: m.speed });\n"
-    + "    self.postMessage({ type: 'audio', id: m.id, audio: a.audio, rate: a.sampling_rate }, [a.audio.buffer]);\n"
-    + "  }\n"
-    + "} catch (err) { self.postMessage({ type: 'error', id: m.id, message: String((err && err.message) || err) }); } };";
-}
-function nvLoad() {
-  if (isIOS) return; // too large for iPad and iPhone Safari: it crashed the iPad (13 Dec)
-  if (NV.state === 'loading' || NV.state === 'ready') return;
-  NV.state = 'loading'; NV.pct = 0;
-  nvSet('Downloading the natural voice… (one time only)');
-  try {
-    const blobUrl = URL.createObjectURL(new Blob([nvWorkerSource()], { type: 'text/javascript' }));
-    NV.worker = new Worker(blobUrl, { type: 'module' });
-  } catch (e) { NV.state = 'error'; nvSet('This device can’t run the natural voice. Use Listen with Siri voice instead.'); render(); return; }
-  NV.worker.onmessage = (e) => {
-    const m = e.data;
-    if (m.type === 'progress') { NV.pct = Math.max(NV.pct, Math.round(m.pct || 0)); nvSet('Downloading the natural voice… ' + NV.pct + '% (one time only)'); }
-    else if (m.type === 'ready') { NV.state = 'ready'; NV.device = m.device; S.nvEnabled = true; save(); nvSet(m.device === 'webgpu' ? 'Natural voice ready' : 'Natural voice ready (slow mode: this device has no graphics acceleration, so expect pauses)'); render(); }
-    else if (m.type === 'audio') { const p = NV.pending.get(m.id); if (p) { NV.pending.delete(m.id); p.res({ audio: m.audio, rate: m.rate }); } }
-    else if (m.type === 'error') {
-      if (m.id && NV.pending.has(m.id)) { const p = NV.pending.get(m.id); NV.pending.delete(m.id); p.rej(new Error(m.message)); }
-      else { NV.state = 'error'; nvSet('The natural voice couldn’t start on this device (' + m.message + '). Use Listen with Siri voice instead.'); render(); }
-    }
-  };
-  NV.worker.onerror = (e) => { NV.state = 'error'; nvSet('The natural voice couldn’t start on this device. Use Listen with Siri voice instead.'); render(); };
-  NV.worker.postMessage({ type: 'load', allowGpu: true });
-}
-function nvGen(text) {
-  return new Promise((res, rej) => {
-    const id = ++NV.genId; NV.pending.set(id, { res: res, rej: rej });
-    NV.worker.postMessage({ type: 'gen', id: id, text: text, voice: S.nvVoice || 'af_heart', speed: S.nvRate || 1 });
-  });
-}
+// ---------- shared audio player (used by the Microsoft voice) ----------
+const NV = { worker: null, audio: null, session: 0, audioDone: null };
 function splitForSpeech(text) {
   const sents = String(text).match(/[^.!?…]+[.!?…]+["'”’)\]]*\s*|[^.!?…]+$/g) || [text];
   const out = []; let cur = '';
@@ -407,7 +333,6 @@ function playUrl(url, session) {
 function nvStop() {
   NV.session++;
   if (NV.audio) { try { NV.audio.pause(); } catch (e) {} if (NV.audioDone) { const d = NV.audioDone; NV.audioDone = null; d(); } }
-  if (NV.state === 'ready') nvSet('Natural voice ready');
   if (azCreds()) azSet('Microsoft voice ready');
 }
 // Plays highlights piece by piece, preparing the next piece while the current one plays.
@@ -436,11 +361,6 @@ async function playChunks(items, makeUrl, setMsg, doneMsg) {
   }
   markSpeaking(null); setMsg(doneMsg);
 }
-function nvSpeak(items) {
-  if (NV.state !== 'ready') { nvLoad(); toast('Getting the natural voice ready first'); return; }
-  playChunks(items, (t) => nvGen(t).then((a) => wavUrl(a.audio, a.rate)).catch((e) => { throw new Error('Couldn’t read that passage (' + e.message + ')'); }), nvSet, 'Natural voice ready');
-}
-
 // ---------- Microsoft voice (Azure Speech, free tier; key kept on this device only) ----------
 const AZ_KEY = 'margins-azure';
 const AZ_VOICES = [
@@ -464,8 +384,9 @@ function azUrl(text) {
     body: ssml
   }).catch(() => { throw new Error('Couldn’t reach Microsoft. Check your connection and that the region matches your Speech resource.'); })
     .then((r) => {
-      if (r.status === 401 || r.status === 403) throw new Error('Microsoft didn’t accept the key. Check the key and region, or remove the key and add it again.');
-      if (r.status === 429) throw new Error('Microsoft says the free limit has been reached for now. Try again later, or use Listen with Siri voice.');
+      if (r.status === 401) throw new Error('Microsoft didn’t accept the key. Check the key and region, or remove the key and add it again.');
+      if (r.status === 403) throw new Error('Microsoft refused the request. If it was working before, this month’s free allowance is probably used up: tap Siri voice to keep listening.');
+      if (r.status === 429) throw new Error('Microsoft’s free limit has been reached for now. Tap Siri voice to keep listening.');
       if (!r.ok) throw new Error('Microsoft returned an error (' + r.status + ').');
       return r.blob();
     })
@@ -488,15 +409,16 @@ function cacheBytes() {
 function mb(n) { return n >= 1e6 ? Math.round(n / 1e6) + ' MB' : n > 0 ? '< 1 MB' : '0 MB'; }
 function updateStorageInfo() {
   cacheBytes().then((c) => {
-    T.storageInfo = c.names.length ? 'Downloaded voice files on this device: about ' + mb(c.bytes) + '.' : 'No downloaded voice files on this device.';
+    T.storageInfo = c.names.length ? 'Old natural-voice files are still stored on this device: about ' + mb(c.bytes) + '. You can remove them; your notes and drafts are not affected.' : 'No downloaded voice files on this device.';
     T.hasVoiceFiles = c.names.length > 0;
     const el = document.getElementById('storageInfo'); if (el) el.textContent = T.storageInfo;
     const b = document.getElementById('clearVoiceBtn'); if (b) b.disabled = !T.hasVoiceFiles;
+    const card = document.getElementById('storageCard'); if (card) card.style.display = T.hasVoiceFiles ? 'flex' : 'none';
   }).catch(() => {});
 }
 function clearVoiceFiles() {
   if (NV.worker) { try { NV.worker.terminate(); } catch (e) {} NV.worker = null; }
-  NV.state = 'idle'; S.nvEnabled = false; save();
+  S.nvEnabled = false; save();
   cacheBytes().then((c) => Promise.all(c.names.map((n) => caches.delete(n))).then(() => c))
     .then((c) => { toast('Removed downloaded voice files (about ' + mb(c.bytes) + '). Your notes and drafts are untouched.'); updateStorageInfo(); })
     .catch(() => toast('Couldn’t remove the voice files.'));
@@ -610,7 +532,7 @@ function viewLibrary() {
     + '<label class="btn primary" style="position:relative;align-self:flex-start;overflow:hidden">' + ICON.upload + 'Import Markdown file<input id="fileIn" type="file" multiple style="position:absolute;inset:0;opacity:0;cursor:pointer"></label>'
     + (T.importMsg ? '<p style="margin:-6px 0 0;font-size:14px;color:var(--accent)">' + esc(T.importMsg) + '</p>' : '')
     + (books || '<p class="muted" style="font-size:15px;line-height:1.6">No books yet. Export a book’s highlights from Readwise as Markdown, save the file to Files, then tap Import.</p>')
-    + '<div class="card" style="margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:12px"><div style="flex:1;min-width:240px"><h2 class="h2" style="font-size:19px">Storage on this device</h2><p id="storageInfo" class="muted" style="margin:6px 0 0;font-size:14px">' + esc(T.storageInfo || 'Checking…') + '</p></div><button id="clearVoiceBtn" class="btn" data-act="clearVoice"' + (T.hasVoiceFiles ? '' : ' disabled') + '>Remove downloaded voice files</button></div>'
+    + '<div id="storageCard" class="card" style="margin-top:12px;display:' + (T.hasVoiceFiles ? 'flex' : 'none') + ';flex-wrap:wrap;align-items:center;gap:12px"><div style="flex:1;min-width:240px"><h2 class="h2" style="font-size:19px">Storage on this device</h2><p id="storageInfo" class="muted" style="margin:6px 0 0;font-size:14px">' + esc(T.storageInfo || 'Checking…') + '</p></div><button id="clearVoiceBtn" class="btn" data-act="clearVoice"' + (T.hasVoiceFiles ? '' : ' disabled') + '>Remove downloaded voice files</button></div>'
     + '</div></section>'
     + '<aside class="side right"><h2 class="h2">Paste a single highlight</h2><p class="muted" style="margin:0;font-size:14px;line-height:1.5">Readwise only shares one highlight as an image card, so paste its text here. It goes straight into your prompt holder in Write.</p>'
     + '<div><label class="label" for="pq">Highlight</label><textarea id="pq" class="field" rows="4" data-field="pasteText" placeholder="Paste the quote…">' + esc(T.paste.text) + '</textarea></div>'
@@ -633,38 +555,30 @@ function viewRead() {
     return head + '<article class="hl' + (T.speaking === h.id ? ' speaking' : '') + '" data-hl="' + h.id + '">'
       + (T.selecting ? '<button class="check' + (sel ? ' on' : '') + '" role="checkbox" aria-checked="' + sel + '" aria-label="Select highlight" data-act="toggleSel" data-id="' + h.id + '">' + ICON.tick + '</button>' : '')
       + '<div style="flex:1;min-width:0"><p class="hl-text">' + esc(h.text) + '</p>' + (h.note ? '<p class="hl-note"><span>Your note</span> ' + esc(h.note) + '</p>' : '') + '<div class="hl-actions">'
-      + (T.showAzure && azCreds() ? '<button class="btn sm pill" data-act="azOne" data-id="' + h.id + '">Listen</button>' : T.showNatural && NV.state === 'ready' ? '<button class="btn sm pill" data-act="nvOne" data-id="' + h.id + '">Listen</button>' : (T.showOther ? '<button class="btn sm pill" data-act="speakOne" data-id="' + h.id + '">Listen</button>' : ''))
+      + (azCreds() ? '<button class="btn sm pill" data-act="azOne" data-id="' + h.id + '">Listen</button>' : '')
       + '<button class="btn sm pill' + (ih ? ' on' : '') + '" aria-pressed="' + ih + '" data-act="togglePrompt" data-id="' + h.id + '">' + (ih ? '✓ In prompts' : 'Add to prompts') + '</button>'
       + '<button class="btn sm icon pill" style="margin-left:auto;color:var(--soft)" aria-label="Delete highlight" data-act="delOne" data-id="' + h.id + '">' + ICON.bin + '</button>'
       + '</div></div></article>';
   }).join('');
   const nSel = Object.keys(T.selected).filter((k) => T.selected[k]).length;
-  const voiceOpts = (T.voices.length ? T.voices : [{ uri: '', label: 'System default voice' }]).map((v) => '<option value="' + esc(v.uri) + '"' + (v.uri === T.voiceURI ? ' selected' : '') + '>' + esc(v.label) + '</option>').join('');
   return '<aside class="side"><div><p style="margin:0;font-family:var(--serif);font-size:20px;line-height:1.25">' + esc(b.title) + '</p><p class="muted" style="margin:6px 0 0;font-size:13px">' + esc(b.author) + '</p></div>'
     + (S.books.length > 1 ? '<label class="sr" for="bookSel">Book</label><select id="bookSel" class="field" data-field="book">' + S.books.map((x) => '<option value="' + x.id + '"' + (x.id === b.id ? ' selected' : '') + '>' + esc(x.title) + '</option>').join('') + '</select>' : '')
     + '<nav aria-label="Sections" style="display:flex;flex-direction:column;gap:2px">' + secs + '</nav>'
     + '<div style="margin-top:auto;padding:16px;border-radius:12px;background:var(--accentSoft);display:flex;flex-direction:column;gap:10px"><p style="margin:0;font-size:14px"><strong>' + S.holder.length + ' of ' + HOLD + '</strong> in your prompt holder</p><button class="btn primary" data-act="go" data-id="write">Go to Write →</button></div></aside>'
     + '<section class="pane" id="readPane"><div class="wrap">'
-    + '<div class="toolbar"><button class="btn primary pill" data-act="listen">' + ICON.speaker + 'Listen with Siri voice</button><span class="muted hide-narrow" style="font-size:13px">or select any passage and tap Speak</span>'
-    + '<button class="btn pill' + (T.showNatural ? ' on' : '') + '" style="margin-left:auto" aria-expanded="' + T.showNatural + '" data-act="toggleNatural">Natural voice (beta)</button>'
-    + '<button class="btn pill' + (T.showAzure ? ' on' : '') + '" aria-expanded="' + T.showAzure + '" data-act="toggleAzure">Microsoft voice</button>'
-    + '<button class="btn link" style="min-height:44px" aria-expanded="' + T.showOther + '" data-act="toggleOther">' + (T.showOther ? 'Hide back-up voices' : 'Back-up voices') + '</button></div>'
-    + (T.showAzure ? '<div class="backup">' + (azCreds()
-        ? '<button class="btn sm pill primary" data-act="azAll">Play all</button><button class="btn sm pill ghost" data-act="nvStop">Stop</button><button class="btn sm pill ghost" aria-label="Change reading speed" data-act="azRate">' + (S.azRate || 1) + '×</button><label class="sr" for="azVoice">Microsoft voice</label><select id="azVoice" class="field" style="width:auto;max-width:240px;min-height:40px;padding:0 10px;font-size:13px" data-field="azVoice">' + AZ_VOICES.map(([k, l]) => '<option value="' + k + '"' + ((S.azVoice || 'en-GB-SoniaNeural') === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select><button class="btn sm link" data-act="azForget">Remove key</button>'
-          + '<span id="azUsage" class="muted" style="font-size:12px;width:100%">' + azUsageText() + '</span>'
-        : '<span style="font-size:13px;line-height:1.5;width:100%">One-time setup: create a free Azure account, add a <strong>Speech</strong> resource on the <strong>Free (F0)</strong> tier, then copy <strong>Key 1</strong> and its <strong>Region</strong> from Keys and Endpoint. The key is stored on this device only.</span>'
+    + (azCreds()
+      ? '<div class="toolbar"><button class="btn primary pill" data-act="azAll">' + ICON.speaker + 'Listen with Microsoft voice</button>'
+        + '<button class="btn sm pill ghost" data-act="nvStop">Stop</button>'
+        + '<button class="btn sm pill ghost" aria-label="Change reading speed" data-act="azRate">' + (S.azRate || 1) + '×</button>'
+        + '<label class="sr" for="azVoice">Microsoft voice</label><select id="azVoice" class="field" style="width:auto;max-width:165px;min-height:44px;padding:0 8px;font-size:14px" data-field="azVoice">' + AZ_VOICES.map(([k, l]) => '<option value="' + k + '"' + ((S.azVoice || 'en-GB-SoniaNeural') === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>'
+        + '<button class="btn pill" style="margin-left:auto" data-act="listen" title="Back-up: your iPad’s Siri voice via Speak Screen">Siri voice</button></div>'
+        + '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:8px"><span id="azStatus" class="muted" style="font-size:13px">' + esc(T.azStatus || '') + '</span><span id="azUsage" class="muted" style="font-size:12px;margin-left:auto">' + azUsageText() + '</span><button class="btn link" style="font-size:12px;min-height:32px" data-act="azForget">Remove key</button></div>'
+      : '<div class="toolbar"><button class="btn primary pill" data-act="listen">' + ICON.speaker + 'Listen with Siri voice</button><span class="muted hide-narrow" style="font-size:13px">or select any passage and tap Speak</span>'
+        + '<button class="btn pill' + (T.showAzure ? ' on' : '') + '" style="margin-left:auto" aria-expanded="' + T.showAzure + '" data-act="toggleAzure">Set up Microsoft voice</button></div>'
+        + (T.showAzure ? '<div class="backup">' + '<span style="font-size:13px;line-height:1.5;width:100%">One-time setup: create a free Azure account, add a <strong>Speech</strong> resource on the <strong>Free (F0)</strong> tier, then copy <strong>Key 1</strong> and its <strong>Region</strong> from Keys and Endpoint. The key is stored on this device only.</span>'
           + '<label class="sr" for="azRegion">Region</label><select id="azRegion" class="field" style="width:auto;min-height:44px;font-size:14px" data-field="azRegionDraft">' + AZ_REGIONS.map(([k, l]) => '<option value="' + k + '"' + (T.azDraft.region === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>'
           + '<label class="sr" for="azKey">Key</label><input id="azKey" class="field" type="password" autocomplete="off" spellcheck="false" placeholder="Paste Key 1" style="flex:1;min-width:200px;min-height:44px" data-field="azKeyDraft" value="' + esc(T.azDraft.key) + '">'
-          + '<button class="btn sm primary" data-act="azSave">Save and test</button>')
-      + '<span id="azStatus" class="muted" style="font-size:13px;width:100%">' + esc(T.azStatus || '') + '</span></div>' : '')
-    + (T.showNatural && isIOS ? '<div class="backup"><span style="font-size:13px;line-height:1.5;width:100%">The natural voice isn’t available on iPad or iPhone: the voice model needs more memory than Safari allows here, and it crashed the iPad. Use <strong>Listen with Siri voice</strong>. A free cloud voice that works on iPad is the next option being considered.</span></div>' : '')
-    + (T.showNatural && !isIOS ? '<div class="backup">'
-      + '<span class="muted" style="font-size:12px;width:100%">Natural voice runs on this device, with no account and nothing sent anywhere. The first time, it downloads a voice model (about 300 MB, or about 90 MB on devices without graphics acceleration); after that it starts in a couple of seconds.</span>'
-      + (NV.state === 'ready'
-        ? '<button class="btn sm pill primary" data-act="nvAll">Play all</button><button class="btn sm pill ghost" data-act="nvStop">Stop</button><button class="btn sm pill ghost" aria-label="Change reading speed" data-act="nvRate">' + (S.nvRate || 1) + '×</button><label class="sr" for="nvVoice">Natural voice</label><select id="nvVoice" class="field" style="width:auto;max-width:260px;min-height:40px;padding:0 10px;font-size:13px" data-field="nvVoice">' + NV_VOICES.map(([k, l]) => '<option value="' + k + '"' + ((S.nvVoice || 'af_heart') === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>'
-        : (NV.state === 'loading' ? '' : '<button class="btn sm pill primary" data-act="nvLoad">' + (NV.state === 'error' ? 'Try again' : (S.nvEnabled ? 'Start natural voice' : 'Download natural voice')) + '</button>'))
-      + '<span id="nvStatus" class="muted" style="font-size:13px;width:100%">' + esc(T.nvStatus) + '</span></div>' : '')
-    + (T.showOther ? '<div class="backup"><span class="muted" style="font-size:12px;width:100%">Back-up voices: the ones Safari lets web pages use. They can’t include Siri voices.</span><button class="btn sm pill" data-act="speakAll">Play all</button><button class="btn sm pill ghost" data-act="stop">Stop</button><button class="btn sm pill ghost" aria-label="Change reading speed" data-act="rate">' + T.rate + '×</button><label class="sr" for="voiceSel">Back-up voice</label><select id="voiceSel" class="field" style="width:auto;max-width:240px;min-height:40px;padding:0 10px;font-size:13px" data-field="voice">' + voiceOpts + '</select></div>' : '')
+          + '<button class="btn sm primary" data-act="azSave">Save and test</button>' + '<span id="azStatus" class="muted" style="font-size:13px;width:100%">' + esc(T.azStatus || '') + '</span></div>' : ''))
     + '<div class="selbar">' + (T.selecting
       ? '<strong style="font-size:14px">' + nSel + ' selected</strong><button class="btn sm" data-act="selectAll">Select all</button><button class="btn sm danger" data-act="delSel"' + (nSel ? '' : ' disabled') + '>Delete selected</button><button class="btn sm ghost" style="margin-left:auto" data-act="selDone">Done</button>'
       : '<button class="btn sm" data-act="selStart">Select</button><span class="muted" style="font-size:13px">' + visible.length + ' highlights</span>') + '</div>'
@@ -833,29 +747,19 @@ app.addEventListener('click', (e) => {
     }
     case 'listen': stopSpeech(); T.listening = true; render(); break;
     case 'closeListen': T.listening = false; render(); break;
-    case 'toggleOther': stopSpeech(); T.showOther = !T.showOther; if (T.showOther) { T.showNatural = false; T.showAzure = false; } loadVoices(); render(); break;
-    case 'toggleAzure': stopSpeech(); T.showAzure = !T.showAzure; if (T.showAzure) { T.showOther = false; T.showNatural = false; if (azCreds()) azSet('Microsoft voice ready'); } render(); break;
+    case 'toggleAzure': stopSpeech(); T.showAzure = !T.showAzure; render(); break;
     case 'azSave': {
       const k = (T.azDraft.key || '').trim(); if (!k) { azSet('Paste your key first.'); return; }
       localStorage.setItem(AZ_KEY, JSON.stringify({ key: k, region: T.azDraft.region || 'uksouth' }));
-      T.azDraft = { key: '', region: T.azDraft.region }; render();
+      T.azDraft = { key: '', region: T.azDraft.region }; T.showAzure = false; render();
       azSpeak([{ id: null, text: 'Margins is ready to read to you.' }]); break;
     }
-    case 'azForget': try { localStorage.removeItem(AZ_KEY); } catch (er) {} nvStop(); T.azStatus = ''; render(); break;
-    case 'azAll': try { speechSynthesis.cancel(); } catch (er) {} azSpeak(b.highlights.filter((h) => S.section === 'all' || h.section === S.section)); break;
-    case 'azOne': try { speechSynthesis.cancel(); } catch (er) {} azSpeak(b.highlights.filter((h) => h.id === id)); break;
+    case 'azForget': try { localStorage.removeItem(AZ_KEY); } catch (er) {} nvStop(); T.azStatus = ''; T.showAzure = false; render(); break;
+    case 'azAll': azSpeak(b.highlights.filter((h) => S.section === 'all' || h.section === S.section)); break;
+    case 'azOne': azSpeak(b.highlights.filter((h) => h.id === id)); break;
     case 'azRate': { const r = [0.8, 1, 1.15, 1.3]; S.azRate = r[(r.indexOf(S.azRate || 1) + 1) % r.length]; save(); render(); break; }
     case 'clearVoice': clearVoiceFiles(); break;
-    case 'toggleNatural': stopSpeech(); T.showNatural = !T.showNatural; if (T.showNatural) { T.showOther = false; T.showAzure = false; if (S.nvEnabled && NV.state === 'idle') nvLoad(); } render(); break;
-    case 'nvLoad': NV.state = NV.state === 'error' ? 'idle' : NV.state; nvLoad(); render(); break;
-    case 'nvAll': try { speechSynthesis.cancel(); } catch (er) {} nvSpeak(b.highlights.filter((h) => S.section === 'all' || h.section === S.section)); break;
-    case 'nvOne': try { speechSynthesis.cancel(); } catch (er) {} nvSpeak(b.highlights.filter((h) => h.id === id)); break;
     case 'nvStop': nvStop(); markSpeaking(null); break;
-    case 'nvRate': { const r = [0.8, 1, 1.15, 1.3]; S.nvRate = r[(r.indexOf(S.nvRate || 1) + 1) % r.length]; save(); render(); break; }
-    case 'speakAll': speak(b.highlights.filter((h) => S.section === 'all' || h.section === S.section)); break;
-    case 'speakOne': speak(b.highlights.filter((h) => h.id === id)); break;
-    case 'stop': stopSpeech(); break;
-    case 'rate': { const r = [0.8, 1, 1.2, 1.5]; T.rate = r[(r.indexOf(T.rate) + 1) % r.length]; render(); break; }
     case 'togglePrompt': {
       if (S.holder.some((p) => p.id === id)) { takeFromHolder(id, false); break; }
       const h = b.highlights.find((x) => x.id === id);
@@ -935,9 +839,7 @@ app.addEventListener('change', (e) => {
     return;
   }
   const f = t.dataset && t.dataset.field;
-  if (f === 'voice') T.voiceURI = t.value;
-  else if (f === 'nvVoice') { S.nvVoice = t.value; save(); }
-  else if (f === 'azVoice') { S.azVoice = t.value; save(); }
+  if (f === 'azVoice') { S.azVoice = t.value; save(); }
   else if (f === 'azRegionDraft') { T.azDraft.region = t.value; }
   else if (f === 'moveTarget') { S.moveTarget = t.value; save(); const mb = document.getElementById('moveBtn'); const cur = curPrompt(); if (mb) mb.disabled = !((cur && (S.promptNotes[cur.id] || '').trim()) && S.moveTarget); }
   else if (f === 'sources') { S.includeSources = t.checked; T.exportFile = null; T.exportMsg = ''; save(); render(); }
