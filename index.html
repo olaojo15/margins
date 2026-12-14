@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Margins">
 <meta name="theme-color" content="#F6F1E7">
-<meta name="margins-version" content="2026-12-14.2">
+<meta name="margins-version" content="2026-12-14.3">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -111,6 +111,7 @@ textarea.field{font-family:var(--serif);font-size:17px;line-height:1.5;resize:no
 .listen-head{flex-shrink:0;display:flex;align-items:flex-start;gap:20px;padding:18px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
 .listen-head .cols{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;font-size:14px;line-height:1.5}
 .listen-body p{margin:0 0 26px;font-family:var(--serif);font-size:23px;line-height:1.65}
+.dpanel-btn{display:inline-flex;align-items:center;gap:8px}
 .lesson-steps{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
 .lstep{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--soft);font-size:14px;font-weight:500}
 .lstep.on{background:var(--accent);border-color:var(--accent);color:var(--on)}
@@ -168,6 +169,7 @@ const ICON = {
   shelf: '<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/></svg>',
   x: '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>',
   upload: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>',
+  panel: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>',
   grip: '<svg aria-hidden="true" width="16" height="22" viewBox="0 0 16 22" fill="currentColor"><circle cx="5" cy="4" r="1.8"/><circle cx="11" cy="4" r="1.8"/><circle cx="5" cy="11" r="1.8"/><circle cx="11" cy="11" r="1.8"/><circle cx="5" cy="18" r="1.8"/><circle cx="11" cy="18" r="1.8"/></svg>'
 };
 
@@ -803,7 +805,7 @@ function viewDaily() {
     return '<button class="lrow' + (on ? ' on' : '') + '" data-act="dLesson" data-id="' + esc(x.id) + '"' + (on ? ' aria-current="true"' : '') + '><span class="dot' + (d ? ' done' : '') + '" aria-hidden="true">' + (d ? ICON.tick : '') + '</span><span style="flex:1;min-width:0"><span style="display:block;font-size:12px;color:var(--soft)">' + esc(x.label) + (d ? ' · done' : '') + '</span>' + esc(x.title) + '</span></button>';
   }).join('');
   const st = streak();
-  const side = '<aside class="side" style="width:300px">'
+  const side = '<aside class="side" style="width:300px" aria-label="Lessons"><div style="display:flex;justify-content:flex-end;margin:-8px -6px -6px 0"><button class="btn sm ghost dpanel-btn" data-act="dPanel" aria-expanded="true" aria-controls="dailyPane">' + ICON.panel + 'Hide lessons</button></div>'
     + (S.daily.packs.length > 1 ? '<label class="sr" for="dPack">Lesson pack</label><select id="dPack" class="field" data-field="dPack">' + S.daily.packs.map((p) => '<option value="' + esc(p.id) + '"' + (p.id === pk.id ? ' selected' : '') + '>' + esc(p.name) + '</option>').join('') + '</select>' : '')
     + '<div><p style="margin:0;font-family:var(--serif);font-size:20px;line-height:1.25">' + esc(pk.name) + '</p><p class="muted" style="margin:6px 0 0;font-size:13px">' + esc([pk.author, pk.book].filter(Boolean).join(' · ')) + '</p><p style="margin:8px 0 0;font-size:13px;color:var(--accent);font-weight:600">' + done + ' of ' + pk.lessons.length + ' done' + (st ? ' · ' + st + '-day streak' : '') + '</p></div>'
     + '<nav aria-label="Lessons" style="display:flex;flex-direction:column;gap:2px">' + rows + '</nav>'
@@ -813,7 +815,9 @@ function viewDaily() {
       ? '<span style="font-size:13px">Remove this pack from Margins? Your craft log stays.</span><div style="display:flex;gap:8px"><button class="btn sm danger" data-act="dRemovePack">Remove pack</button><button class="btn sm" data-act="dCancelPack">Cancel</button></div>'
       : '<button class="btn sm ghost" style="align-self:flex-start" data-act="dAskPack">Remove pack</button>')
     + '</div></aside>';
-  return side + '<section class="pane" id="dailyPane">' + (S.daily.view === 'log' ? viewLog() : viewLesson(pk, l)) + '</section>';
+  const open = !!S.daily.sideOpen;
+  const opener = open ? '' : '<div style="max-width:780px;margin:0 auto;padding:16px 24px 0;display:flex;align-items:center;gap:12px"><button class="btn sm dpanel-btn" data-act="dPanel" aria-expanded="false">' + ICON.panel + 'Lessons</button><span class="muted" style="font-size:13px">' + esc(pk.name) + ' · ' + done + ' of ' + pk.lessons.length + ' done' + (st ? ' · ' + st + '-day streak' : '') + '</span></div>';
+  return (open ? side : '') + '<section class="pane" id="dailyPane">' + opener + (S.daily.view === 'log' ? viewLog() : viewLesson(pk, l)) + '</section>';
 }
 function viewLesson(pk, l) {
   const p = prog(pk, l), test = isTest(l), step = test ? 'test' : S.daily.step;
@@ -1071,6 +1075,7 @@ app.addEventListener('click', (e) => {
     case 'addChunk': { const d = draft(); d.chunks.push({ id: uid(), text: '', source: '' }); save(); render(); const all = document.querySelectorAll('.chunk-text'); if (all.length) all[all.length - 1].focus(); break; }
     case 'up': moveChunk(Number(el.dataset.idx), Number(el.dataset.idx) - 1); break;
     case 'down': moveChunk(Number(el.dataset.idx), Number(el.dataset.idx) + 1); break;
+    case 'dPanel': S.daily.sideOpen = !S.daily.sideOpen; save(); render(); break;
     case 'ghToggle': T.showGh = !T.showGh; T.syncMsg = ''; render(); break;
     case 'ghSave': {
       const repo = (T.ghDraft.repo || '').trim().replace(/^https:\/\/github\.com\//, '').replace(/\/$/, ''), tok = (T.ghDraft.token || '').trim();
