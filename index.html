@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Margins">
 <meta name="theme-color" content="#F6F1E7">
-<meta name="margins-version" content="2026-12-13.4">
+<meta name="margins-version" content="2026-12-14.1">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -111,8 +111,38 @@ textarea.field{font-family:var(--serif);font-size:17px;line-height:1.5;resize:no
 .listen-head{flex-shrink:0;display:flex;align-items:flex-start;gap:20px;padding:18px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
 .listen-head .cols{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;font-size:14px;line-height:1.5}
 .listen-body p{margin:0 0 26px;font-family:var(--serif);font-size:23px;line-height:1.65}
+.lesson-steps{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
+.lstep{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--soft);font-size:14px;font-weight:500}
+.lstep.on{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.lstep .n{font-size:12px;opacity:.8;margin-left:4px}
+.lrow{min-height:48px;width:100%;text-align:left;padding:8px 12px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-size:14px;line-height:1.3;display:flex;align-items:center;gap:10px}
+.lrow.on{background:var(--accentSoft);color:var(--accent)}
+.lrow .dot{flex-shrink:0;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--on)}
+.lrow .dot.done{background:var(--accent);border-color:var(--accent)}
+.passage p{margin:0 0 18px;font-family:var(--serif);font-size:21px;line-height:1.62;-webkit-user-select:text;user-select:text}
+.anat{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:12px;font-size:16px;line-height:1.55}
+.anat li::marker{color:var(--accent);font-weight:600}
+.skel{margin:0;padding:16px 18px;border-left:3px solid var(--accent);background:var(--panel);border-radius:0 10px 10px 0;font-family:var(--serif);font-size:18px;line-height:1.6}
+.cmp{width:100%;border-collapse:collapse;font-size:15px}
+.cmp th{text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);padding:8px 10px;border-bottom:1px solid var(--line)}
+.cmp td{vertical-align:top;padding:10px;border-bottom:1px solid var(--line);font-family:var(--serif);font-size:16px;line-height:1.5}
+.cmp td.n{font-family:var(--sans);font-size:12px;color:var(--soft);width:28px}
+.cmp td .wc{display:block;margin-top:4px;font-family:var(--sans);font-size:11px;color:var(--soft)}
+.cmp td.miss{color:var(--soft);font-style:italic}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.stat b{display:block;font-family:var(--serif);font-size:22px;font-weight:500}
+.stat span{font-size:12px;color:var(--soft)}
+.ckrow{display:flex;align-items:flex-start;gap:10px;font-size:15px;line-height:1.45;min-height:44px}
+.ckrow input{width:22px;height:22px;margin-top:1px;flex-shrink:0}
+.rate{display:flex;gap:6px}
+.rate button{width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:15px}
+.rate button.on{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.log{width:100%;border-collapse:collapse;font-size:14px}
+.log th{text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);padding:8px;border-bottom:1px solid var(--line)}
+.log td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.45}
 @media (max-width:900px){.side{width:230px}.side.right{width:320px;padding:24px 18px}.hide-narrow{display:none}}
-@media (max-width:700px){main{flex-direction:column}.side,.side.right{width:auto;border:0;border-bottom:1px solid var(--line);max-height:40%}.listen-head .cols{grid-template-columns:1fr}header.top{padding:0 12px}.tab{padding:0 10px}}
+@media (max-width:700px){.stats{grid-template-columns:1fr 1fr}main{flex-direction:column}.side,.side.right{width:auto;border:0;border-bottom:1px solid var(--line);max-height:40%}.listen-head .cols{grid-template-columns:1fr}header.top{padding:0 12px}.tab{padding:0 10px}}
 </style>
 </head>
 <body data-theme="paper">
@@ -146,13 +176,15 @@ function defaults() {
   const d = { id: uid(), title: '', chunks: [] };
   return { theme: 'paper', screen: 'library', books: [], activeBook: null, section: 'all', deleted: {},
     holder: [], shelf: [], current: null, promptNotes: {}, drafts: [d], activeDraft: d.id, moveTarget: d.id,
-    includeSources: true, day: { date: '', base: 0 } };
+    includeSources: true, day: { date: '', base: 0 },
+    daily: { packs: [], progress: {}, activePack: null, activeLesson: null, step: 'read', view: 'lesson' } };
 }
 let S;
 try { S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) { S = defaults(); }
+S.daily = Object.assign(defaults().daily, S.daily || {});
 const T = { showAzure: false, azDraft: { key: '', region: 'uksouth' }, storageInfo: '', confirmBook: null, locked: true, selecting: false, selected: {}, pending: null, toast: null, listening: false, showOther: false,
   confirmDelete: false, exportMsg: '', exportFile: null, importMsg: '', paste: { text: '', title: '', author: '' },
-  seconds: 900, running: false, timer: null, speaking: null, rate: 1, voices: [], voiceURI: '' };
+  seconds: 900, running: false, timer: null, dSeconds: 900, dRunning: false, dTimer: null, dStarted: false, packMsg: '', speaking: null, rate: 1, voices: [], voiceURI: '' };
 
 let saveTimer = null;
 function save() {
@@ -166,6 +198,7 @@ function totalWords() {
   let n = 0;
   Object.keys(S.promptNotes).forEach((k) => { n += wc(S.promptNotes[k]); });
   S.drafts.forEach((d) => d.chunks.forEach((c) => { n += wc(c.text); }));
+  Object.keys(S.daily.progress).forEach((k) => { const p = S.daily.progress[k]; n += wc(p.rebuild) + wc(p.stretch); });
   return n;
 }
 function wordsToday() {
@@ -254,7 +287,7 @@ function importText(txt, name) {
     parsed.highlights.forEach((h) => {
       if (have[h.text]) return;
       if (S.deleted[dkey(parsed.title, h.text)]) { skipped++; return; }
-      existing.highlights.push({ id: existing.id + '-' + uid(), text: h.text, section: h.section }); added++;
+      existing.highlights.push({ id: existing.id + '-' + uid(), text: h.text, section: h.section, note: h.note }); added++;
     });
     return added + ' new highlights added to ' + parsed.title + (skipped ? '. ' + skipped + ' you deleted earlier stayed deleted.' : '.');
   }
@@ -507,9 +540,86 @@ function moveChunk(from, to) {
   save(); render();
 }
 
+// ---------- daily practice: lesson packs ----------
+const DSTEPS = [['read', 'Read', 3], ['apart', 'Take it apart', 3], ['rebuild', 'Rebuild', 6], ['compare', 'Compare', 3]];
+const pack = () => S.daily.packs.find((p) => p.id === S.daily.activePack) || S.daily.packs[0] || null;
+const pkey = (pk, l) => pk.id + ':' + l.id;
+function prog(pk, l) {
+  const k = pkey(pk, l);
+  if (!S.daily.progress[k]) S.daily.progress[k] = { rebuild: '', stretch: '', steal: '', rating: 0, checks: {}, done: '', minutes: 0 };
+  return S.daily.progress[k];
+}
+const lessonDone = (pk, l) => { const p = S.daily.progress[pkey(pk, l)]; return !!(p && p.done); };
+const nextLesson = (pk) => pk.lessons.find((l) => !lessonDone(pk, l)) || pk.lessons[pk.lessons.length - 1];
+const curLesson = () => { const pk = pack(); if (!pk) return null; return pk.lessons.find((l) => l.id === S.daily.activeLesson) || nextLesson(pk); };
+const isTest = (l) => !l.passage;
+const paras = (t) => String(t || '').split(/\n+/).map((x) => x.trim()).filter(Boolean);
+const fmt = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>');
+function sentences(t) {
+  const s = String(t || '').replace(/\s+/g, ' ').trim()
+    .replace(/\b(Mr|Mrs|Ms|Dr|St|Mt|Jr|Sr|vs|etc|No)\./g, '$1§')
+    .replace(/\b([A-Z])\.([A-Z])\./g, '$1§$2§');
+  if (!s) return [];
+  return (s.match(/[^.!?…]+(?:(?:[.!?…]+["'”’)\]]*)+|$)/g) || [s]).map((x) => x.replace(/§/g, '.').trim()).filter((x) => /\w/.test(x));
+}
+function sstats(t) { const ss = sentences(t), w = wc(t); return { n: ss.length, w: w, avg: ss.length ? Math.round((w / ss.length) * 10) / 10 : 0 }; }
+function importPack(txt, name) {
+  let o;
+  try { o = JSON.parse(txt); } catch (e) { return name + ' couldn’t be read as a lesson pack.'; }
+  if (!o || o.type !== 'margins-lesson-pack' || !Array.isArray(o.lessons) || !o.lessons.length) return name + ' isn’t a Margins lesson pack.';
+  const str = (x) => String(x == null ? '' : x), arr = (x) => (Array.isArray(x) ? x.map(str) : []);
+  const pk = { id: str(o.id) || 'pack-' + uid(), name: str(o.name) || 'Lesson pack', book: str(o.book), author: str(o.author), rules: arr(o.rules),
+    lessons: o.lessons.map((l, i) => ({ id: str(l.id) || 'l' + i, label: str(l.label) || 'Day ' + (i + 1), title: str(l.title), find: str(l.find), move: str(l.move), passage: str(l.passage),
+      anatomy: arr(l.anatomy), arc: str(l.arc), skeleton: str(l.skeleton), rebuild: str(l.rebuild), checks: arr(l.checks), stretch: str(l.stretch), brief: str(l.brief) })) };
+  const i = S.daily.packs.findIndex((p) => p.id === pk.id);
+  if (i >= 0) S.daily.packs[i] = pk; else S.daily.packs.push(pk);
+  S.daily.activePack = pk.id; S.daily.activeLesson = null; S.daily.step = 'read'; S.daily.view = 'lesson';
+  return (i >= 0 ? 'Updated “' : 'Imported “') + pk.name + '”: ' + pk.lessons.length + ' lessons.' + (i >= 0 ? ' Your progress was kept.' : '');
+}
+function dClock() { return String(Math.floor(T.dSeconds / 60)).padStart(2, '0') + ':' + String(T.dSeconds % 60).padStart(2, '0'); }
+function dToggle() {
+  if (T.dRunning) { clearInterval(T.dTimer); T.dRunning = false; render(); return; }
+  T.dRunning = true; T.dStarted = true;
+  T.dTimer = setInterval(() => {
+    T.dSeconds -= 1;
+    if (T.dSeconds <= 0) { T.dSeconds = 0; clearInterval(T.dTimer); T.dRunning = false; render(); toast('15 minutes. Finish your sentence, then compare.'); return; }
+    const c = document.getElementById('dclock'); if (c) c.textContent = dClock();
+  }, 1000);
+  render();
+}
+function dReset() { clearInterval(T.dTimer); T.dRunning = false; T.dSeconds = 900; T.dStarted = false; }
+function doneDates() { const d = {}; Object.keys(S.daily.progress).forEach((k) => { const p = S.daily.progress[k]; if (p.done) d[p.done] = true; }); return d; }
+function streak() {
+  const d = doneDates(); let n = 0; const day = new Date();
+  if (!d[day.toISOString().slice(0, 10)]) day.setDate(day.getDate() - 1);
+  while (d[day.toISOString().slice(0, 10)]) { n++; day.setDate(day.getDate() - 1); }
+  return n;
+}
+function logRows() {
+  return Object.keys(S.daily.progress).map((k) => S.daily.progress[k]).filter((p) => p.done)
+    .sort((a, b) => (a.done < b.done ? 1 : a.done > b.done ? -1 : (b.order || 0) - (a.order || 0)));
+}
+function copyLog() {
+  const rows = logRows();
+  const txt = 'Craft log\n\n' + rows.map((p) => p.done + ' · ' + (p.label || '') + ': ' + (p.title || '') + '\nSteal: ' + (p.steal || '') + '\n' + (p.minutes || 0) + ' min · felt ' + (p.rating || '-') + '/5').join('\n\n');
+  try { navigator.clipboard.writeText(txt).then(() => toast('Craft log copied'), () => toast('Copy was blocked. Try again.')); } catch (e) { toast('Copy was blocked. Try again.'); }
+}
+function finishLesson(pk, l) {
+  const p = prog(pk, l);
+  if (!p.rebuild.trim()) { toast(isTest(l) ? 'Write your piece first.' : 'Write your rebuild first.'); return; }
+  if (T.dStarted) p.minutes = Math.max(1, Math.round((900 - T.dSeconds) / 60));
+  p.done = today(); p.title = l.title; p.label = l.label; p.pack = pk.name; p.order = pk.lessons.indexOf(l);
+  dReset(); save();
+  const n = pk.lessons.filter((x) => lessonDone(pk, x)).length;
+  const nx = pk.lessons.find((x) => !lessonDone(pk, x));
+  if (nx) { S.daily.activeLesson = nx.id; S.daily.step = 'read'; }
+  render(); { const dp = document.getElementById('dailyPane'); if (dp) dp.scrollTop = 0; }
+  toast(l.label + ' done · ' + n + ' of ' + pk.lessons.length + (nx ? '. Next up: ' + nx.label + '.' : '. Pack finished.'));
+}
+
 // ---------- views ----------
 function header() {
-  const tabs = [['library', 'Library'], ['read', 'Read'], ['write', 'Write'], ['draft', 'Draft']]
+  const tabs = [['library', 'Library'], ['daily', 'Daily'], ['read', 'Read'], ['write', 'Write'], ['draft', 'Draft']]
     .map(([k, l]) => '<button class="tab' + (S.screen === k ? ' on' : '') + '" data-act="go" data-id="' + k + '"' + (S.screen === k ? ' aria-current="page"' : '') + '>' + l + '</button>').join('');
   return '<header class="top"><div style="display:flex;align-items:center;gap:24px"><div class="brand">Margins</div><nav class="nav" aria-label="Views">' + tabs + '</nav></div>'
     + '<div class="top-right"><span id="words" class="hide-narrow">' + wordsToday() + ' words today</span><button class="btn" data-act="theme">' + (S.theme === 'paper' ? 'Night look' : 'Paper look') + '</button><button class="btn ghost" data-act="lock" title="Lock Margins and ask for the passcode next time">Lock</button></div></header>';
@@ -627,6 +737,112 @@ function viewDraft() {
     + '<button class="btn" style="align-self:flex-start;border-style:dashed;color:var(--accent);font-weight:600" data-act="addChunk">+ Add paragraph</button><p class="muted" id="draftWords" style="margin:6px 0 0;font-size:13px">' + words + ' words in this draft</p></div></div></div>';
   return out;
 }
+function viewDaily() {
+  const pk = pack();
+  const importBtn = '<label class="btn' + (pk ? ' sm' : ' primary') + '" style="position:relative;overflow:hidden;align-self:flex-start">' + ICON.upload + 'Import lesson pack<input id="packIn" type="file" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label>';
+  const msg = T.packMsg ? '<p style="margin:0;font-size:14px;color:var(--accent)">' + esc(T.packMsg) + '</p>' : '';
+  if (!pk) {
+    return '<section class="pane"><div class="wrap" style="display:flex;flex-direction:column;gap:16px;margin-top:40px"><h1 class="h1">Daily</h1>'
+      + '<p class="muted" style="margin:0;font-size:16px;line-height:1.6">Fifteen minutes of close reading a day. Read a passage, take it apart, rebuild it from a skeleton with the passage hidden, then compare your version sentence by sentence.</p>'
+      + '<p class="muted" style="margin:0;font-size:15px;line-height:1.6">Lessons come in a <strong>lesson pack</strong>, a .json file Claude prepares for you. Save it to Files, then import it here. Packs stay on this device.</p>'
+      + importBtn + msg + '</div></section>';
+  }
+  const l = curLesson();
+  const done = pk.lessons.filter((x) => lessonDone(pk, x)).length;
+  const rows = pk.lessons.map((x) => {
+    const d = lessonDone(pk, x), on = S.daily.view === 'lesson' && l && x.id === l.id;
+    return '<button class="lrow' + (on ? ' on' : '') + '" data-act="dLesson" data-id="' + esc(x.id) + '"' + (on ? ' aria-current="true"' : '') + '><span class="dot' + (d ? ' done' : '') + '" aria-hidden="true">' + (d ? ICON.tick : '') + '</span><span style="flex:1;min-width:0"><span style="display:block;font-size:12px;color:var(--soft)">' + esc(x.label) + (d ? ' · done' : '') + '</span>' + esc(x.title) + '</span></button>';
+  }).join('');
+  const st = streak();
+  const side = '<aside class="side" style="width:300px">'
+    + (S.daily.packs.length > 1 ? '<label class="sr" for="dPack">Lesson pack</label><select id="dPack" class="field" data-field="dPack">' + S.daily.packs.map((p) => '<option value="' + esc(p.id) + '"' + (p.id === pk.id ? ' selected' : '') + '>' + esc(p.name) + '</option>').join('') + '</select>' : '')
+    + '<div><p style="margin:0;font-family:var(--serif);font-size:20px;line-height:1.25">' + esc(pk.name) + '</p><p class="muted" style="margin:6px 0 0;font-size:13px">' + esc([pk.author, pk.book].filter(Boolean).join(' · ')) + '</p><p style="margin:8px 0 0;font-size:13px;color:var(--accent);font-weight:600">' + done + ' of ' + pk.lessons.length + ' done' + (st ? ' · ' + st + '-day streak' : '') + '</p></div>'
+    + '<nav aria-label="Lessons" style="display:flex;flex-direction:column;gap:2px">' + rows + '</nav>'
+    + '<button class="lrow' + (S.daily.view === 'log' ? ' on' : '') + '" data-act="dLog"><span class="dot" aria-hidden="true" style="border-style:dashed"></span><span>Craft log</span></button>'
+    + '<div style="margin-top:auto;display:flex;flex-direction:column;gap:8px">' + importBtn + msg
+    + (T.confirmPack === pk.id
+      ? '<span style="font-size:13px">Remove this pack from Margins? Your craft log stays.</span><div style="display:flex;gap:8px"><button class="btn sm danger" data-act="dRemovePack">Remove pack</button><button class="btn sm" data-act="dCancelPack">Cancel</button></div>'
+      : '<button class="btn sm ghost" style="align-self:flex-start" data-act="dAskPack">Remove pack</button>')
+    + '</div></aside>';
+  return side + '<section class="pane" id="dailyPane">' + (S.daily.view === 'log' ? viewLog() : viewLesson(pk, l)) + '</section>';
+}
+function viewLesson(pk, l) {
+  const p = prog(pk, l), test = isTest(l), step = test ? 'test' : S.daily.step;
+  const timer = '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px"><div class="clock" id="dclock">' + dClock() + '</div><button class="btn primary" data-act="dTimer">' + (T.dRunning ? 'Pause' : (T.dSeconds < 900 ? 'Resume' : 'Start 15 min')) + '</button><button class="btn ghost" data-act="dTimerReset">Reset</button>'
+    + (test ? '' : '<span class="muted hide-narrow" style="font-size:13px;margin-left:auto">Read 3 · Take apart 3 · Rebuild 6 · Compare 3</span>') + '</div>';
+  const steps = test ? '' : '<div class="lesson-steps" role="tablist" aria-label="Steps">' + DSTEPS.map(([k, n, m], i) => '<button class="lstep' + (step === k ? ' on' : '') + '" role="tab" aria-selected="' + (step === k) + '" data-act="dStep" data-id="' + k + '">' + (i + 1) + '. ' + n + '<span class="n">' + m + ' min</span></button>').join('') + '</div>';
+  const nextBtn = (k, label) => '<button class="btn primary" style="align-self:flex-start;margin-top:8px" data-act="dStep" data-id="' + k + '">' + label + ' →</button>';
+  let body = '';
+  if (step === 'read') {
+    body = (l.find ? '<p class="muted" style="margin:0;font-size:14px">' + fmt(l.find) + '</p>' : '')
+      + (azCreds() ? '<div class="toolbar"><button class="btn sm pill" data-act="dListen">' + ICON.speaker + 'Listen</button><button class="btn sm pill ghost" data-act="nvStop">Stop</button><span id="azStatus" class="muted" style="font-size:13px">' + esc(T.azStatus || '') + '</span></div>' : '')
+      + '<div class="passage">' + paras(l.passage).map((x) => '<p>' + esc(x) + '</p>').join('') + '</div>'
+      + '<p class="muted" style="margin:0;font-size:14px">Read it twice, the second time aloud.</p>' + nextBtn('apart', 'Take it apart');
+  } else if (step === 'apart') {
+    body = (l.move ? '<p style="margin:0;font-size:17px;line-height:1.55"><strong>The move:</strong> ' + fmt(l.move) + '</p>' : '')
+      + '<ol class="anat">' + l.anatomy.map((a) => '<li>' + fmt(a) + '</li>').join('') + '</ol>'
+      + (l.arc ? '<p class="muted" style="margin:0;font-size:15px;line-height:1.55">' + fmt(l.arc) + '</p>' : '')
+      + '<p class="muted" style="margin:0;font-size:14px">Check each point against the passage. Tap Read to look again.</p>' + nextBtn('rebuild', 'Rebuild');
+  } else if (step === 'rebuild') {
+    const o = sstats(l.passage), y = sstats(p.rebuild);
+    body = '<p class="notice warn" style="margin:0;border-radius:10px;border:0">The passage is hidden. Rebuild it from the skeleton and memory.</p>'
+      + (l.skeleton ? '<p class="eyebrow">Skeleton</p><blockquote class="skel">' + fmt(l.skeleton) + '</blockquote>' : '')
+      + (l.rebuild ? '<p style="margin:0;font-size:16px;line-height:1.55">' + fmt(l.rebuild) + '</p>' : '')
+      + (pk.rules.length ? '<details><summary class="muted" style="font-size:14px;min-height:44px;display:flex;align-items:center;cursor:pointer">Rules for the rebuild</summary><ul style="margin:4px 0 0;padding-left:20px;font-size:15px;line-height:1.55">' + pk.rules.map((r) => '<li>' + fmt(r) + '</li>').join('') + '</ul></details>' : '')
+      + '<label class="sr" for="dRebuild">Your rebuild</label><textarea id="dRebuild" class="field write-area" data-field="dRebuild" placeholder="Sentence by sentence. Same jobs, new words.">' + esc(p.rebuild) + '</textarea>'
+      + '<p class="muted" id="dCount" style="margin:0;font-size:13px">' + y.w + ' words · ' + y.n + ' sentences (original: ' + o.w + ' words · ' + o.n + ' sentences)</p>'
+      + nextBtn('compare', 'Compare');
+  } else if (step === 'compare') {
+    const o = sstats(l.passage), y = sstats(p.rebuild), os = sentences(l.passage), ys = sentences(p.rebuild);
+    const n = Math.max(os.length, ys.length);
+    let rowsH = '';
+    for (let i = 0; i < n; i++) {
+      const a = os[i], b = ys[i];
+      rowsH += '<tr><td class="n">' + (i + 1) + '</td>' + (a ? '<td>' + esc(a) + '<span class="wc">' + wc(a) + ' words</span></td>' : '<td class="miss">—</td>') + (b ? '<td>' + esc(b) + '<span class="wc">' + wc(b) + ' words</span></td>' : '<td class="miss">no sentence</td>') + '</tr>';
+    }
+    body = '<div class="stats"><div class="stat"><b>' + y.n + ' / ' + o.n + '</b><span>sentences: yours / original</span></div><div class="stat"><b>' + y.w + ' / ' + o.w + '</b><span>words: yours / original</span></div><div class="stat"><b>' + y.avg + ' / ' + o.avg + '</b><span>words per sentence</span></div></div>'
+      + (p.rebuild.trim() ? '<div style="overflow-x:auto"><table class="cmp"><thead><tr><th>#</th><th>Original</th><th>Yours</th></tr></thead><tbody>' + rowsH + '</tbody></table></div>' : '<p class="muted">Write your rebuild first, then compare.</p>')
+      + reflect(l, p) + stretchBox(l, p);
+  } else {
+    body = (l.brief ? '<p style="margin:0;font-size:17px;line-height:1.6">' + fmt(l.brief) + '</p>' : '')
+      + '<label class="sr" for="dRebuild">Your piece</label><textarea id="dRebuild" class="field write-area" data-field="dRebuild" placeholder="Write here…">' + esc(p.rebuild) + '</textarea>'
+      + '<p class="muted" id="dCount" style="margin:0;font-size:13px">' + wc(p.rebuild) + ' words</p>' + reflect(l, p);
+  }
+  return '<div class="wrap" style="max-width:780px;display:flex;flex-direction:column;gap:16px">'
+    + '<div><p class="eyebrow" style="color:var(--accent)">' + esc(l.label) + (p.done ? ' · done ' + esc(p.done) : '') + '</p><h1 class="h1" style="font-size:30px;margin-top:4px">' + esc(l.title) + '</h1></div>'
+    + timer + steps + body + '</div>';
+}
+function reflect(l, p) {
+  const checks = l.checks.map((c, i) => '<label class="ckrow"><input type="checkbox" data-field="dCheck" data-idx="' + i + '"' + (p.checks[i] ? ' checked' : '') + '><span>' + fmt(c) + '</span></label>').join('');
+  return (checks ? '<div style="display:flex;flex-direction:column;gap:2px"><p class="eyebrow">Check</p>' + checks + '</div>' : '')
+    + '<div><label class="label" for="dSteal">One thing I’ll steal</label><input id="dSteal" class="field" data-field="dSteal" value="' + esc(p.steal) + '" placeholder="The technique you’ll use in your own writing"></div>'
+    + '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px"><span class="label" style="margin:0">How the rebuild felt</span><div class="rate" role="radiogroup" aria-label="How the rebuild felt, 1 to 5">' + [1, 2, 3, 4, 5].map((n) => '<button role="radio" aria-checked="' + (p.rating === n) + '" class="' + (p.rating === n ? 'on' : '') + '" data-act="dRate" data-idx="' + n + '">' + n + '</button>').join('') + '</div></div>'
+    + (p.done
+      ? '<div style="display:flex;align-items:center;gap:10px"><span style="color:var(--accent);font-weight:600">' + ICON.tick + ' Finished ' + esc(p.done) + (p.minutes ? ' · ' + p.minutes + ' min' : '') + '</span><button class="btn sm ghost" data-act="dUndone">Mark as not done</button></div>'
+      : '<button class="btn primary" style="align-self:flex-start;min-height:48px" data-act="dFinish">Finish lesson</button>');
+}
+function stretchBox(l, p) {
+  if (!l.stretch) return '';
+  if (!S.drafts.some((d) => d.id === S.moveTarget)) S.moveTarget = S.drafts[0] ? S.drafts[0].id : null;
+  const opts = S.drafts.length ? S.drafts.map((d) => '<option value="' + d.id + '"' + (d.id === S.moveTarget ? ' selected' : '') + '>' + esc(d.title || 'Untitled draft') + '</option>').join('') : '<option value="">No drafts open</option>';
+  return '<details' + (p.stretch ? ' open' : '') + ' class="card" style="padding:14px 18px"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600">Stretch (optional, 10 more minutes)</summary>'
+    + '<div style="display:flex;flex-direction:column;gap:10px;margin-top:6px"><p style="margin:0;font-size:15px;line-height:1.55">' + fmt(l.stretch) + '</p>'
+    + '<label class="sr" for="dStretch">Your stretch</label><textarea id="dStretch" class="field" rows="7" data-field="dStretch" placeholder="Same skeleton, your own material…">' + esc(p.stretch) + '</textarea>'
+    + '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px"><span class="muted" id="dStretchCount" style="font-size:13px">' + wc(p.stretch) + ' words</span><label for="dmt" class="muted" style="margin-left:auto;font-size:13px">Move to</label><select id="dmt" class="field" style="width:auto;max-width:200px;min-height:44px" data-field="moveTarget">' + opts + '</select><button class="btn" id="dStretchBtn" data-act="dStretchMove"' + (p.stretch.trim() && S.moveTarget ? '' : ' disabled') + '>Move to draft →</button></div></div></details>';
+}
+function viewLog() {
+  const rows = logRows();
+  const words = rows.reduce((n, p) => n + wc(p.rebuild) + wc(p.stretch), 0);
+  const st = streak();
+  return '<div class="wrap" style="max-width:860px;display:flex;flex-direction:column;gap:16px"><h1 class="h1" style="font-size:30px">Craft log</h1>'
+    + '<div class="stats"><div class="stat"><b>' + rows.length + '</b><span>lessons finished</span></div><div class="stat"><b>' + st + '</b><span>day streak</span></div><div class="stat"><b>' + words + '</b><span>words rebuilt and stretched</span></div></div>'
+    + (rows.length
+      ? '<div style="overflow-x:auto"><table class="log"><thead><tr><th>Date</th><th>Lesson</th><th>One thing I’ll steal</th><th>Min</th><th>Felt</th></tr></thead><tbody>'
+        + rows.map((p) => '<tr><td style="white-space:nowrap">' + esc(p.done) + '</td><td>' + esc(p.label) + ': ' + esc(p.title) + '</td><td style="font-family:var(--serif);font-size:15px">' + esc(p.steal || '—') + '</td><td>' + (p.minutes || '—') + '</td><td>' + (p.rating ? p.rating + '/5' : '—') + '</td></tr>').join('')
+        + '</tbody></table></div><button class="btn" style="align-self:flex-start" data-act="dCopyLog">Copy log</button>'
+      : '<p class="muted">Finish a lesson and it appears here.</p>')
+    + '</div>';
+}
 function overlays() {
   let o = '';
   if (T.listening) {
@@ -660,7 +876,7 @@ function render() {
   const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.setAttribute('content', S.theme === 'paper' ? '#F6F1E7' : '#141518');
   if (T.locked) { app.innerHTML = viewLock(); const f = document.getElementById('pc1'); if (f) f.focus(); return; }
   const scrolls = {}; document.querySelectorAll('.pane[id], .side').forEach((el, i) => { scrolls[el.id || 'side' + i] = el.scrollTop; });
-  const v = S.screen === 'read' ? viewRead() : S.screen === 'write' ? viewWrite() : S.screen === 'draft' ? viewDraft() : viewLibrary();
+  const v = S.screen === 'daily' ? viewDaily() : S.screen === 'read' ? viewRead() : S.screen === 'write' ? viewWrite() : S.screen === 'draft' ? viewDraft() : viewLibrary();
   app.innerHTML = header() + '<main>' + v + '</main>' + overlays() + '<div id="toast" aria-live="polite"></div>';
   document.querySelectorAll('.pane[id], .side').forEach((el, i) => { const k = el.id || 'side' + i; if (scrolls[k]) el.scrollTop = scrolls[k]; });
   document.querySelectorAll('.chunk-text').forEach(autosize);
@@ -805,6 +1021,26 @@ app.addEventListener('click', (e) => {
     case 'addChunk': { const d = draft(); d.chunks.push({ id: uid(), text: '', source: '' }); save(); render(); const all = document.querySelectorAll('.chunk-text'); if (all.length) all[all.length - 1].focus(); break; }
     case 'up': moveChunk(Number(el.dataset.idx), Number(el.dataset.idx) - 1); break;
     case 'down': moveChunk(Number(el.dataset.idx), Number(el.dataset.idx) + 1); break;
+    case 'dLesson': S.daily.activeLesson = id; S.daily.view = 'lesson'; S.daily.step = 'read'; dReset(); save(); render(); { const dp = document.getElementById('dailyPane'); if (dp) dp.scrollTop = 0; } break;
+    case 'dStep': S.daily.step = id; save(); render(); { const dp = document.getElementById('dailyPane'); if (dp) dp.scrollTop = 0; } break;
+    case 'dLog': S.daily.view = 'log'; save(); render(); break;
+    case 'dTimer': dToggle(); break;
+    case 'dTimerReset': dReset(); render(); break;
+    case 'dListen': { const l = curLesson(); if (l) azSpeak(paras(l.passage).map((t) => ({ id: null, text: t }))); break; }
+    case 'dRate': { const pk = pack(), l = curLesson(); if (!pk || !l) break; prog(pk, l).rating = Number(el.dataset.idx); save(); render(); break; }
+    case 'dFinish': { const pk = pack(), l = curLesson(); if (pk && l) finishLesson(pk, l); break; }
+    case 'dUndone': { const pk = pack(), l = curLesson(); if (!pk || !l) break; prog(pk, l).done = ''; save(); render(); break; }
+    case 'dCopyLog': copyLog(); break;
+    case 'dAskPack': T.confirmPack = (pack() || {}).id; render(); break;
+    case 'dCancelPack': T.confirmPack = null; render(); break;
+    case 'dRemovePack': { const pk = pack(); if (!pk) break; S.daily.packs = S.daily.packs.filter((x) => x.id !== pk.id); S.daily.activePack = S.daily.packs[0] ? S.daily.packs[0].id : null; S.daily.activeLesson = null; T.confirmPack = null; T.packMsg = ''; save(); render(); toast('Removed “' + pk.name + '”. Your craft log stays.'); break; }
+    case 'dStretchMove': {
+      const pk = pack(), l = curLesson(); if (!pk || !l) break;
+      const p = prog(pk, l), target = S.drafts.find((d) => d.id === S.moveTarget);
+      if (!p.stretch.trim() || !target) break;
+      target.chunks.push({ id: uid(), text: p.stretch.trim(), source: 'Daily · ' + l.label + ': ' + l.title });
+      p.stretch = ''; save(); render(); toast('Moved to “' + (target.title || 'Untitled draft') + '”'); break;
+    }
     case 'delChunk': { const sn = snap(); const d = draft(); d.chunks = d.chunks.filter((c) => c.id !== id); save(); render(); toast('Paragraph deleted', sn); break; }
   }
 });
@@ -815,6 +1051,20 @@ app.addEventListener('input', (e) => {
   if (f === 'pasteText') T.paste.text = v;
   else if (f === 'pasteTitle') T.paste.title = v;
   else if (f === 'pasteAuthor') T.paste.author = v;
+  else if (f === 'dRebuild' || f === 'dStretch' || f === 'dSteal') {
+    const pk = pack(), l = curLesson(); if (!pk || !l) return;
+    const p = prog(pk, l);
+    if (f === 'dRebuild') {
+      p.rebuild = v;
+      const c = document.getElementById('dCount');
+      if (c) { if (isTest(l)) c.textContent = wc(v) + ' words'; else { const o = sstats(l.passage), y = sstats(v); c.textContent = y.w + ' words · ' + y.n + ' sentences (original: ' + o.w + ' words · ' + o.n + ' sentences)'; } }
+    } else if (f === 'dStretch') {
+      p.stretch = v;
+      const c = document.getElementById('dStretchCount'); if (c) c.textContent = wc(v) + ' words';
+      const b = document.getElementById('dStretchBtn'); if (b) b.disabled = !(v.trim() && S.moveTarget);
+    } else p.steal = v;
+    save(); updateCounts();
+  }
   else if (f === 'note') {
     const cur = curPrompt(); if (!cur) return;
     S.promptNotes[cur.id] = v; save();
@@ -838,10 +1088,17 @@ app.addEventListener('change', (e) => {
     Promise.all(files.map((f) => f.text().then((txt) => importText(txt, f.name)))).then((msgs) => { T.importMsg = msgs.join(' '); save(); render(); });
     return;
   }
+  if (t.id === 'packIn') {
+    const files = Array.from(t.files || []); if (!files.length) return;
+    Promise.all(files.map((fl) => fl.text().then((txt) => importPack(txt, fl.name)))).then((msgs) => { T.packMsg = msgs.join(' '); save(); render(); });
+    return;
+  }
+  if (t.dataset && t.dataset.field === 'dCheck') { const pk = pack(), l = curLesson(); if (pk && l) { prog(pk, l).checks[t.dataset.idx] = t.checked; save(); } return; }
+  if (t.dataset && t.dataset.field === 'dPack') { S.daily.activePack = t.value; S.daily.activeLesson = null; S.daily.view = 'lesson'; S.daily.step = 'read'; dReset(); save(); render(); return; }
   const f = t.dataset && t.dataset.field;
   if (f === 'azVoice') { S.azVoice = t.value; save(); }
   else if (f === 'azRegionDraft') { T.azDraft.region = t.value; }
-  else if (f === 'moveTarget') { S.moveTarget = t.value; save(); const mb = document.getElementById('moveBtn'); const cur = curPrompt(); if (mb) mb.disabled = !((cur && (S.promptNotes[cur.id] || '').trim()) && S.moveTarget); }
+  else if (f === 'moveTarget') { S.moveTarget = t.value; save(); { const sb = document.getElementById('dStretchBtn'); const pk = pack(), l = curLesson(); if (sb && pk && l) sb.disabled = !(prog(pk, l).stretch.trim() && S.moveTarget); } const mb = document.getElementById('moveBtn'); const cur = curPrompt(); if (mb) mb.disabled = !((cur && (S.promptNotes[cur.id] || '').trim()) && S.moveTarget); }
   else if (f === 'sources') { S.includeSources = t.checked; T.exportFile = null; T.exportMsg = ''; save(); render(); }
   else if (f === 'book') { S.activeBook = t.value; S.section = 'all'; save(); render(); }
   else if (f === 'draftTitle') { render(); }
