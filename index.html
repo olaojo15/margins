@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Margins">
 <meta name="theme-color" content="#F6F1E7">
-<meta name="margins-version" content="2026-12-14.3">
+<meta name="margins-version" content="2026-12-15.1-dev">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -620,7 +620,7 @@ function importPack(txt, name) {
   if (!o || o.type !== 'margins-lesson-pack' || !Array.isArray(o.lessons) || !o.lessons.length) return name + ' isn’t a Margins lesson pack.';
   const str = (x) => String(x == null ? '' : x), arr = (x) => (Array.isArray(x) ? x.map(str) : []);
   const pk = { id: str(o.id) || 'pack-' + uid(), name: str(o.name) || 'Lesson pack', book: str(o.book), author: str(o.author), rules: arr(o.rules),
-    lessons: o.lessons.map((l, i) => ({ id: str(l.id) || 'l' + i, label: str(l.label) || 'Day ' + (i + 1), title: str(l.title), find: str(l.find), move: str(l.move), passage: str(l.passage),
+    lessons: o.lessons.map((l, i) => ({ id: str(l.id) || 'l' + i, label: str(l.label) || 'Day ' + (i + 1), title: str(l.title), craftType: str(l.craftType), source: str(l.source), notice: str(l.notice), challenge: str(l.challenge), reveal: str(l.reveal), find: str(l.find), move: str(l.move), passage: str(l.passage),
       anatomy: arr(l.anatomy), arc: str(l.arc), skeleton: str(l.skeleton), rebuild: str(l.rebuild), checks: arr(l.checks), stretch: str(l.stretch), brief: str(l.brief) })) };
   const i = S.daily.packs.findIndex((p) => p.id === pk.id);
   if (i >= 0) S.daily.packs[i] = pk; else S.daily.packs.push(pk);
@@ -657,7 +657,7 @@ function copyLog() {
 }
 function finishLesson(pk, l) {
   const p = prog(pk, l);
-  if (!p.rebuild.trim()) { toast(isTest(l) ? 'Write your piece first.' : 'Write your rebuild first.'); return; }
+  if (!p.rebuild.trim()) { toast(l.craftType || isTest(l) ? 'Write your piece first.' : 'Write your rebuild first.'); return; }
   if (T.dStarted) p.minutes = Math.max(1, Math.round((900 - T.dSeconds) / 60));
   p.done = today(); p.title = l.title; p.label = l.label; p.pack = pk.name; p.order = pk.lessons.indexOf(l);
   dReset(); save();
@@ -819,7 +819,20 @@ function viewDaily() {
   const opener = open ? '' : '<div style="max-width:780px;margin:0 auto;padding:16px 24px 0;display:flex;align-items:center;gap:12px"><button class="btn sm dpanel-btn" data-act="dPanel" aria-expanded="false">' + ICON.panel + 'Lessons</button><span class="muted" style="font-size:13px">' + esc(pk.name) + ' · ' + done + ' of ' + pk.lessons.length + ' done' + (st ? ' · ' + st + '-day streak' : '') + '</span></div>';
   return (open ? side : '') + '<section class="pane" id="dailyPane">' + opener + (S.daily.view === 'log' ? viewLog() : viewLesson(pk, l)) + '</section>';
 }
+function viewCraft(pk,l) {
+  const p=prog(pk,l), kind={'copywork':'Copywork','conversation':'In Conversation','sentence-remix':'Sentence Remix'}[l.craftType];
+  return '<div class="wrap" style="max-width:780px;display:flex;flex-direction:column;gap:18px"><p class="eyebrow">Daily Craft · '+esc(kind)+'</p><h1 class="h1">'+esc(l.title)+'</h1><p class="muted">Take 5, 10 or 15 minutes. No timer required.</p>'
+    +'<div class="passage">'+paras(l.passage).map(x=>'<p>'+esc(x)+'</p>').join('')+'</div><p class="muted">'+esc(l.source)+'</p>'
+    +(azCreds()?'<button class="btn sm" data-act="dListen">Listen</button>':'')
+    +'<p>'+fmt(l.notice)+'</p><p>'+fmt(l.challenge)+'</p>'
+    +(l.craftType==='copywork'?'<label for="craftCopy">Copy a few lines (or use paper)</label><textarea id="craftCopy" class="field" rows="3" data-field="craftCopy">'+esc(p.craftCopy||'')+'</textarea>':'')
+    +'<label for="dRebuild">Your own writing</label><textarea id="dRebuild" class="field write-area" data-field="dRebuild" placeholder="Make it yours…">'+esc(p.rebuild)+'</textarea>'
+    +'<details class="card"><summary>Discover the craft</summary><p>'+fmt(l.reveal)+'</p></details>'
+    +'<label for="craftReflection">What did you notice? (optional)</label><textarea id="craftReflection" class="field" rows="2" data-field="dSteal">'+esc(p.steal)+'</textarea>'
+    +'<button class="btn primary" data-act="dFinish">'+(p.done?'Save practice again':'Finish practice')+'</button></div>';
+}
 function viewLesson(pk, l) {
+  if (l && ['copywork','conversation','sentence-remix'].includes(l.craftType)) return viewCraft(pk,l);
   const p = prog(pk, l), test = isTest(l), step = test ? 'test' : S.daily.step;
   const timer = '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px"><div class="clock" id="dclock">' + dClock() + '</div><button class="btn primary" data-act="dTimer">' + (T.dRunning ? 'Pause' : (T.dSeconds < 900 ? 'Resume' : 'Start 15 min')) + '</button><button class="btn ghost" data-act="dTimerReset">Reset</button>'
     + (test ? '' : '<span class="muted hide-narrow" style="font-size:13px;margin-left:auto">Read 3 · Take apart 3 · Rebuild 6 · Compare 3</span>') + '</div>';
@@ -1118,6 +1131,7 @@ app.addEventListener('input', (e) => {
   if (f === 'pasteText') T.paste.text = v;
   else if (f === 'pasteTitle') T.paste.title = v;
   else if (f === 'pasteAuthor') T.paste.author = v;
+  else if (f === 'craftCopy') { const pk=pack(), l=curLesson(); if(pk&&l){prog(pk,l).craftCopy=v;save();} }
   else if (f === 'dRebuild' || f === 'dStretch' || f === 'dSteal') {
     const pk = pack(), l = curLesson(); if (!pk || !l) return;
     const p = prog(pk, l);
