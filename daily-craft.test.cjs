@@ -49,7 +49,9 @@ if(typeof craftAction==='function'){
  const current=currentPractice()
  act('hand');act('finish')
  assert(current.done);assert.equal(daily.samples.length,0)
- act('book');assert(app.innerHTML.includes('How to get writing feedback'))
+ act('book')
+ const help='<details><summary>Writing coach instructions</summary>'
+ assert(app.innerHTML.split(help)[1].split('</details>')[0].includes('Go to Today'))
  assert(app.innerHTML.includes('Ask a writing coach')&&!app.innerHTML.includes('data-op="copyRequest"'))
  act('back');act('type');current.craftCopy='Three copied words'
  for(const n of [15,10,5]){act('duration',String(n));assert.equal(craftClockText(current),n+':00')}
@@ -62,7 +64,7 @@ if(typeof craftAction==='function'){
  act('next');act('invite','1')
  const conversation=currentPractice();assert.equal(conversation.invite,1)
  conversation.rebuild='Memory';act('finish');act('book')
- assert(!app.innerHTML.includes('How to get writing feedback'))
+ assert(app.innerHTML.split(help)[1].split('</details>')[0].includes('For feedback, open'))
  assert.equal((app.innerHTML.match(/data-op="copyRequest"/g)||[]).length,3)
  assert(app.innerHTML.includes('Daily → Settings → Check now'))
  assert.equal(daily.samples.length,3)
