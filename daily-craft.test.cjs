@@ -49,7 +49,9 @@ if(typeof craftAction==='function'){
  const current=currentPractice()
  act('hand');act('finish')
  assert(current.done);assert.equal(daily.samples.length,0)
- act('type');current.craftCopy='Three copied words'
+ act('book');assert(app.innerHTML.includes('How to get writing feedback'))
+ assert(app.innerHTML.includes('Ask a writing coach')&&!app.innerHTML.includes('data-op="copyRequest"'))
+ act('back');act('type');current.craftCopy='Three copied words'
  for(const n of [15,10,5]){act('duration',String(n));assert.equal(craftClockText(current),n+':00')}
  assert.equal(T.seconds,900)
  current.rebuild='An original thought';current.steal='Sounds different'
@@ -60,6 +62,9 @@ if(typeof craftAction==='function'){
  act('next');act('invite','1')
  const conversation=currentPractice();assert.equal(conversation.invite,1)
  conversation.rebuild='Memory';act('finish');act('book')
+ assert(!app.innerHTML.includes('How to get writing feedback'))
+ assert.equal((app.innerHTML.match(/data-op="copyRequest"/g)||[]).length,3)
+ assert(app.innerHTML.includes('Daily → Settings → Check now'))
  assert.equal(daily.samples.length,3)
  const x=daily.samples[0];act('star',x.id);x.pending='A different thought';act('revise',x.id)
  assert.equal(x.text,'An original thought');assert.equal(daily.samples.at(-1).revisionOf,x.id)
