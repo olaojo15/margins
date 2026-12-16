@@ -51,3 +51,19 @@ App 7133108f1728d8cbe3e153d76bd99dd250522406. Owner-only preview be2f8010ce82053
 Daily now opens a two-column reading and writing desk with a Japanese ink landscape, Paper and Night, four text sizes, Focus, source links, close reading, literary X-ray, typed or handwritten copywork, independent writing and voice setup. Collection and Authors support filtering, manual selection and shuffle. Discoveries collects saved reflections. Existing remix and conversation forms remain under Previous exercise. The preview adds a separate public-domain sampler without overwriting previous sessions. Open Daily → Authors to find it.
 
 Node regression suite passed including actual trial and legacy files. Local Chrome checks with isolated storage covered copy separation, Focus, text sizing, author filtering, selection persistence, X-ray, theme and notebook. Width checks from 768 to 1440 passed before final sticky desk and attribution refinements. Physical Safari keyboard, speech and touch remain unverified. Readwise Reader search verified in ChatGPT, no automatic app access. Use the personal Margins skill for on-demand curation. No direct writing uploads, live tutor queue or production pack sync enabled in the preview.
+
+## 16 December 2026 — production release 2026-12-16.4
+
+The owner authorised publication. Development commit 3ca15e753f27fb6b5b453e00556687f9e78678de and production commit c726de532e5c6b4281e14d6201e4370c9c8c6e54 share the same index.html blob. The test suite is at ef27ac28e7b25c10958585e97efb4a8a0653df92 on daily-craft-v2.
+
+### Decisions and changes
+
+Daily opens a guided practice with close reading, copywork and original writing. Browse by author or use Collection to find favourites, poetry, Readwise material, recently added passages and studied or unstudied work. A single passage can belong to several themes. Surprise me respects filters. Settings now houses imports, backups and collection sync. Older lesson files remain supported. Existing unfinished work takes priority on sync. No destructive migration.
+
+The public app contains no private curriculum. Configured read-only sync reads the usual files and a pinned private release with 14 prose studies and one poem. Readwise curation and coaching remain on demand outside the app. There is no automatic upload of personal writing.
+
+### Verification and recovery
+
+Node tests passed for legacy and current lesson files, all 15 studies, notebook, storage, restoration, drafting, favourites, theme filters and simulated sync including authorisation errors, offline and quota failures. Chrome preview checks passed for Settings, Poetry and Favourites. Still to verify on physical devices are iPad touch, Safari keyboard behaviour, installed speech voices and authenticated sync. Export a backup before restoring. To roll back the app, revert the production commit without clearing browser storage.
+
+GitHub Pages reported a successful deployment. Chrome loaded the production URL and confirmed version 2026-12-16.4 at the new-device passcode screen. No user credentials were used.
