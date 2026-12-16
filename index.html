@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Margins">
 <meta name="theme-color" content="#F6F1E7">
-<meta name="margins-version" content="2026-12-16.5">
+<meta name="margins-version" content="2026-12-16.6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -1317,23 +1317,33 @@ function notebook(){
     <div class="rowc">${['Notice','Experiment','Apply independently','Transfer to a new context'].map((v,i)=>cb('stage',v,x.id+'|'+i,x.stage===v)).join('')}</div>
     ${box('evidence','Which words show it? What would you change?',x.evidence)}
     </details><details><summary>Ask a writing coach${x.coachReply?' · Reply received':x.requestId?' · Request prepared':''}</summary>
-    <p>Share only this entry, its technique and your question. Copy the request into ChatGPT or Claude, or save the file and add it to your <a target="_blank" rel="noopener noreferrer" href="https://github.com/olaojo15/margins-data/upload/daily-craft-v2/trial">private GitHub queue</a>. Ask Margins to review it. Nothing is sent automatically.</p>
+    <p>Add a question if you like. Try “Where could I let a detail speak for itself?”</p>
+    <p>Choose <strong>Copy coaching request</strong> and paste it into ChatGPT or Claude with Margins set up. The request includes this saved piece, the technique, your question and a reference for the reply. Nothing is sent automatically.</p>
     ${box('coachQuestion','What would you like a reader to notice?',x.coachQuestion)}
     <div class="rowc">${cb('copyRequest','Copy coaching request',x.id)}${cb('fileRequest','Save queue file',x.id)}</div>
+    <p>If your coach saved a reply to private GitHub, choose <strong>Daily → Settings → Check now</strong> with sync set up. Return to this entry to read it. You can also paste a reply into <strong>Reader feedback</strong> below.</p>
+    <details><summary>How to use a queue file</summary><p>Choose <strong>Save queue file</strong>, upload the file to your <a target="_blank" rel="noopener noreferrer" href="https://github.com/olaojo15/margins-data/upload/daily-craft-v2/trial">private GitHub queue</a> and ask your coach to review that filename.</p></details>
     ${(x.earlierReplies||[]).map(r=>'<p class="prose">'+esc(r)+'</p>').join('')}
     ${x.coachReply?'<p class="prose">'+esc(x.coachReply)+'</p>':''}
     ${cb('mentor','Save plain text instead',x.id)}${box('feedback','Reader feedback',x.feedback)}</details></article>`;
   }).join('');
   return `<div class="wrap craft"><div class="rowc bar"><h1 class="h1">Notebook</h1>${cb('back','Back to practice')}</div>
+  ${all.length?'<p class="muted">For feedback, open <strong>Ask a writing coach</strong> beneath any saved piece.</p>':`<section class="card"><h2 class="h2">How to get writing feedback</h2>
+  <p>Your first piece can be a single sentence. Copywork stays in the lesson and doesn’t create a Notebook entry.</p>
+  <ol><li>Open a passage in <strong>Today</strong> and select <strong>Make it yours</strong>.</li>
+  <li>Write in your own words and choose <strong>Finish practice</strong> or <strong>Save practice again</strong>.</li>
+  <li>Return to <strong>Notebook</strong>. Open <strong>Ask a writing coach</strong> under your piece and copy the request into ChatGPT or Claude.</li></ol>
+  <p class="muted">You decide what to share. Nothing is sent automatically.</p>
+  ${cb('back','Go to Today','',null,true)}</section>`}
   <p>${days.length} day${days.length===1?"":"s"} practised · ${latest.length} fragment${latest.length===1?"":"s"} · ${count} original words · ${copies} typed in copywork</p>
   <details><summary>Practice history</summary>${calendar(days)}${days.reverse().map(day=>'<div><strong>'+esc(day)+'</strong>'+sessions.filter(y=>y.date===day).map(y=>'<p>'+esc(d.progress[y.key]?.title||y.key)+' · '+y.duration+' min plan'+(y.hand?' · by hand':'')+' · '+esc(y.reflection)+'</p>').join('')+'</div>').join('')||'Your first practice will appear here.'}</details>
   ${reviewPanel()}
   <details><summary>Sunday Edition</summary><p class="muted">Star a fragment below to include it in your collection.</p>
   ${box('sentence','A sentence to keep',d.sentence,2)}${box('idea','An idea worth developing',d.idea,2)}${box('discovery','A craft discovery',d.discovery,2)}
   ${cb('edition','Save collection as text')}</details>
-  <input class="field" type="search" id="searchCraft" placeholder="Search writing, authors or skills" aria-label="Search notebook">
+  <input ${all.length?"":"hidden"} class="field" type="search" id="searchCraft" placeholder="Search writing, authors or skills" aria-label="Search notebook">
   <p id="emptySearch" hidden>No matches. Try a shorter phrase.</p>
-  ${cards||'<p>Finish a practice with a line of your own to start your collection. Copies stay in the lesson.</p>'}</div>`;
+  ${cards}</div>`;
 }
 const prompts=['Describe the place you wait most often.','What have you changed your mind about?','Tell the minute before someone arrived.'];
 function reviewPanel(){
