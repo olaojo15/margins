@@ -20,3 +20,18 @@ Commit: `3b2dd570195754f3558b2ea2e002922bb3631362`.
 
 ### Handover
 Keep provider-independent architecture, preserve existing local data and private content separation. Record commits, tests and decisions here; final handover must distinguish implemented from proposed work.
+
+## 16 December 2026 · 2026-12-16.2-dev
+
+Development only. Baseline bc931d58c1664ea71a5aa362d350059575c32a4c. No main changes.
+- 039030076cddaa283ef0c439c58f27bf7fa2122b added validation, recovery and atomic SHA persistence.
+- 2d4fcc3cd8a4a672a218419c7396b2e739f17834 added Daily Craft, notebook, reflection, review, study from Read, and fixed restore being overwritten on exit.
+- c0077f2e8ff4a89538a1a520c45e03cb79effada fixed the Write timer name collision detected during browser regression.
+- Private data branch daily-craft-v2, b4feec0fa4f1c7470ad6674b6c36154878b3345f, trial/craft-fortnight-01.json, 14 verified short extracts with rights notes. Manual import only. No production sync changes.
+
+### Build spec addendum and decisions
+Keep local margins-v1, v1 lessons and progress. No destructive migration. Add daily.samples, sessions, reviews and per-lesson snapshots. Copywork can finish on paper. Conversation and Remix save separate practice material. Only original responses enter the notebook. Revision links preserve previous texts. Confirm evidence yourself. Sunday Edition exports starred originals and reflections. Feedback is manual. Header counts working originals and excludes linked draft copies, notebook counts latest versions. No automatic promotion. Library restores versioned plain JSON after confirmation with one recovery copy. Back up before rollback, revert code to baseline only on development and keep a current backup for newer fields.
+
+### Evidence
+Node checks with real six-lesson legacy and fourteen-lesson trial files passed, including rendering, malformed pack rejection, backup round trip, exit persistence, quota retry, duplicate prevention, draft undo, both Markdown layouts, deletion memory, shelf and simulated GitHub SHA, offline, 401/403/404 paths.
+Local Chrome with synthetic data verified passcode setup, both themes, all formats, durations, countdown pause, reload, handwriting, notebook search, transfer, corrected Write flow, Word generation to Save or share, and backup download. Conversation layout fit 768, 820, 1024, 1180 and 1440 px. Browser restore interrupted. Still test real Safari, touch, keyboard, Home Screen, file restore, Word opening, voice and authenticated sync. No production release. Future season and additional games remain outside this trial.
