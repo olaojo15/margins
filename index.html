@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Margins">
 <meta name="theme-color" content="#F6F1E7">
-<meta name="margins-version" content="2026-12-15.1-dev">
+<meta name="margins-version" content="2026-12-16.1-dev">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -144,6 +144,7 @@ textarea.field{font-family:var(--serif);font-size:17px;line-height:1.5;resize:no
 .log td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.45}
 @media (max-width:900px){.side{width:230px}.side.right{width:320px;padding:24px 18px}.hide-narrow{display:none}}
 @media (max-width:700px){.stats{grid-template-columns:1fr 1fr}main{flex-direction:column}.side,.side.right{width:auto;border:0;border-bottom:1px solid var(--line);max-height:40%}.listen-head .cols{grid-template-columns:1fr}header.top{padding:0 12px}.tab{padding:0 10px}}
+.rowc{display:flex;align-items:center;gap:9px;flex-wrap:wrap}summary{cursor:pointer;padding:12px 0}
 </style>
 </head>
 <body data-theme="paper">
@@ -564,10 +565,10 @@ function syncPacks(quiet) {
     const files = (Array.isArray(list) ? list : []).filter((f) => f.type === 'file' && /\.json$/i.test(f.name));
     S.daily.packShas = S.daily.packShas || {};
     const changed = files.filter((f) => S.daily.packShas[f.path] !== f.sha);
-    return Promise.all(changed.map((f) => ghFetch(c, f.path, true).then((txt) => ({ f: f, msg: importPack(txt, f.name) })).catch((e) => ({ f: f, err: e.message }))))
+    return Promise.all(changed.map((f) => ghFetch(c, f.path, true).then((txt) => ({ f: f, msg: importPack(txt, f.name,f) })).catch((e) => ({ f: f, err: e.message }))))
       .then((res) => {
         let added = 0; const errs = [];
-        res.forEach((x) => { if (x.err || /isn’t|couldn’t/.test(x.msg)) errs.push(x.err || x.msg); else { S.daily.packShas[x.f.path] = x.f.sha; added++; } });
+        res.forEach((x) => { if (x.err || ! /^(Imported|Updated) “/.test(x.msg)) errs.push(x.err || x.msg); else { S.daily.packShas[x.f.path] = x.f.sha; added++; } });
         S.daily.lastSync = new Date().toISOString(); save();
         T.syncMsg = errs.length ? errs.join(' ') : added ? added + (added === 1 ? ' lesson pack' : ' lesson packs') + ' synced from GitHub.' : 'Up to date · ' + files.length + (files.length === 1 ? ' pack' : ' packs') + ' in ' + c.repo + '.';
         if (added && !quiet) toast(T.syncMsg);
@@ -614,17 +615,91 @@ function sentences(t) {
   return (s.match(/[^.!?…]+(?:(?:[.!?…]+["'”’)\]]*)+|$)/g) || [s]).map((x) => x.replace(/§/g, '.').trim()).filter((x) => /\w/.test(x));
 }
 function sstats(t) { const ss = sentences(t), w = wc(t); return { n: ss.length, w: w, avg: ss.length ? Math.round((w / ss.length) * 10) / 10 : 0 }; }
-function importPack(txt, name) {
+const recoveryKey=KEY+'-recovery';
+const validId=x=>typeof x==='string' && /^[a-zA-Z0-9_.-]{1,120}$/.test(x);
+const filled=x=>typeof x==='string' && !!x.trim();
+const strings=x=>Array.isArray(x)&&x.length&&x.every(filled);
+const safeURL=x=>{try{const u=new URL(x);return u.protocol==='https:'&&!u.username&&!u.password}catch{return false}};
+function validatePack(o){
+  if(!o||o.type!=='margins-lesson-pack'||![undefined,1,2].includes(o.version)||!validId(o.id)||!filled(o.name)||!Array.isArray(o.lessons)||!o.lessons.length||o.lessons.length>500) throw Error('Check the pack ID, version and lesson list.');
+  const ids=new Set();
+  o.lessons.forEach((l,i)=>{
+    const fail=()=>{throw Error('Check the ID, source and prompts for lesson '+(i+1)+'.')};
+    if(!l||!validId(l.id)||ids.has(l.id)||!filled(l.title))fail();
+    ids.add(l.id);
+    const type=l.craftType||l.type, s=l.source;
+    if(type&&!['copywork','conversation','sentence-remix'].includes(type))fail();
+    if(s?.url&&!safeURL(s.url))fail();
+    if(o.version!==2){if(!filled(l.passage)&&!filled(l.brief))fail();return}
+    if(!type||!strings(l.skills)||![l.passage,l.challenge,l.notice,l.craftReveal||l.reveal,s?.title,s?.author,s?.rightsBasis,s?.verifiedOn].every(filled)||!safeURL(s.url))fail();
+    if(type==='conversation'&&!strings(l.invitations))fail();
+    if(type==='sentence-remix'&&(!strings(l.instructions)||l.instructions.length<2))fail();
+  });
+}
+function backup(data=S){
+  return JSON.stringify({format:'margins-backup',version:1,created:new Date().toISOString(),data},(key,value)=>
+    /^(?:margins-(pass|remember|azure|gh|open)|token|password|passcode|apiKey|azKey|ghToken|__proto__|constructor|prototype)$/i.test(key)?undefined:value);
+}
+function readBackup(raw){
+  const {format,version,data:d}=JSON.parse(raw);
+  const list=(x,k)=>Array.isArray(x)&&x.every(v=>v&&validId(v.id)&&typeof v[k]==='string');
+  if(format!=='margins-backup'||version!==1||!d||!['paper','night'].includes(d.theme)||!list(d.books,'title')||
+    !d.books.every(b=>list(b.highlights,'text'))||!list(d.holder,'text')||!list(d.shelf,'text')||
+    !list(d.drafts,'title')||!d.drafts.length||d.drafts.length>3||!d.drafts.every(x=>list(x.chunks,'text'))||
+    ![d.day,d.deleted,d.promptNotes,d.daily?.progress].every(x=>x&&typeof x==='object'&&!Array.isArray(x))||
+    !Array.isArray(d.daily.packs)||!Object.values(d.promptNotes).every(x=>typeof x==='string')||
+    !Object.values(d.daily.progress).every(x=>x&&typeof x.rebuild==='string'&&typeof x.steal==='string'&&typeof x.stretch==='string')||
+    !list(d.daily.samples||[],'text')||!Array.isArray(d.daily.sessions||[]))throw Error('Invalid backup');
+  d.daily.packs.forEach(pk=>validatePack({...pk,type:'margins-lesson-pack'}));
+  return JSON.parse(backup(d)).data;
+}
+function restore(raw){
+  if(syncing)return toast('Wait for lesson sync to finish.');
+  try{
+    const d=readBackup(raw);
+    if(!confirm('Replace this device’s writing and settings with '+d.books.length+' books, '+d.drafts.length+' drafts and '+(d.daily.samples||[]).length+' notebook entries? A recovery copy of the current data will stay here.'))return;
+    const prior=backup();readBackup(prior);
+    localStorage.setItem(recoveryKey,prior);
+    localStorage.setItem(KEY,JSON.stringify(d));
+    clearTimeout(saveTimer);stopSpeech();dReset();clearInterval(T.timer);location.reload();
+  }catch{toast('Restore stopped. Check the backup format and free space. Your current data is unchanged.')}
+}
+function downloadText(text,name){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type:name.endsWith('.json')?'application/json':'text/plain'}));
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+function backupPanel(){
+  return '<details class="card"><summary>Back up or restore Margins</summary><p>Backups contain private writing and lesson packs in plain text. Keep them safe. Passcodes and voice and sync credentials stay on this device.</p><div class="rowc"><button class="btn" data-act="backup">Save backup</button><label class="btn">Restore file<input type="file" hidden id="restoreFile" accept=".json"></label><button class="btn" data-act="recover">Recover previous data</button></div></details>';
+}
+app.addEventListener('change',async e=>{
+  if(e.target.id==='restoreFile'&&e.target.files[0]){
+    try{restore(await e.target.files[0].text())}catch{toast('Could not open the backup.')}
+    e.target.value='';
+  }
+});
+
+function importPack(txt, name, file) {
+  if(txt.length>900000)return 'Pack too large. Split it into smaller files.';
   let o;
   try { o = JSON.parse(txt); } catch (e) { return name + ' couldn’t be read as a lesson pack.'; }
   if (!o || o.type !== 'margins-lesson-pack' || !Array.isArray(o.lessons) || !o.lessons.length) return name + ' isn’t a Margins lesson pack.';
+  try{validatePack(o)}catch(e){return e.message}
   const str = (x) => String(x == null ? '' : x), arr = (x) => (Array.isArray(x) ? x.map(str) : []);
-  const pk = { id: str(o.id) || 'pack-' + uid(), name: str(o.name) || 'Lesson pack', book: str(o.book), author: str(o.author), rules: arr(o.rules),
-    lessons: o.lessons.map((l, i) => ({ id: str(l.id) || 'l' + i, label: str(l.label) || 'Day ' + (i + 1), title: str(l.title), craftType: str(l.craftType), source: str(l.source), notice: str(l.notice), challenge: str(l.challenge), reveal: str(l.reveal), find: str(l.find), move: str(l.move), passage: str(l.passage),
+  const pk = { version:o.version||1, id: str(o.id) || 'pack-' + uid(), name: str(o.name) || 'Lesson pack', book: str(o.book), author: str(o.author), rules: arr(o.rules),
+    lessons: o.lessons.map((l, i) => ({ id: str(l.id) || 'l' + i, label: str(l.label) || 'Day ' + (i + 1), title: str(l.title), craftType: str(l.craftType||l.type), source: typeof l.source==='object'&&l.source ? l.source : str(l.source),
+      skills:arr(l.skills),invitations:arr(l.invitations),instructions:arr(l.instructions),extension:str(l.extension), notice: str(l.notice), challenge: str(l.challenge), reveal: str(l.reveal||l.craftReveal), find: str(l.find), move: str(l.move), passage: str(l.passage),
       anatomy: arr(l.anatomy), arc: str(l.arc), skeleton: str(l.skeleton), rebuild: str(l.rebuild), checks: arr(l.checks), stretch: str(l.stretch), brief: str(l.brief) })) };
   const i = S.daily.packs.findIndex((p) => p.id === pk.id);
+  const previous=S.daily;
+  S.daily={...previous,packs:previous.packs.slice(),packShas:{...previous.packShas}};
+  if(file)S.daily.packShas[file.path]=file.sha;
   if (i >= 0) S.daily.packs[i] = pk; else S.daily.packs.push(pk);
-  S.daily.activePack = pk.id; S.daily.activeLesson = null; S.daily.step = 'read'; S.daily.view = 'lesson';
+  if(!previous.packs.length||(!file&&i<0)){
+    Object.assign(S.daily,{activePack:pk.id,activeLesson:pk.lessons[0].id,step:'read',view:'lesson'});
+  }
+  if(!flushSave()){S.daily=previous;return 'Storage full. Back up your work and free space before importing.'}
+  if(previous.activePack!==S.daily.activePack)dReset();
   return (i >= 0 ? 'Updated “' : 'Imported “') + pk.name + '”: ' + pk.lessons.length + ' lessons.' + (i >= 0 ? ' Your progress was kept.' : '');
 }
 function dClock() { return String(Math.floor(T.dSeconds / 60)).padStart(2, '0') + ':' + String(T.dSeconds % 60).padStart(2, '0'); }
@@ -690,6 +765,7 @@ function viewLibrary() {
   }).join('');
   return '<section class="pane"><div style="padding:36px 40px 100px;display:flex;flex-direction:column;gap:20px;max-width:860px">'
     + '<div><h1 class="h1">Library</h1><p class="muted" style="margin:8px 0 0;font-size:15px;line-height:1.55;max-width:560px">Import a book’s highlights as a Readwise Markdown export. Importing the same book again adds only new highlights; anything you deleted stays deleted.</p></div>'
+    + backupPanel()
     + '<label class="btn primary" style="position:relative;align-self:flex-start;overflow:hidden">' + ICON.upload + 'Import Markdown file<input id="fileIn" type="file" multiple style="position:absolute;inset:0;opacity:0;cursor:pointer"></label>'
     + (T.importMsg ? '<p style="margin:-6px 0 0;font-size:14px;color:var(--accent)">' + esc(T.importMsg) + '</p>' : '')
     + (books || '<p class="muted" style="font-size:15px;line-height:1.6">No books yet. Export a book’s highlights from Readwise as Markdown, save the file to Files, then tap Import.</p>')
@@ -1004,6 +1080,8 @@ app.addEventListener('click', (e) => {
   const act = el.dataset.act, id = el.dataset.id;
   const b = book();
   switch (act) {
+    case 'backup': downloadText(backup(),'Margins-'+today()+'.json');break;
+    case 'recover': {const raw=localStorage.getItem(recoveryKey);if(raw)restore(raw);else toast('No previous restore on this device.');break;}
     case 'go': go(id); break;
     case 'lock': lockNow(); break;
     case 'theme': S.theme = S.theme === 'paper' ? 'night' : 'paper'; save(); render(); break;
@@ -1226,10 +1304,11 @@ app.addEventListener('pointercancel', endDrag);
 
 // ---------- self-update: always run the newest version from GitHub ----------
 const VERSION = (document.querySelector('meta[name=margins-version]') || {}).content || '';
-function flushSave() { clearTimeout(saveTimer); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function flushSave() { clearTimeout(saveTimer); try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { toast('Unsaved changes. Save a backup from Library before leaving.');return false; } }
+window.addEventListener('pagehide',flushSave);
 let checking = false;
 function checkForUpdate() {
-  if (checking || !VERSION || location.protocol !== 'https:') return;
+  if (VERSION.endsWith("-dev") || checking || !VERSION || location.protocol !== 'https:') return;
   checking = true;
   fetch('./index.html?check=' + Date.now(), { cache: 'no-store' })
     .then((r) => (r.ok ? r.text() : ''))
@@ -1239,7 +1318,7 @@ function checkForUpdate() {
       let tried = ''; try { tried = sessionStorage.getItem('margins-tried') || ''; } catch (e) {}
       if (tried === m[1]) return; // avoid a reload loop if the cache is stubborn
       try { sessionStorage.setItem('margins-tried', m[1]); sessionStorage.setItem('margins-updated', '1'); } catch (e) {}
-      flushSave();
+      if(!flushSave())return;
       location.replace(location.pathname + '?v=' + encodeURIComponent(m[1]));
     })
     .catch(() => {})
