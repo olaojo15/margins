@@ -87,3 +87,7 @@ GitHub Pages completed successfully. The live Chrome session returned 2026-12-16
 ## 16 December 2026 — 2026-12-16.6
 
 Development 530c4de, tests b6db121, production ad1b9b2. Empty Notebook explains original writing, the copywork distinction and how to request coaching. Saved entries explain sharing, the optional queue file, sync and manual feedback. No storage or permission changes. Node tests passed with synthetic and Reader collections, including copywork-only and three saved entries. Physical iPad layout remains unverified.
+
+## 16 December 2026 — 2026-12-16.7
+
+Notebook help now uses a closed disclosure in both states. Node suites passed with synthetic and Reader data. Development c85286f, tests 4fc0e69, production 51f5096.
