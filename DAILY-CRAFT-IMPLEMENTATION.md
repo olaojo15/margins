@@ -35,3 +35,11 @@ Keep local margins-v1, v1 lessons and progress. No destructive migration. Add da
 ### Evidence
 Node checks with real six-lesson legacy and fourteen-lesson trial files passed, including rendering, malformed pack rejection, backup round trip, exit persistence, quota retry, duplicate prevention, draft undo, both Markdown layouts, deletion memory, shelf and simulated GitHub SHA, offline, 401/403/404 paths.
 Local Chrome with synthetic data verified passcode setup, both themes, all formats, durations, countdown pause, reload, handwriting, notebook search, transfer, corrected Write flow, Word generation to Save or share, and backup download. Conversation layout fit 768, 820, 1024, 1180 and 1440 px. Browser restore interrupted. Still test real Safari, touch, keyboard, Home Screen, file restore, Word opening, voice and authenticated sync. No production release. Future season and additional games remain outside this trial.
+
+## Preview checkpoint · 16 December 2026
+
+The private preview now includes c0077f2e8ff4a89538a1a520c45e03cb79effada. Deployment succeeded from preview commit 3453129da667b1619dd5063cc9d4e39bb97eacd1. Three synthetic examples are preloaded. Private packs require manual import and the preview hides GitHub setup.
+
+Regression suite 082cb2b4dd4f672319301044ed66db025989ae06 passed with both synthetic and actual local packs. Run `node daily-craft.test.cjs` from the repository root. A separate Chrome test with synthetic data and scripted responses to the confirmation prompt passed cancellation, restore and recovery across two reloads. The native file picker and confirmation sequence still needs device testing.
+
+Before release check iPad Safari and Home Screen, keyboard, drag, voice, real sync and Word sharing. Keep main unchanged pending approval.
