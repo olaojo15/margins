@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Margins">
 <meta name="theme-color" content="#F6F1E7">
-<meta name="margins-version" content="2026-12-16.4">
+<meta name="margins-version" content="2026-12-16.5">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -222,6 +222,10 @@ input,textarea{accent-color:var(--accent)}
 .catalog .entry{display:block;width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:20px 0}
 .entry strong{font:24px var(--serif);display:block;margin:5px 0}
 .entry:hover{color:var(--accent)}
+.studio.zen.copying{display:grid;max-width:1400px}
+.studio.zen.copying article{display:block}
+.studio.zen.copying article .land{display:none}
+@media(max-width:700px){.studio.zen.copying{display:block}}
 body:has(.zen) header.top,body:has(.zen) .sub,.zen article,.zen .guide,.zen details{display:none}
 .studio.zen{display:block;max-width:870px;padding-top:20px}
 .zen .desk{padding:0;border:0}
@@ -652,19 +656,29 @@ function ghFetch(c, path, raw, ref='') {
 function syncPacks(quiet) {
   const c = ghCreds(); if (!c || syncing) return Promise.resolve();
   syncing = true; T.syncMsg = 'Checking for new passages…'; setSync();
-  return ghFetch(c, 'packs').then((list) => {
+  const studio=c.repo.toLowerCase()==='olaojo15/margins-data';
+  const branch='daily-craft-v2';
+  const warnings=[];
+  const safeList=req=>req.catch(e=>{warnings.push(e.message);return []});
+  return Promise.all([studio?safeList(ghFetch(c,'packs')):ghFetch(c,'packs'),studio?safeList(ghFetch(c,'trial',false,branch)):[]]).then(([list,feed]) => {
     const files = (Array.isArray(list) ? list : []).filter((f) => f.type === 'file' && /\.json$/i.test(f.name));
-    if(c.repo==='olaojo15/margins-data'){
-      const ref='f41fdc4c89cf645c162b21aa94deeec3b4867012';
-      files.push({name:'studio-01.json',path:'releases/studio-01.json',sha:ref,ref});
+    if(studio){
+      if(!Array.isArray(feed))throw Error('Could not read the study collection.');
+      for(const f of feed){
+        if(f.type!=='file'||! /^(study|reply)-[a-zA-Z0-9-]+[.]json$/.test(f.name)||f.path!=='trial/'+f.name)continue;
+        const reply=f.name.startsWith('reply-');
+        if(reply&&!(S.daily.samples||[]).some(x=>x.requestId&&f.name==='reply-'+x.requestId+'.json'))continue;
+        files.push({...f,ref:branch,reply});
+      }
+      files.sort((a,b)=>Number(b.name==='study-studio-long-01.json')-Number(a.name==='study-studio-long-01.json'));
     }
     S.daily.packShas = S.daily.packShas || {};
     if(!S.daily.packs.length)files.sort((a,b)=>Number(!!b.ref)-Number(!!a.ref));
     const changed = files.filter((f) => S.daily.packShas[f.path] !== f.sha);
     return Promise.all(changed.map((f) => ghFetch(c, f.path, true, f.ref).then(txt=>({f,txt})).catch(e=>({f,err:e.message}))))
       .then((res) => {
-        let added = 0; const errs = [];
-        res.forEach((x) => { if(!x.err)x.msg=importPack(x.txt,x.f.name,x.f); if (x.err || ! /^(Imported|Updated) “/.test(x.msg)) errs.push(x.err || x.msg); else { S.daily.packShas[x.f.path] = x.f.sha; added++; } });
+        let added = 0; const errs = warnings.slice();
+        res.forEach((x) => { if(!x.err)x.msg=x.f.reply?receiveFeedback(x.txt,x.f):importPack(x.txt,x.f.name,x.f); if (x.err || ! /^(Imported|Updated) “/.test(x.msg)) errs.push(x.err || x.msg); else { S.daily.packShas[x.f.path] = x.f.sha; added++; } });
         S.daily.lastSync = new Date().toISOString(); save();
         T.syncMsg = errs.length ? errs.join(' ') : added ? added + (added === 1 ? ' collection' : ' collections') + ' synced from GitHub.' : 'Up to date · ' + files.length + (files.length === 1 ? ' collection' : ' collections') + ' in ' + c.repo + '.';
         if (added && !quiet) toast(T.syncMsg);
@@ -781,16 +795,38 @@ app.addEventListener('change',async e=>{
   }
 });
 
+function checkStudy(o){
+  if(o.version!==2||!o.id.startsWith('studio-'))throw Error('Use a unique studio- collection ID.');
+  for(const l of o.lessons){
+    const count=l.passage.trim().split(/\s+/).length;
+    if(l.type!=='copywork'||!['poetry','prose'].includes(l.form)||
+      (l.form==='poetry'?l.passage.trim().split(/\n/).filter(filled).length<2:count<150||count>300)||
+      ![l.source.location,l.source.edition,l.copyGuide,l.extension,l.craftReveal].every(filled)||
+      l.craftReveal.trim().split(/\s+/).length<30)throw Error('Study needs 150–300 words of prose or verse with line breaks, edition, copy guide, analysis and extension.');
+  }
+}
+function feedbackRequest(x){
+  return {type:'margins-request',version:1,id:x.requestId,technique:x.title,skills:x.skills,writing:x.text,question:x.coachQuestion||'Where does this technique work, and where could I take it further?'};
+}
+function receiveFeedback(raw,file){
+  try{
+    const r=JSON.parse(raw),x=(S.daily.samples||[]).find(v=>v.requestId===r.id);
+    if(!x||!validId(r.id)||r.type!=='margins-reply'||r.version!==1||file.name!=='reply-'+r.id+'.json'||!filled(r.feedback)||r.feedback.length>5000)throw Error();
+    const old=x.coachReply;x.coachReply=r.feedback;
+    if(!flushSave()){x.coachReply=old;return 'Storage full. Retry after backing up.'}
+    return 'Updated “Reader feedback”';
+  }catch{return 'Invalid reader feedback.'}
+}
 function importPack(txt, name, file) {
   if(txt.length>900000)return 'File too large. Split it into smaller files.';
   let o;
   try { o = JSON.parse(txt); } catch (e) { return name + ' couldn’t be read as a collection file.'; }
   if (!o || o.type !== 'margins-lesson-pack' || !Array.isArray(o.lessons) || !o.lessons.length) return name + ' isn’t a Margins collection file.';
-  try{validatePack(o)}catch(e){return e.message}
+  try{validatePack(o);if(file?.ref||o.id.startsWith('studio-'))checkStudy(o);if(file?.ref&&file.name!=='study-'+o.id+'.json')throw Error('Study file and collection ID must match.')}catch(e){return e.message}
   const str = (x) => String(x == null ? '' : x), arr = (x) => (Array.isArray(x) ? x.map(str) : []);
   const pk = { version:o.version||1, id: str(o.id) || 'pack-' + uid(), name: str(o.name) || 'Lesson pack', book: str(o.book), author: str(o.author), rules: arr(o.rules),
     lessons: o.lessons.map((l, i) => ({ id: str(l.id) || 'l' + i, label: str(l.label) || 'Day ' + (i + 1), title: str(l.title), craftType: str(l.craftType||l.type), source: typeof l.source==='object'&&l.source ? l.source : str(l.source),
-      themes:arr(l.themes),form:str(l.form),origin:str(l.origin),skills:arr(l.skills),invitations:arr(l.invitations),instructions:arr(l.instructions),extension:str(l.extension), notice: str(l.notice), challenge: str(l.challenge), reveal: str(l.reveal||l.craftReveal), find: str(l.find), move: str(l.move), passage: str(l.passage),
+      copyGuide:str(l.copyGuide),themes:arr(l.themes),form:str(l.form),origin:str(l.origin),skills:arr(l.skills),invitations:arr(l.invitations),instructions:arr(l.instructions),extension:str(l.extension), notice: str(l.notice), challenge: str(l.challenge), reveal: str(l.reveal||l.craftReveal), find: str(l.find), move: str(l.move), passage: str(l.passage),
       anatomy: arr(l.anatomy), arc: str(l.arc), skeleton: str(l.skeleton), rebuild: str(l.rebuild), checks: arr(l.checks), stretch: str(l.stretch), brief: str(l.brief) })) };
   const i = S.daily.packs.findIndex((p) => p.id === pk.id);
   pk.addedAt=i<0?Date.now():S.daily.packs[i].addedAt||0;
@@ -806,9 +842,10 @@ function importPack(txt, name, file) {
   const oldLesson=active?.lessons.find(x=>x.id===previous.activeLesson)||active?.lessons.find(x=>!previous.progress[pkey(active,x)]?.done);
   const current=oldLesson&&previous.progress[pkey(active,oldLesson)];
   const occupied=current&&(current.rebuild||current.stretch||current.steal||current.craftCopy||current.hand||current.mix0||current.mix1||current.rating||Object.keys(current.checks||{}).length);
-  const startStudio=file?.ref&&i<0&&!occupied&&previous.step==='read'&&previous.view==='lesson'&&!active?.lessons.some(x=>x.craftType)&&!T.dRunning&&!T.dStarted;
-  if(!previous.packs.length||(!file&&i<0)||startStudio){
-    Object.assign(S.daily,{activePack:pk.id,activeLesson:pk.lessons[0].id,step:'read',view:'lesson'});
+  const upgrade=pk.id.startsWith('studio-')&&active?.id==='craft-fortnight-01';
+  const startStudio=(file?.ref||upgrade)&&i<0&&!occupied&&(upgrade||(!active?.lessons.some(x=>x.craftType)&&previous.step==='read'))&&!T.dRunning&&!T.dStarted&&!T.craftInterval&&!document.activeElement?.matches('textarea,input');
+  if(!previous.packs.length||(!file&&i<0&&!upgrade)||startStudio){
+    Object.assign(S.daily,{activePack:pk.id,activeLesson:pk.lessons[0].id,step:'read',view:file&&previous.packs.length?previous.view:'lesson'});
   }
   if(!flushSave()){S.daily=previous;return 'Storage full. Back up your work and free space before importing.'}
   if(previous.activePack!==S.daily.activePack)dReset();
@@ -985,6 +1022,7 @@ function dailySettings(){
  }).join('');
  return `<div class="wrap craft"><p class="eyebrow">Daily / Settings</p><h1 class="h1">Import and backup</h1>
  <div class="card"><h2 class="h2">Add to your collection</h2>
+ <p>Ask ChatGPT or Claude with Margins connected, “Find a passage by Virginia Woolf in Readwise and add a full study to Margins.” For PDF, Word or Markdown, attach your file in that conversation. Check for new studies and coaching replies below.</p>
  <p>Choose a Margins JSON file. Earlier lesson files still work. Your writing stays on this device.</p>
  <label class="btn" style="position:relative;overflow:hidden">Import passages<input id="packIn" type="file" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label>
  <p role="status">${esc(T.packMsg)}</p></div>
@@ -992,6 +1030,21 @@ function dailySettings(){
  ${backupPanel()}
  ${imports?'<div class="card"><h2 class="h2">On this device</h2>'+imports+'</div>':''}
  <button class="btn" data-act="dLog">Earlier practice log</button></div>`;
+}
+function suggestStudy(){
+  const d=S.daily,pk=pack(),l=curLesson();
+  if(!l||d.suggestedOn===today()||d.view!=='lesson'||T.craftInterval||T.dRunning)return;
+  const p=d.progress[pkey(pk,l)];
+  if(!p?.done||p.done>=today())return;
+  const last=(d.sessions||[]).filter(x=>x.key===pkey(pk,l)).pop();
+  if(!last||last.copy!==(p.craftCopy||'')||last.reflection!==p.steal||!!last.hand!==!!p.hand||
+     ((d.samples||[]).find(x=>x.id===last.sampleId)?.text||'')!==p.rebuild.trim())return;
+  const choices=works().filter(x=>x.pk.id.startsWith('studio-')&&!lessonDone(x.pk,x.l));
+  const other=choices.filter(x=>x.author!==l.source?.author);
+  const pool=other.length?other:choices;
+  if(!pool.length)return;
+  const selected=pool[Math.floor(Math.random()*pool.length)];
+  Object.assign(d,{activePack:selected.pk.id,activeLesson:selected.l.id,step:'read',suggestedOn:today()});save();
 }
 function viewDaily(){
  const v=S.daily.view,pk=pack();
@@ -1050,7 +1103,7 @@ function landscape(){
  <path fill="currentColor" opacity=".7" d="M0 128Q50 150 130 151L210 158H0Z"/>
  ${[14,32,47,56,72,98,107,125,159].map((x,i)=>'<path transform="translate('+x+' '+(137+x*.13)+') scale('+(1.1-x/170+.24*Math.sin(i*9))+')" fill="currentColor" d="M0 -59l-7 19 4-1-9 15 6-2-11 17 15-3v19h4v-19l13 3-10-17 7 2-10-16 5 2Z"/>').join('')}</svg>`;
 }
-const works=()=>S.daily.packs.flatMap(pk=>pk.lessons.map(l=>({pk,l,author:l.source?.author||pk.author||l.source||pk.name})));
+const works=()=>S.daily.packs.slice().sort((a,b)=>Number(b.id.startsWith('studio-'))-Number(a.id.startsWith('studio-'))).flatMap(pk=>pk.lessons.map(l=>({pk,l,author:l.source?.author||pk.author||l.source||pk.name})));
 function studioNav(){
  const v=S.daily.view;
  return '<nav class="sub" aria-label="Daily practice">'+cb('back','Today','',v==='lesson')+cb('collection','Collection','',v==='collection')+cb('authors','Authors','',v==='authors')+cb('book','Notebook','',v==='notebook')+cb('discoveries','Discoveries','',v==='discoveries')+cb('settings','Settings','',v==='settings')+'</nav>';
@@ -1064,6 +1117,7 @@ function filteredWorks(items){
    if(T.themeFilter&&!themesOf(x).includes(T.themeFilter))return false;
    if(query&&![author,l.title,l.source?.title,l.passage,...themesOf(x)].join(' ').toLowerCase().includes(query))return false;
    switch(T.filter){
+    case 'long':return pk.id.startsWith('studio-');
     case 'star':return S.daily.favourites?.[pkey(pk,l)]===true;
     case 'read':return pk.id.startsWith('local-reading-')||l.origin==='readwise'||/readwise\.io\//i.test(l.source?.url||'');
     case 'poetry':return [l.form,...themesOf(x)].some(s=>/^poetry|^poem$/i.test(s||''));
@@ -1083,7 +1137,7 @@ function catalogue(v){
   const options=(values,selected)=>values.map(([value,label])=>'<option value="'+esc(value)+'"'+(value===selected?' selected':'')+'>'+esc(label)+'</option>').join('');
   const themes=[...new Set(items.flatMap(themesOf))].sort();
   if(!themes.includes(T.themeFilter))T.themeFilter='';
-  controls='<div class="rowc"><select class="field" aria-label="Filter passages" id="passageFilter">'+options([['','All passages'],['recent','Recently added'],['star','Favourites'],['read','From Readwise'],['poetry','Poetry'],['seen','Studied'],['new','Unstudied']],T.filter)+'</select><select class="field" aria-label="Themed collections" id="themeFilter">'+options([['','All themes'],...themes.map(t=>[t,t])],T.themeFilter)+'</select></div>';
+  controls='<div class="rowc"><select class="field" aria-label="Filter passages" id="passageFilter">'+options([['','All passages'],['long','Full studies'],['recent','Recently added'],['star','Favourites'],['read','From Readwise'],['poetry','Poetry'],['seen','Studied'],['new','Unstudied']],T.filter)+'</select><select class="field" aria-label="Themed collections" id="themeFilter">'+options([['','All themes'],...themes.map(t=>[t,t])],T.themeFilter)+'</select></div>';
  }
  return '<section class="catalog"><p class="eyebrow">Margins / Daily</p><h1>'+esc(authorView?'Authors':notes?'Discoveries':T.author||'Collection')+'</h1><div class="rowc">'+(T.author&&!notes?cb('collection','All authors'):'')+(!notes?cb('shuffle','Surprise me'):'')+(v==='collection'?cb('settings','Import and backup'):'')+'</div><input style="margin:18px 0" class="field" type="search" aria-label="Search" value="'+esc(T.query||'')+'" placeholder="Search '+v+'…" id="findWork">'+controls+(v==='collection'?'<div id="results">'+collectionRows()+'</div>':rows.join('')+'<p id="nothing" '+(rows.length?'hidden':'')+'>'+(notes?'Finish a practice with a reflection to see it here.':'No matches.')+'</p>')+'</section>';
 }
@@ -1091,7 +1145,7 @@ function collectionRows(){
  const visible=filteredWorks(works());
  return '<p class="muted" role="status">'+(visible.length?visible.length+(visible.length===1?' passage':' passages'):'No matching passages. Try another filter.')+'</p>'+visible.map(({pk,l,author})=>{
  const key=pkey(pk,l),star=S.daily.favourites?.[key]===true;
- return '<div class="rowc result"><button class="entry" data-act="craft" data-op="choose" data-id="'+esc(key)+'"><small>'+esc(author)+' · '+esc(l.source?.title||pk.name)+'</small><strong>'+esc(l.title)+'</strong>'+esc((l.skills||[]).join(' · '))+(lessonDone(pk,l)?' · Studied':'')+'</button><button class="btn" aria-label="Favourite '+esc(l.title)+'" aria-pressed="'+star+'" data-act="craft" data-op="favourite" data-id="'+esc(key)+'">'+(star?'★':'☆')+'</button></div>';
+ return '<div class="rowc result"><button class="entry" data-act="craft" data-op="choose" data-id="'+esc(key)+'"><small>'+esc(author)+' · '+esc(l.source?.title||pk.name)+'</small><strong>'+esc(l.title)+'</strong>'+wc(l.passage||'')+' words · '+esc((l.skills||[]).join(' · '))+(lessonDone(pk,l)?' · Studied':'')+'</button><button class="btn" aria-label="Favourite '+esc(l.title)+'" aria-pressed="'+star+'" data-act="craft" data-op="favourite" data-id="'+esc(key)+'">'+(star?'★':'☆')+'</button></div>';
  }).join('');
 }
 function refreshCollection(){
@@ -1105,6 +1159,7 @@ app.addEventListener('change',e=>{
 });
 function studioAction(op,id){
  const list=works(),d=S.daily;
+ if(op==='openLong'){pauseCraft();stopSpeech();T.zen=false;T.filter='long';T.author=T.query=T.themeFilter='';d.view='collection';save();render();document.getElementById('dailyPane')?.scrollTo(0,0);return true}
  if(op==='favourite'){
    const fav=d.favourites??={};if(fav[id])delete fav[id];else fav[id]=true;
    save();refreshCollection();return true;
@@ -1115,12 +1170,14 @@ function studioAction(op,id){
  }else if(op==='choose'||op==='shuffle'){
    let subset=d.view==='collection'?filteredWorks(list):list;
    if(subset.length>1)subset=subset.filter(x=>x.l!==curLesson());
+   const sustained=subset.filter(x=>x.pk.id.startsWith('studio-'));
+   if(sustained.length&&!T.author&&!T.themeFilter&&!T.query&&!T.filter)subset=sustained;
    const fresh=subset.filter(x=>!lessonDone(x.pk,x.l));
    if(fresh.length)subset=fresh;
    const item=op==='choose'?list.find(x=>pkey(x.pk,x.l)===id):subset[Math.floor(Math.random()*subset.length)];
    if(!item){toast('No matching passages. Try another filter.');return;}
    Object.assign(d,{activePack:item.pk.id,activeLesson:item.l.id,view:'lesson',sideOpen:false,step:'read'});
-   T.author='';dReset();
+   T.author='';d.suggestedOn=today();dReset();
  }else if(op==='size'){d.measure=({21:24,24:28,28:18,18:21})[d.measure||21]}
  else if(op==='focus')T.zen=!T.zen;
  else if(op==='mode'){T.mode=id;T.zen=false}
@@ -1152,20 +1209,24 @@ function viewCraft(pk,lesson){
  const by=typeof source==='string'?esc(source||pk.author||pk.name):esc([source.author,source.location].filter(Boolean).join(' · '));
  const attribution=safeURL(source.url)?'<a href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer">'+by+' · Source</a>':by;
  const title=source.title||l.title;
- return `<div class="studio ${T.zen?'zen':''}" style="--measure:${[18,21,24,28].includes(S.daily.measure)?S.daily.measure:21}px">
+ return `<div class="studio ${T.zen?(writing?'zen':'zen copying'):''}" style="--measure:${[18,21,24,28].includes(S.daily.measure)?S.daily.measure:21}px">
  <article><div class="rowc bar"><span class="eyebrow">${esc(l.skills?.[0]||'Close reading')}</span>${cb('shuffle','Another passage ↻')}</div>
  ${landscape()}<h1>${esc(title)}</h1><div class="muted">${attribution}</div>
- <div class="inktext">${fmt(l.passage)}</div>
- <details><summary>Close reading</summary>Read once for pleasure. Read again aloud. Where does your voice slow or change? <p>${fmt(l.notice)}</p></details>
+ <p class="fine">${wc(l.passage)} words · ${esc(source.edition||'Read at your own pace')}</p>
+ ${!pk.id.startsWith('studio-')&&works().some(x=>x.pk.id.startsWith('studio-'))?cb('openLong','Open full studies →'):''}
+ <p class="guide">${esc(l.notice)}</p>
+ <div class="inktext">${esc(l.passage)}</div>
+ <details><summary>Close reading</summary>Read once for pleasure. On the second reading, listen for a change in pace. Which word or pause made you hear it? <p>${esc(l.copyGuide||l.notice)}</p></details>
  <details><summary>Literary X-ray</summary><h2>${esc(l.title)}</h2><p>${fmt(l.reveal||'Notice the strongest verb. What would change if you replaced it?')}</p><p><b>Try it yourself</b> · ${fmt(l.challenge)}</p></details>
  ${azCreds()?'<div class="rowc tools"><button class="btn" data-act="dListen">'+ICON.speaker+' Listen</button><button class="btn" data-act="nvStop">Stop</button></div>':''}
  <details ${T.showAzure?'open':''}><summary>${azCreds()?'Voice settings':'Listen · Set up Microsoft voice'}</summary>${deskVoice()}</details>
  ${l.craftType!=='copywork'?cb('classic','Previous exercise'):''}</article>
  <section class="desk"><div class="rowc bar"><div class="rowc">${cb('mode','Copywork','copy',!writing)}${cb('mode','Make it yours','write',writing)}</div><div class="rowc">${cb('size','Aa')}${cb('focus',T.zen?'Exit focus':'Focus')}</div></div>
- <p class="guide">${writing?fmt(l.challenge||'Take the rhythm into a moment of your own.'):'Read a sentence slowly. Look away, hold its sound in your mind, then copy it with its punctuation.'}</p>
+ <p class="guide">${writing?fmt(l.challenge||'Take the rhythm into a moment of your own.'):esc(l.copyGuide||'Read a sentence slowly. Look away, hold its sound in your mind, then copy it with its punctuation.')}</p>
  ${writing&&m>=10?'<p>'+fmt(l.extension||'Try a second ending.')+'</p>':''}
  ${writing&&m===15?'<p>Change the setting. Keep one detail that surprises you.</p>':''}
- <textarea class="sheet" aria-label="${writing?'Your own writing':'Copy the passage'}" data-craft="${field}" placeholder="${writing?'Begin with a detail you remember…':'Start with the first line…'}" spellcheck="${writing}">${esc(p[field]||'')}</textarea>
+ ${!writing?'<p class="fine">Read a phrase, look away, then copy it. Compare punctuation and spacing. '+(m===5?'Try a few lines.':m===10?'Try a paragraph or stanza.':'Follow the whole movement if you have time.')+' Stop anywhere and return later.</p>':''}
+ <textarea class="sheet"  aria-label="${writing?'Your own writing':'Copy the passage'}" data-craft="${field}" placeholder="${writing?'Begin with a detail you remember…':'Start with the first line…'}" spellcheck="${writing}">${esc(p[field]||'')}</textarea>
  <div class="rowc bar fine"><span id="deskCount">${wc(p[field])} words</span><span>${writing?'Original writing':'Kept separate from your writing'}</span></div>
  <div class="rowc tools">${[5,10,15].map(n=>cb('duration',n+' min',n,n===m)).join('')}${cb('clock',T.clock?'Hide timer':'Timer','',T.clock)}</div>
  ${T.clock?'<div class="rowc"><strong id="craftTime">'+craftClockText(p)+'</strong>'+cb('run',T.craftInterval?'Pause':'Start')+cb('reset','Reset')+'</div>':''}
@@ -1255,7 +1316,13 @@ function notebook(){
     <details><summary>${esc(x.stage||'What does this show?')}</summary><p class="muted">Choose the claim this piece supports. You can change your mind.</p>
     <div class="rowc">${['Notice','Experiment','Apply independently','Transfer to a new context'].map((v,i)=>cb('stage',v,x.id+'|'+i,x.stage===v)).join('')}</div>
     ${box('evidence','Which words show it? What would you change?',x.evidence)}
-    ${cb('mentor','Save feedback request',x.id)}${box('feedback','Reader feedback',x.feedback)}</details></article>`;
+    </details><details><summary>Ask a writing coach${x.coachReply?' · Reply received':x.requestId?' · Request prepared':''}</summary>
+    <p>Share only this entry, its technique and your question. Copy the request into ChatGPT or Claude, or save the file and add it to your <a target="_blank" rel="noopener noreferrer" href="https://github.com/olaojo15/margins-data/upload/daily-craft-v2/trial">private GitHub queue</a>. Ask Margins to review it. Nothing is sent automatically.</p>
+    ${box('coachQuestion','What would you like a reader to notice?',x.coachQuestion)}
+    <div class="rowc">${cb('copyRequest','Copy coaching request',x.id)}${cb('fileRequest','Save queue file',x.id)}</div>
+    ${(x.earlierReplies||[]).map(r=>'<p class="prose">'+esc(r)+'</p>').join('')}
+    ${x.coachReply?'<p class="prose">'+esc(x.coachReply)+'</p>':''}
+    ${cb('mentor','Save plain text instead',x.id)}${box('feedback','Reader feedback',x.feedback)}</details></article>`;
   }).join('');
   return `<div class="wrap craft"><div class="rowc bar"><h1 class="h1">Notebook</h1>${cb('back','Back to practice')}</div>
   <p>${days.length} day${days.length===1?"":"s"} practised · ${latest.length} fragment${latest.length===1?"":"s"} · ${count} original words · ${copies} typed in copywork</p>
@@ -1301,6 +1368,15 @@ function craftAction(op,id=''){
     case 'star':x.star=!x.star;break;
     case 'stage':x.stage=['Notice','Experiment','Apply independently','Transfer to a new context'][+id.split('|')[1]];x.confirmed=today();break;
     case 'edition':return downloadText(['Sunday Edition · '+today(),d.sentence,d.idea,d.discovery,...all.filter(y=>y.star).map(y=>y.text)].filter(Boolean).join('\n\n'),'Sunday-'+today()+'.txt');
+    case 'copyRequest':case 'fileRequest':{
+      if(!x)return;
+      if(!x.requestId||x.requestQuestion!==(x.coachQuestion||'')){if(x.coachReply){(x.earlierReplies??=[]).push(x.coachReply);x.coachReply=''}x.requestId=uid();x.requestQuestion=x.coachQuestion||''}
+      if(!flushSave())return toast('Free space before sharing.');
+      const request=JSON.stringify(feedbackRequest(x),null,2);
+      if(op==='fileRequest')return downloadText(request,'request-'+x.requestId+'.json');
+      if(!navigator.clipboard)return toast('Use Save queue file instead.');
+      return navigator.clipboard.writeText('Margins, review this entry. Save feedback to my private Margins queue as trial/reply-'+x.requestId+'.json on daily-craft-v2.\n'+request).then(()=>toast('Copied. Paste into ChatGPT or Claude.')).catch(()=>toast('Use Save queue file instead.'));
+    }
     case 'mentor':return downloadText('Read my sample for rhythm, clarity, description, structure, storytelling, thinking, expression and voice. Quote evidence of one strength and one opportunity. Suggest one experiment. Do not rewrite or score it.\n\n'+x.text,'Reader-request.txt');
     case 'assess':{
       const pieces=[d.base0,d.base1,d.base2,d.fresh];
@@ -1506,7 +1582,7 @@ function render() {
 function autosize(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
 function go(screen) { pauseCraft();
   S.screen = screen; T.confirmDelete = false;
-  if (screen === 'daily') syncPacks(true);
+  if (screen === 'daily') {suggestStudy();syncPacks(true)}
   if (screen !== 'draft') { T.exportMsg = ''; T.exportFile = null; }
   save(); render();
   document.querySelectorAll('.pane').forEach((p) => { p.scrollTop = 0; });
@@ -1518,7 +1594,7 @@ async function hash(code, salt) {
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 function unlock() {
-  T.locked = false; setTimeout(() => syncPacks(true), 0);
+  T.locked = false; suggestStudy(); setTimeout(() => syncPacks(true), 0);
   try {
     sessionStorage.setItem('margins-open', '1');
     const r = document.getElementById('remember');
@@ -1814,6 +1890,7 @@ function checkForUpdate() {
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { checkForUpdate(); if (!T.locked) syncPacks(true); } else flushSave(); });
 window.addEventListener('pagehide',flushSave);
+if(!T.locked)suggestStudy();
 render();
 checkForUpdate();
 if (!T.locked) syncPacks(true);
