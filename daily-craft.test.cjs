@@ -11,7 +11,7 @@ const fakeTrial={type:'margins-lesson-pack',version:2,name:'Practice',id:'practi
  source:{title:'Example',author:'Example',url:'https://example.org/',rightsBasis:'Synthetic',verifiedOn:'2026-12-16'},
  skills:['voice'],passage:'An example.',notice:'Listen',craftReveal:'Repeat',challenge:'Write',instructions:['First','Second'],invitations:['One','Two']
 }))}
-const context={document:{getElementById:k=>k==='app'?app:null,querySelector:noop,querySelectorAll:()=>[],body:{dataset:{}},addEventListener:noop},window:{addEventListener:noop},location:{protocol:'file:',reload:noop},sessionStorage:localStorage,localStorage,events,assert,console,clearTimeout,setTimeout:noop,clearInterval,setInterval:noop,URL,confirm:()=>true,old:process.argv[3]?read(process.argv[3]):JSON.stringify(fakeOld),trial:process.argv[4]?read(process.argv[4]):JSON.stringify(fakeTrial),setQuota:x=>quota=x}
+const context={release:process.argv[5]?read(process.argv[5]):JSON.stringify(fakeTrial),document:{getElementById:k=>k==='app'?app:null,querySelector:noop,querySelectorAll:()=>[],body:{dataset:{}},addEventListener:noop},window:{addEventListener:noop},location:{protocol:'file:',reload:noop},sessionStorage:localStorage,localStorage,events,assert,console,clearTimeout,setTimeout:noop,clearInterval,setInterval:noop,URL,confirm:()=>true,old:process.argv[3]?read(process.argv[3]):JSON.stringify(fakeOld),trial:process.argv[4]?read(process.argv[4]):JSON.stringify(fakeTrial),setQuota:x=>quota=x}
 const tests=`
 T.locked=false; S.screen='daily'
 assert.match(importPack(old,'old'),/^Imported/)
@@ -104,6 +104,44 @@ if(typeof craftAction==='function'){
   status=pair[0];await syncPacks(true);assert(T.syncMsg.includes(pair[1]))
  }
  console.log('PASS simulated sync, SHA skip/update, malformed JSON, quota retry, 401/403/404 and offline')
+ const legacyData=JSON.parse(old)
+ const saved=backup()
+ S=defaults();S.screen='daily';importPack(old,'legacy')
+ S.daily.sideOpen=true
+ const original=pkey(pack(),curLesson())
+ prog(pack(),curLesson()).rebuild='Keep me'
+ S.promptNotes.note='Still here'
+ S.drafts[0].chunks.push({id:'para',text:'My draft',source:'Test'})
+ localStorage.setItem(GH_KEY,JSON.stringify({repo:'olaojo15/margins-data',token:'fixture-only'}))
+ let reads=0
+ globalThis.fetch=async url=>({ok:true,status:200,json:()=>[],text:()=>{reads++;assert(url.includes('ref='));return release}})
+ await syncPacks(true);await syncPacks(true)
+ assert.equal(reads,1)
+ assert.equal(S.daily.activePack,legacyData.id)
+ assert.equal(S.daily.progress[original].rebuild,'Keep me')
+ assert.equal(S.promptNotes.note,'Still here')
+ assert.equal(S.drafts[0].chunks[0].text,'My draft')
+ assert.equal(S.daily.packs.length,2)
+ act('settings');assert(app.innerHTML.includes('Import passages'));assert(app.innerHTML.includes('Save backup'))
+ act('collection');assert(!app.innerHTML.includes('>Packs<'))
+ const item=works().find(x=>x.pk.id===JSON.parse(release).id)
+ const key=pkey(item.pk,item.l)
+ act('favourite',key);T.filter='star'
+ assert.equal(filteredWorks(works()).length,1)
+ assert(readBackup(backup()).daily.favourites[key])
+ T.filter='new';assert(filteredWorks(works()).length)
+ T.filter='';T.themeFilter=themesOf(item)[0]
+ assert.equal(filteredWorks(works()).length,JSON.parse(release).lessons.length)
+ T.themeFilter='';act('author',item.author);assert(filteredWorks(works()).every(x=>x.author===item.author))
+ act('choose',key);assert.equal(curLesson().id,item.l.id)
+ assert(app.innerHTML.includes('Make it yours'))
+ for (const x of works().filter(x=>x.pk.id===item.pk.id)){
+   act('choose',pkey(x.pk,x.l));assert(app.innerHTML.includes('Literary X-ray'))
+ }
+ S=defaults();S.screen='daily';await syncPacks(true)
+ assert.equal(pack().id,item.pk.id)
+ assert.equal(S.daily.view,'lesson')
+ console.log('PASS private release sync, legacy preservation, settings, multi-theme browsing, favourites, author and studio')
 }
 `
 vm.runInNewContext(script.slice(0,script.lastIndexOf('})();'))+'(async()=>{'+tests+'})()})();',context)
