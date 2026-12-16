@@ -67,3 +67,19 @@ The public app contains no private curriculum. Configured read-only sync reads t
 Node tests passed for legacy and current lesson files, all 15 studies, notebook, storage, restoration, drafting, favourites, theme filters and simulated sync including authorisation errors, offline and quota failures. Chrome preview checks passed for Settings, Poetry and Favourites. Still to verify on physical devices are iPad touch, Safari keyboard behaviour, installed speech voices and authenticated sync. Export a backup before restoring. To roll back the app, revert the production commit without clearing browser storage.
 
 GitHub Pages reported a successful deployment. Chrome loaded the production URL and confirmed version 2026-12-16.4 at the new-device passcode screen. No user credentials were used.
+
+## 16 December 2026 — 2026-12-16.5 production checkpoint
+
+This supersedes the fixed release process in .4. Development 66d7ac063cb4da42e94e1ecf57212d3105a50fca, tests 7cd0f105e90e18a3183233dff9547bcf79fb742e, production a0ac26132fb238342a4a01e056b6d7416d516055. Revert the last app commit to roll back. Keep browser storage and existing practice IDs.
+
+### Decisions and change log
+
+The previous one-sentence exercises failed the intended reading standard. Full studies now have a separate identity. 14 prose selections of 163–290 words and four whole poems include attribution, edition, source, noticing question, copy guide, literary X-ray, transfer and extension. Read for pleasure, copy a phrase at a time, compare punctuation, examine the effect and try it on personal material. Full text remains available in every time setting. Collection → Full studies limits browsing to the new material. Older exercises, snapshots and revisions remain available. A finished practice can yield a fresh suggestion on a later day. Unfinished work retains priority.
+
+Private read-only sync reads the normal packs and the study feed. It only retrieves coaching replies linked to requests prepared on this device. Sharing is deliberate. Notebook → Ask a writing coach copies one request or saves a queue file for manual upload. ChatGPT or Claude processes it on demand. Writing stays local unless the user shares it. No scheduled AI calls, API billing or provider-specific storage.
+
+### Evidence
+
+Both synthetic and actual-file Node runs passed, including complete passage rendering at every duration, rejection of one-sentence prose, previous work, daily selection, backup, recovery, simulated GitHub failures and matching replies. Isolated Chrome checked the Dickens text, Focus, original writing, Notebook and sharing controls. Pending on-device checks include authenticated GitHub sync, touch, Microsoft voice and an end-to-end Claude review.
+
+GitHub Pages completed successfully. The live Chrome session returned 2026-12-16.5 at the new-device passcode screen. The production blob matched the tested file. Readwise author search returned mixed bylines, so check actual authorship before curation.
