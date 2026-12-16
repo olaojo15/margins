@@ -83,3 +83,7 @@ Private read-only sync reads the normal packs and the study feed. It only retrie
 Both synthetic and actual-file Node runs passed, including complete passage rendering at every duration, rejection of one-sentence prose, previous work, daily selection, backup, recovery, simulated GitHub failures and matching replies. Isolated Chrome checked the Dickens text, Focus, original writing, Notebook and sharing controls. Pending on-device checks include authenticated GitHub sync, touch, Microsoft voice and an end-to-end Claude review.
 
 GitHub Pages completed successfully. The live Chrome session returned 2026-12-16.5 at the new-device passcode screen. The production blob matched the tested file. Readwise author search returned mixed bylines, so check actual authorship before curation.
+
+## 16 December 2026 — 2026-12-16.6
+
+Development 530c4de, tests b6db121, production ad1b9b2. Empty Notebook explains original writing, the copywork distinction and how to request coaching. Saved entries explain sharing, the optional queue file, sync and manual feedback. No storage or permission changes. Node tests passed with synthetic and Reader collections, including copywork-only and three saved entries. Physical iPad layout remains unverified.
