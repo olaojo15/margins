@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Margins">
 <meta name="theme-color" content="#F6F1E7">
-<meta name="margins-version" content="2026-12-14.3">
+<meta name="margins-version" content="2026-12-16.4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -144,6 +144,98 @@ textarea.field{font-family:var(--serif);font-size:17px;line-height:1.5;resize:no
 .log td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.45}
 @media (max-width:900px){.side{width:230px}.side.right{width:320px;padding:24px 18px}.hide-narrow{display:none}}
 @media (max-width:700px){.stats{grid-template-columns:1fr 1fr}main{flex-direction:column}.side,.side.right{width:auto;border:0;border-bottom:1px solid var(--line);max-height:40%}.listen-head .cols{grid-template-columns:1fr}header.top{padding:0 12px}.tab{padding:0 10px}}
+.rowc{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+summary{cursor:pointer;padding:12px 0;color:var(--accent);font-weight:500}
+.craft{max-width:890px;display:grid;gap:20px;line-height:1.55;overflow-wrap:anywhere;grid-template-columns:minmax(0,1fr)}
+.craft .btn,.rowc .btn{min-height:44px;white-space:normal;text-align:left}
+.craft .btn[aria-pressed=true]{background:var(--accentSoft);border-color:var(--accent);color:var(--accent)}
+.craft p,.craft h2{margin:0}
+.craft label{display:grid;gap:8px;font-weight:500;font-size:15px}
+.craft textarea.field{font-size:20px;font-weight:400;padding:15px;resize:vertical}
+.craft a{color:var(--accent)}
+.craft .excerpt{background:var(--panel);padding:24px 28px;border-left:3px solid var(--accent);border-radius:0 12px 12px 0}
+.excerpt .passage p{font-size:clamp(23px,2.3vw,30px);line-height:1.38;margin-bottom:12px}
+.craft .card,.craft details[open]{display:grid;gap:14px;min-width:0}
+.craft details{border-block:1px solid var(--line)}
+.craft details[open]{padding-bottom:16px}
+.craft .pair{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))}
+.craft .prose{font:21px/1.5 var(--serif);white-space:pre-wrap;user-select:text;-webkit-user-select:text}
+.craft .eyebrow{color:var(--accent)}
+.craft select{max-width:100%}
+.craft .muted{font-size:14px}
+.craft .h1{font-size:clamp(32px,4vw,46px)}
+.craft .bar{justify-content:space-between}
+.craft .citem{display:grid;gap:10px}
+.craft .plain{color:var(--accent);background:none;border:0;padding:0 6px;min-height:44px}
+.craft [hidden]{display:none!important}
+.craft-month{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;max-width:420px;gap:5px}
+.craft-month>span,.craft-month>strong{padding:7px 0;font-size:14px}
+.craft-month .practised{background:var(--accentSoft);color:var(--accent);border-radius:20px;font-weight:600}
+[data-theme=paper]{--bg:#f6f4ec;--panel:#efeee6;--ink:#242d2b;--soft:#59645f;--accent:#953e29;--accentSoft:#f2e5da;--line:#d8d9ce;--field:#fffef9;--wash:#415951;--sun:#bc4934}
+[data-theme=night]{--bg:#171e20;--panel:#1d2729;--ink:#eee9da;--soft:#b6bdb9;--accent:#f1a087;--accentSoft:#392f2a;--line:#364443;--field:#202a2c;--wash:#9eb4ad;--sun:#dc8064}
+:root{--serif:Newsreader,'Iowan Old Style',Georgia,serif}
+header.top{padding:0 3vw;height:68px}
+.brand{display:flex;gap:12px;align-items:center;letter-spacing:-.05em;font-size:30px}
+.brand:before{content:"";width:24px;aspect-ratio:1;background:var(--sun);border-radius:52% 46% 49% 44%;box-shadow:inset 0 0 0 3px var(--bg),0 0 0 1px var(--sun)}
+.tab.on,.sub .btn[aria-pressed=true]{background:none;box-shadow:inset 0 -2px var(--accent);border-radius:0;color:var(--accent)}
+.btn,.field,.card,.book,.chunk{border-radius:6px}
+.btn.sm,.btn{min-height:44px}
+.btn:hover{border-color:var(--soft)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input,textarea{accent-color:var(--accent)}
+.lock{overflow:auto;flex-direction:column;justify-content:safe center}
+.lock .brand{justify-content:center}
+.lock form{position:relative;margin:auto;padding:26px 0}
+.lock .land{width:100%;height:115px}
+.lock #lockMsg:empty{display:none}
+.land{color:var(--wash);display:block;pointer-events:none}
+.sub{display:flex;gap:18px;align-items:center;border-bottom:1px solid var(--line);padding:4px 3vw;flex-wrap:wrap}
+.sub .btn{border:none;padding:0 4px;font-size:14px}
+.sub .btn:last-child{margin-left:auto}
+.studio{max-width:1440px;margin:auto;display:grid;grid-template-columns:46% 54%;padding:clamp(24px,4vw,66px) 4vw 100px;line-height:1.55}
+.studio article{min-width:0;padding-right:4vw}
+.desk{min-width:0;border-left:1px solid var(--line);padding-left:4vw}
+.studio h1,.catalog h1{font:400 clamp(34px,3.6vw,56px)/1.07 var(--serif);letter-spacing:-.04em;margin:14px 0}
+.studio h2{font:400 29px/1.2 var(--serif);margin:0}
+.studio .land{width:100%;height:auto;margin:4px 0 18px}
+.studio .inktext{white-space:pre-wrap;user-select:text;-webkit-user-select:text;font:var(--measure,23px)/1.64 var(--serif);margin:22px 0;overflow-wrap:anywhere}
+.studio .muted,.sub,.catalog small{font-size:14px}
+.studio a,.catalog a{color:var(--accent);text-underline-offset:4px}
+.studio .eyebrow,.catalog .eyebrow{color:var(--accent);letter-spacing:.16em;font-size:11px}
+.studio details{border-top:1px solid var(--line);margin-top:15px}
+.studio summary{min-height:44px}
+.studio .toolbar{flex-wrap:wrap}
+.studio .btn{font-size:14px;padding:0 12px}
+.studio [aria-pressed=true]{color:var(--accent);background:var(--accentSoft);border-color:transparent}
+.studio .bar,.catalog .bar{justify-content:space-between}
+.studio .guide{margin:18px 0;font:18px/1.55 var(--serif)}
+.studio textarea,.write-area.field,textarea.chunk-text{font:var(--measure,21px)/1.7 var(--serif);padding:16px 4px;resize:vertical;background:transparent;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0}
+.studio textarea:focus,.write-area.field:focus{outline:0;border-color:var(--accent)}
+.studio .sheet{min-height:clamp(220px,36dvh,600px);width:100%;display:block;margin-bottom:10px;scroll-margin:15px}
+.studio .sheet::placeholder{color:var(--soft);opacity:.8;font-style:italic}
+.studio label{display:block}
+.studio .tools{margin:12px 0}
+.studio .tools .btn{border:0}
+.studio .fine{font-size:13px;color:var(--soft)}
+.studio .finish{margin-top:20px}
+.catalog{max-width:950px;padding:32px 5vw 100px;margin:auto}
+.catalog .entry{display:block;width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:20px 0}
+.entry strong{font:24px var(--serif);display:block;margin:5px 0}
+.entry:hover{color:var(--accent)}
+body:has(.zen) header.top,body:has(.zen) .sub,.zen article,.zen .guide,.zen details{display:none}
+.studio.zen{display:block;max-width:870px;padding-top:20px}
+.zen .desk{padding:0;border:0}
+.zen .sheet{height:64dvh}
+@media(max-width:1000px){.top .tab{padding:0 9px}.top #words{display:none}.studio{padding:24px 3vw 80px}.desk{padding-left:3vw}.studio article{padding-right:3vw}.studio .inktext{font-size:var(--measure,21px)}}
+@media(max-width:820px){header.top{height:auto;min-height:62px;flex-wrap:wrap;gap:4px}.top>div:first-child{gap:9px!important}.top-right{gap:2px}.top-right .btn{padding:0 8px}.sub{gap:10px}.studio .btn{padding:0 8px}}
+@media(max-width:700px){.studio{display:block;padding:20px 6vw 80px}.desk{padding:24px 0;border:0}.studio article{padding:0}.studio .land{max-height:115px}.top>div:first-child{flex-wrap:wrap}.top .brand{font-size:24px}.sub{gap:5px}.sub .btn{font-size:13px}.side{max-width:100%}}
+.catalog .entry[hidden]{display:none}
+@media(min-width:901px){.studio:not(.zen) .desk{position:sticky;top:20px;align-self:start;max-height:calc(100dvh - 105px);overflow:auto;padding-right:6px}}
+@media(max-height:610px){.studio .land{display:none}.studio{padding-top:12px}.studio .sheet{min-height:155px;height:41dvh}.studio .guide{font-size:16px}}
+.catalog .rowc select{flex:1;min-width:150px;min-height:44px}
+.catalog .result{flex-wrap:nowrap;border-bottom:1px solid var(--line)}
+.catalog .result .entry{min-width:0;overflow-wrap:anywhere;border:0}
+.catalog .result .btn{font-size:22px;color:var(--accent)}
 </style>
 </head>
 <body data-theme="paper">
@@ -160,7 +252,7 @@ const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</
 const wc = (s) => ((s || '').trim().match(/\S+/g) || []).length;
 const short = (s, n) => (s.length > n ? s.slice(0, n).replace(/\s+\S*$/, '') + '…' : s);
 const dkey = (title, text) => title + '|' + text;
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => {const date=new Date();return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,10)};
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const ICON = {
   speaker: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>',
@@ -193,13 +285,13 @@ function save() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     try { localStorage.setItem(KEY, JSON.stringify(S)); }
-    catch (e) { toast('Could not save: storage is full. Export and delete a draft or a book.'); }
+    catch (e) { toast('Storage full. Save a backup from Library before leaving. Your latest edits are still on screen.'); }
   }, 250);
 }
 function totalWords() {
   let n = 0;
   Object.keys(S.promptNotes).forEach((k) => { n += wc(S.promptNotes[k]); });
-  S.drafts.forEach((d) => d.chunks.forEach((c) => { n += wc(c.text); }));
+  S.drafts.forEach((d) => d.chunks.forEach((c) => { if(!c.sampleId)n += wc(c.text); }));
   Object.keys(S.daily.progress).forEach((k) => { const p = S.daily.progress[k]; n += wc(p.rebuild) + wc(p.stretch); });
   return n;
 }
@@ -546,8 +638,8 @@ function moveChunk(from, to) {
 const GH_KEY = 'margins-gh';
 function ghCreds() { try { const c = JSON.parse(localStorage.getItem(GH_KEY) || 'null'); return c && c.token && c.repo ? c : null; } catch (e) { return null; } }
 let syncing = false;
-function ghFetch(c, path, raw) {
-  return fetch('https://api.github.com/repos/' + c.repo + '/contents/' + path + '?t=' + Date.now(), {
+function ghFetch(c, path, raw, ref='') {
+  return fetch('https://api.github.com/repos/' + c.repo + '/contents/' + path + '?t=' + Date.now() + (ref?'&ref='+encodeURIComponent(ref):''), {
     headers: { Authorization: 'Bearer ' + c.token, Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json' }, cache: 'no-store'
   }).catch(() => { throw new Error('Couldn’t reach GitHub. Check your connection.'); }).then((r) => {
     if (r.status === 401) throw new Error('GitHub didn’t accept the token. It may have expired: make a new one and paste it in.');
@@ -559,19 +651,24 @@ function ghFetch(c, path, raw) {
 }
 function syncPacks(quiet) {
   const c = ghCreds(); if (!c || syncing) return Promise.resolve();
-  syncing = true; T.syncMsg = 'Checking for new lessons…'; setSync();
+  syncing = true; T.syncMsg = 'Checking for new passages…'; setSync();
   return ghFetch(c, 'packs').then((list) => {
     const files = (Array.isArray(list) ? list : []).filter((f) => f.type === 'file' && /\.json$/i.test(f.name));
+    if(c.repo==='olaojo15/margins-data'){
+      const ref='f41fdc4c89cf645c162b21aa94deeec3b4867012';
+      files.push({name:'studio-01.json',path:'releases/studio-01.json',sha:ref,ref});
+    }
     S.daily.packShas = S.daily.packShas || {};
+    if(!S.daily.packs.length)files.sort((a,b)=>Number(!!b.ref)-Number(!!a.ref));
     const changed = files.filter((f) => S.daily.packShas[f.path] !== f.sha);
-    return Promise.all(changed.map((f) => ghFetch(c, f.path, true).then((txt) => ({ f: f, msg: importPack(txt, f.name) })).catch((e) => ({ f: f, err: e.message }))))
+    return Promise.all(changed.map((f) => ghFetch(c, f.path, true, f.ref).then(txt=>({f,txt})).catch(e=>({f,err:e.message}))))
       .then((res) => {
         let added = 0; const errs = [];
-        res.forEach((x) => { if (x.err || /isn’t|couldn’t/.test(x.msg)) errs.push(x.err || x.msg); else { S.daily.packShas[x.f.path] = x.f.sha; added++; } });
+        res.forEach((x) => { if(!x.err)x.msg=importPack(x.txt,x.f.name,x.f); if (x.err || ! /^(Imported|Updated) “/.test(x.msg)) errs.push(x.err || x.msg); else { S.daily.packShas[x.f.path] = x.f.sha; added++; } });
         S.daily.lastSync = new Date().toISOString(); save();
-        T.syncMsg = errs.length ? errs.join(' ') : added ? added + (added === 1 ? ' lesson pack' : ' lesson packs') + ' synced from GitHub.' : 'Up to date · ' + files.length + (files.length === 1 ? ' pack' : ' packs') + ' in ' + c.repo + '.';
+        T.syncMsg = errs.length ? errs.join(' ') : added ? added + (added === 1 ? ' collection' : ' collections') + ' synced from GitHub.' : 'Up to date · ' + files.length + (files.length === 1 ? ' collection' : ' collections') + ' in ' + c.repo + '.';
         if (added && !quiet) toast(T.syncMsg);
-        if (added) render(); else setSync();
+        if (added&&!document.activeElement?.matches('textarea,input')) render(); else setSync();
       });
   }).catch((e) => { T.syncMsg = e.message; setSync(); }).then(() => { syncing = false; });
 }
@@ -584,7 +681,7 @@ function syncPanel() {
       + '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" data-act="ghSync">Check now</button><button class="btn link" style="font-size:12px;min-height:40px" data-act="ghForget">Remove token</button></div></div>';
   }
   if (!T.showGh) return '<button class="btn sm" style="align-self:flex-start" data-act="ghToggle">Set up sync</button>';
-  return '<div class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:8px"><p style="margin:0;font-size:13px;line-height:1.45">New lessons arrive from your private GitHub repository. Paste a read-only token for it. The token stays on this device.</p>'
+  return '<div class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:8px"><p style="margin:0;font-size:13px;line-height:1.45">New passages arrive from your private GitHub repository. Paste a read-only token for it. The token stays on this device.</p>'
     + '<label class="label" for="ghRepo" style="margin:0">Repository</label><input id="ghRepo" class="field" data-field="ghRepo" value="' + esc(T.ghDraft.repo) + '" autocomplete="off" spellcheck="false">'
     + '<label class="label" for="ghToken" style="margin:0">Token</label><input id="ghToken" class="field" type="password" data-field="ghToken" value="' + esc(T.ghDraft.token) + '" placeholder="github_pat_…" autocomplete="off" spellcheck="false">'
     + '<div style="display:flex;gap:6px"><button class="btn sm primary" data-act="ghSave">Save and sync</button><button class="btn sm ghost" data-act="ghToggle">Cancel</button></div>'
@@ -614,18 +711,108 @@ function sentences(t) {
   return (s.match(/[^.!?…]+(?:(?:[.!?…]+["'”’)\]]*)+|$)/g) || [s]).map((x) => x.replace(/§/g, '.').trim()).filter((x) => /\w/.test(x));
 }
 function sstats(t) { const ss = sentences(t), w = wc(t); return { n: ss.length, w: w, avg: ss.length ? Math.round((w / ss.length) * 10) / 10 : 0 }; }
-function importPack(txt, name) {
+const recoveryKey=KEY+'-recovery';
+const validId=x=>typeof x==='string' && /^[a-zA-Z0-9_.-]{1,120}$/.test(x);
+const filled=x=>typeof x==='string' && !!x.trim();
+const strings=x=>Array.isArray(x)&&x.length&&x.every(filled);
+const safeURL=x=>{try{const u=new URL(x);return u.protocol==='https:'&&!u.username&&!u.password}catch{return false}};
+function validatePack(o){
+  if(!o||o.type!=='margins-lesson-pack'||![undefined,1,2].includes(o.version)||!validId(o.id)||!filled(o.name)||!Array.isArray(o.lessons)||!o.lessons.length||o.lessons.length>500) throw Error('Check the collection ID, version and lesson list.');
+  const ids=new Set();
+  o.lessons.forEach((l,i)=>{
+    const fail=()=>{throw Error('Check the ID, source and prompts for lesson '+(i+1)+'.')};
+    if(!l||!validId(l.id)||ids.has(l.id)||!filled(l.title))fail();
+    ids.add(l.id);
+    const type=l.craftType||l.type, s=l.source;
+    if(l.themes!=null&&(!Array.isArray(l.themes)||!l.themes.every(filled)))fail();
+    if(type&&!['copywork','conversation','sentence-remix'].includes(type))fail();
+    if(s?.url&&!safeURL(s.url))fail();
+    if(o.version!==2){if(!filled(l.passage)&&!filled(l.brief))fail();return}
+    if(!type||!strings(l.skills)||![l.passage,l.challenge,l.notice,l.craftReveal||l.reveal,s?.title,s?.author,s?.rightsBasis,s?.verifiedOn].every(filled)||!safeURL(s.url))fail();
+    if(type==='conversation'&&!strings(l.invitations))fail();
+    if(type==='sentence-remix'&&(!strings(l.instructions)||l.instructions.length<2))fail();
+  });
+}
+function backup(data=S){
+  return JSON.stringify({format:'margins-backup',version:1,created:new Date().toISOString(),data},(key,value)=>
+    /^(?:margins-(pass|remember|azure|gh|open)|token|password|passcode|apiKey|azKey|ghToken|__proto__|constructor|prototype)$/i.test(key)?undefined:value);
+}
+function readBackup(raw){
+  const {format,version,data:d}=JSON.parse(raw);
+  const list=(x,k)=>Array.isArray(x)&&x.every(v=>v&&validId(v.id)&&typeof v[k]==='string');
+  if(format!=='margins-backup'||version!==1||!d||!['paper','night'].includes(d.theme)||!list(d.books,'title')||
+    !d.books.every(b=>list(b.highlights,'text'))||!list(d.holder,'text')||!list(d.shelf,'text')||
+    !list(d.drafts,'title')||!d.drafts.length||d.drafts.length>3||!d.drafts.every(x=>list(x.chunks,'text'))||
+    ![d.day,d.deleted,d.promptNotes,d.daily?.progress].every(x=>x&&typeof x==='object'&&!Array.isArray(x))||
+    !Array.isArray(d.daily.packs)||!Object.values(d.promptNotes).every(x=>typeof x==='string')||
+    !Object.values(d.daily.progress).every(x=>x&&typeof x.rebuild==='string'&&typeof x.steal==='string'&&typeof x.stretch==='string')||
+    !list(d.daily.samples||[],'text')||!Array.isArray(d.daily.sessions||[])||
+    !(d.daily.samples||[]).every(x=>filled(x.key)&&filled(x.date)&&Array.isArray(x.skills)&&typeof x.title==='string')||
+    !(d.daily.sessions||[]).every(x=>x&&filled(x.key)&&filled(x.date)&&[5,10,15].includes(x.duration)&&typeof x.copy==='string')||
+    !Array.isArray(d.daily.reviews||[])||!(d.daily.reviews||[]).every(x=>x&&Array.isArray(x.pieces))||
+    !Object.values(d.daily.progress).every(x=>!x.snapshot||typeof x.snapshot.passage==='string'))throw Error('Invalid backup');
+  if(d.daily.favourites!==undefined&&(!d.daily.favourites||typeof d.daily.favourites!=='object'||Array.isArray(d.daily.favourites)))throw Error('Invalid favourites');
+  d.daily.packs.forEach(pk=>validatePack({...pk,type:'margins-lesson-pack'}));
+  return JSON.parse(backup(d)).data;
+}
+function restore(raw){
+  if(syncing)return toast('Wait for lesson sync to finish.');
+  try{
+    const d=readBackup(raw);
+    if(!confirm('Replace this device’s writing and settings with '+d.books.length+' books, '+d.drafts.length+' drafts and '+(d.daily.samples||[]).length+' notebook entries? A recovery copy of the current data will stay here.'))return;
+    const prior=backup();readBackup(prior);
+    localStorage.setItem(recoveryKey,prior);
+    localStorage.setItem(KEY,JSON.stringify(d));
+    S=d;clearTimeout(saveTimer);pauseCraft();clearInterval(T.dTimer);clearInterval(T.timer);location.reload();
+  }catch{toast('Restore stopped. Check the backup format and free space. Your current data is unchanged.')}
+}
+function downloadText(text,name){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type:name.endsWith('.json')?'application/json':'text/plain'}));
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+function backupPanel(){
+  return '<details class="card"><summary>Back up or restore Margins</summary><p>Backups contain private writing and lesson packs in plain text. Keep them safe. Passcodes and voice and sync credentials stay on this device.</p><div class="rowc"><button class="btn" data-act="backup">Save backup</button><label class="btn">Restore file<input type="file" hidden id="restoreFile" accept=".json"></label><button class="btn" data-act="recover">Recover previous data</button></div></details>';
+}
+app.addEventListener('change',async e=>{
+  if(e.target.id==='restoreFile'&&e.target.files[0]){
+    try{restore(await e.target.files[0].text())}catch{toast('Could not open the backup.')}
+    e.target.value='';
+  }
+});
+
+function importPack(txt, name, file) {
+  if(txt.length>900000)return 'File too large. Split it into smaller files.';
   let o;
-  try { o = JSON.parse(txt); } catch (e) { return name + ' couldn’t be read as a lesson pack.'; }
-  if (!o || o.type !== 'margins-lesson-pack' || !Array.isArray(o.lessons) || !o.lessons.length) return name + ' isn’t a Margins lesson pack.';
+  try { o = JSON.parse(txt); } catch (e) { return name + ' couldn’t be read as a collection file.'; }
+  if (!o || o.type !== 'margins-lesson-pack' || !Array.isArray(o.lessons) || !o.lessons.length) return name + ' isn’t a Margins collection file.';
+  try{validatePack(o)}catch(e){return e.message}
   const str = (x) => String(x == null ? '' : x), arr = (x) => (Array.isArray(x) ? x.map(str) : []);
-  const pk = { id: str(o.id) || 'pack-' + uid(), name: str(o.name) || 'Lesson pack', book: str(o.book), author: str(o.author), rules: arr(o.rules),
-    lessons: o.lessons.map((l, i) => ({ id: str(l.id) || 'l' + i, label: str(l.label) || 'Day ' + (i + 1), title: str(l.title), find: str(l.find), move: str(l.move), passage: str(l.passage),
+  const pk = { version:o.version||1, id: str(o.id) || 'pack-' + uid(), name: str(o.name) || 'Lesson pack', book: str(o.book), author: str(o.author), rules: arr(o.rules),
+    lessons: o.lessons.map((l, i) => ({ id: str(l.id) || 'l' + i, label: str(l.label) || 'Day ' + (i + 1), title: str(l.title), craftType: str(l.craftType||l.type), source: typeof l.source==='object'&&l.source ? l.source : str(l.source),
+      themes:arr(l.themes),form:str(l.form),origin:str(l.origin),skills:arr(l.skills),invitations:arr(l.invitations),instructions:arr(l.instructions),extension:str(l.extension), notice: str(l.notice), challenge: str(l.challenge), reveal: str(l.reveal||l.craftReveal), find: str(l.find), move: str(l.move), passage: str(l.passage),
       anatomy: arr(l.anatomy), arc: str(l.arc), skeleton: str(l.skeleton), rebuild: str(l.rebuild), checks: arr(l.checks), stretch: str(l.stretch), brief: str(l.brief) })) };
   const i = S.daily.packs.findIndex((p) => p.id === pk.id);
+  pk.addedAt=i<0?Date.now():S.daily.packs[i].addedAt||0;
+  const previous=S.daily;
+  S.daily={...previous,packs:previous.packs.slice(),packShas:{...previous.packShas}};
+  if(file)S.daily.packShas[file.path]=file.sha;
   if (i >= 0) S.daily.packs[i] = pk; else S.daily.packs.push(pk);
-  S.daily.activePack = pk.id; S.daily.activeLesson = null; S.daily.step = 'read'; S.daily.view = 'lesson';
-  return (i >= 0 ? 'Updated “' : 'Imported “') + pk.name + '”: ' + pk.lessons.length + ' lessons.' + (i >= 0 ? ' Your progress was kept.' : '');
+  if(i>=0 && previous.packs[i].lessons.some(old=>{
+    const fresh=pk.lessons.find(x=>x.id===old.id);
+    return previous.progress[pkey(pk,old)]&&(!fresh||(old.craftType||'')!==fresh.craftType);
+  })){S.daily=previous;return 'An existing practice changed type or disappeared. Use a new collection ID.'}
+  const active=previous.packs.find(x=>x.id===previous.activePack)||previous.packs[0];
+  const oldLesson=active?.lessons.find(x=>x.id===previous.activeLesson)||active?.lessons.find(x=>!previous.progress[pkey(active,x)]?.done);
+  const current=oldLesson&&previous.progress[pkey(active,oldLesson)];
+  const occupied=current&&(current.rebuild||current.stretch||current.steal||current.craftCopy||current.hand||current.mix0||current.mix1||current.rating||Object.keys(current.checks||{}).length);
+  const startStudio=file?.ref&&i<0&&!occupied&&previous.step==='read'&&previous.view==='lesson'&&!active?.lessons.some(x=>x.craftType)&&!T.dRunning&&!T.dStarted;
+  if(!previous.packs.length||(!file&&i<0)||startStudio){
+    Object.assign(S.daily,{activePack:pk.id,activeLesson:pk.lessons[0].id,step:'read',view:'lesson'});
+  }
+  if(!flushSave()){S.daily=previous;return 'Storage full. Back up your work and free space before importing.'}
+  if(previous.activePack!==S.daily.activePack)dReset();
+  return (i >= 0 ? 'Updated “' : 'Imported “') + pk.name + '”: ' + pk.lessons.length + ' passages.' + (i >= 0 ? ' Your progress was kept.' : '');
 }
 function dClock() { return String(Math.floor(T.dSeconds / 60)).padStart(2, '0') + ':' + String(T.dSeconds % 60).padStart(2, '0'); }
 function dToggle() {
@@ -638,7 +825,7 @@ function dToggle() {
   }, 1000);
   render();
 }
-function dReset() { clearInterval(T.dTimer); T.dRunning = false; T.dSeconds = 900; T.dStarted = false; }
+function dReset() { pauseCraft();T.clock=false; clearInterval(T.dTimer); T.dRunning = false; T.dSeconds = 900; T.dStarted = false; }
 function doneDates() { const d = {}; Object.keys(S.daily.progress).forEach((k) => { const p = S.daily.progress[k]; if (p.done) d[p.done] = true; }); return d; }
 function streak() {
   const d = doneDates(); let n = 0; const day = new Date();
@@ -647,7 +834,7 @@ function streak() {
   return n;
 }
 function logRows() {
-  return Object.keys(S.daily.progress).map((k) => S.daily.progress[k]).filter((p) => p.done)
+  return Object.keys(S.daily.progress).map((k) => S.daily.progress[k]).filter((p) => p.done&&!p.craft)
     .sort((a, b) => (a.done < b.done ? 1 : a.done > b.done ? -1 : (b.order || 0) - (a.order || 0)));
 }
 function copyLog() {
@@ -657,7 +844,7 @@ function copyLog() {
 }
 function finishLesson(pk, l) {
   const p = prog(pk, l);
-  if (!p.rebuild.trim()) { toast(isTest(l) ? 'Write your piece first.' : 'Write your rebuild first.'); return; }
+  if (!p.rebuild.trim()) { toast(l.craftType || isTest(l) ? 'Write your piece first.' : 'Write your rebuild first.'); return; }
   if (T.dStarted) p.minutes = Math.max(1, Math.round((900 - T.dSeconds) / 60));
   p.done = today(); p.title = l.title; p.label = l.label; p.pack = pk.name; p.order = pk.lessons.indexOf(l);
   dReset(); save();
@@ -665,7 +852,7 @@ function finishLesson(pk, l) {
   const nx = pk.lessons.find((x) => !lessonDone(pk, x));
   if (nx) { S.daily.activeLesson = nx.id; S.daily.step = 'read'; }
   render(); { const dp = document.getElementById('dailyPane'); if (dp) dp.scrollTop = 0; }
-  toast(l.label + ' done · ' + n + ' of ' + pk.lessons.length + (nx ? '. Next up: ' + nx.label + '.' : '. Pack finished.'));
+  toast(l.label + ' done · ' + n + ' of ' + pk.lessons.length + (nx ? '. Next up: ' + nx.label + '.' : '. Collection finished.'));
 }
 
 // ---------- views ----------
@@ -690,6 +877,7 @@ function viewLibrary() {
   }).join('');
   return '<section class="pane"><div style="padding:36px 40px 100px;display:flex;flex-direction:column;gap:20px;max-width:860px">'
     + '<div><h1 class="h1">Library</h1><p class="muted" style="margin:8px 0 0;font-size:15px;line-height:1.55;max-width:560px">Import a book’s highlights as a Readwise Markdown export. Importing the same book again adds only new highlights; anything you deleted stays deleted.</p></div>'
+    + backupPanel()
     + '<label class="btn primary" style="position:relative;align-self:flex-start;overflow:hidden">' + ICON.upload + 'Import Markdown file<input id="fileIn" type="file" multiple style="position:absolute;inset:0;opacity:0;cursor:pointer"></label>'
     + (T.importMsg ? '<p style="margin:-6px 0 0;font-size:14px;color:var(--accent)">' + esc(T.importMsg) + '</p>' : '')
     + (books || '<p class="muted" style="font-size:15px;line-height:1.6">No books yet. Export a book’s highlights from Readwise as Markdown, save the file to Files, then tap Import.</p>')
@@ -716,6 +904,7 @@ function viewRead() {
     return head + '<article class="hl' + (T.speaking === h.id ? ' speaking' : '') + '" data-hl="' + h.id + '">'
       + (T.selecting ? '<button class="check' + (sel ? ' on' : '') + '" role="checkbox" aria-checked="' + sel + '" aria-label="Select highlight" data-act="toggleSel" data-id="' + h.id + '">' + ICON.tick + '</button>' : '')
       + '<div style="flex:1;min-width:0"><p class="hl-text">' + esc(h.text) + '</p>' + (h.note ? '<p class="hl-note"><span>Your note</span> ' + esc(h.note) + '</p>' : '') + '<div class="hl-actions">'
+      + cb('study','Study this passage',h.id)
       + (azCreds() ? '<button class="btn sm pill" data-act="azOne" data-id="' + h.id + '">Listen</button>' : '')
       + '<button class="btn sm pill' + (ih ? ' on' : '') + '" aria-pressed="' + ih + '" data-act="togglePrompt" data-id="' + h.id + '">' + (ih ? '✓ In prompts' : 'Add to prompts') + '</button>'
       + '<button class="btn sm icon pill" style="margin-left:auto;color:var(--soft)" aria-label="Delete highlight" data-act="delOne" data-id="' + h.id + '">' + ICON.bin + '</button>'
@@ -788,38 +977,416 @@ function viewDraft() {
     + '<button class="btn" style="align-self:flex-start;border-style:dashed;color:var(--accent);font-weight:600" data-act="addChunk">+ Add paragraph</button><p class="muted" id="draftWords" style="margin:6px 0 0;font-size:13px">' + words + ' words in this draft</p></div></div></div>';
   return out;
 }
-function viewDaily() {
-  const pk = pack();
-  const importBtn = '<label class="btn' + (pk ? ' sm' : ' primary') + '" style="position:relative;overflow:hidden;align-self:flex-start">' + ICON.upload + 'Import lesson pack<input id="packIn" type="file" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label>';
-  const msg = T.packMsg ? '<p style="margin:0;font-size:14px;color:var(--accent)">' + esc(T.packMsg) + '</p>' : '';
-  if (!pk) {
-    return '<section class="pane"><div class="wrap" style="display:flex;flex-direction:column;gap:16px;margin-top:40px"><h1 class="h1">Daily</h1>'
-      + '<p class="muted" style="margin:0;font-size:16px;line-height:1.6">Fifteen minutes of close reading a day. Read a passage, take it apart, rebuild it from a skeleton with the passage hidden, then compare your version sentence by sentence.</p>'
-      + '<p class="muted" style="margin:0;font-size:15px;line-height:1.6">Lessons come in a <strong>lesson pack</strong>, a .json file Claude prepares for you. Save it to Files, then import it here. Packs stay on this device.</p>'
-      + '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start">' + importBtn + syncPanel() + '</div>' + msg + '</div></section>';
-  }
-  const l = curLesson();
-  const done = pk.lessons.filter((x) => lessonDone(pk, x)).length;
-  const rows = pk.lessons.map((x) => {
-    const d = lessonDone(pk, x), on = S.daily.view === 'lesson' && l && x.id === l.id;
-    return '<button class="lrow' + (on ? ' on' : '') + '" data-act="dLesson" data-id="' + esc(x.id) + '"' + (on ? ' aria-current="true"' : '') + '><span class="dot' + (d ? ' done' : '') + '" aria-hidden="true">' + (d ? ICON.tick : '') + '</span><span style="flex:1;min-width:0"><span style="display:block;font-size:12px;color:var(--soft)">' + esc(x.label) + (d ? ' · done' : '') + '</span>' + esc(x.title) + '</span></button>';
-  }).join('');
-  const st = streak();
-  const side = '<aside class="side" style="width:300px" aria-label="Lessons"><div style="display:flex;justify-content:flex-end;margin:-8px -6px -6px 0"><button class="btn sm ghost dpanel-btn" data-act="dPanel" aria-expanded="true" aria-controls="dailyPane">' + ICON.panel + 'Hide lessons</button></div>'
-    + (S.daily.packs.length > 1 ? '<label class="sr" for="dPack">Lesson pack</label><select id="dPack" class="field" data-field="dPack">' + S.daily.packs.map((p) => '<option value="' + esc(p.id) + '"' + (p.id === pk.id ? ' selected' : '') + '>' + esc(p.name) + '</option>').join('') + '</select>' : '')
-    + '<div><p style="margin:0;font-family:var(--serif);font-size:20px;line-height:1.25">' + esc(pk.name) + '</p><p class="muted" style="margin:6px 0 0;font-size:13px">' + esc([pk.author, pk.book].filter(Boolean).join(' · ')) + '</p><p style="margin:8px 0 0;font-size:13px;color:var(--accent);font-weight:600">' + done + ' of ' + pk.lessons.length + ' done' + (st ? ' · ' + st + '-day streak' : '') + '</p></div>'
-    + '<nav aria-label="Lessons" style="display:flex;flex-direction:column;gap:2px">' + rows + '</nav>'
-    + '<button class="lrow' + (S.daily.view === 'log' ? ' on' : '') + '" data-act="dLog"><span class="dot" aria-hidden="true" style="border-style:dashed"></span><span>Craft log</span></button>'
-    + '<div style="margin-top:auto;display:flex;flex-direction:column;gap:8px">' + syncPanel() + importBtn + msg
-    + (T.confirmPack === pk.id
-      ? '<span style="font-size:13px">Remove this pack from Margins? Your craft log stays.</span><div style="display:flex;gap:8px"><button class="btn sm danger" data-act="dRemovePack">Remove pack</button><button class="btn sm" data-act="dCancelPack">Cancel</button></div>'
-      : '<button class="btn sm ghost" style="align-self:flex-start" data-act="dAskPack">Remove pack</button>')
-    + '</div></aside>';
-  const open = !!S.daily.sideOpen;
-  const opener = open ? '' : '<div style="max-width:780px;margin:0 auto;padding:16px 24px 0;display:flex;align-items:center;gap:12px"><button class="btn sm dpanel-btn" data-act="dPanel" aria-expanded="false">' + ICON.panel + 'Lessons</button><span class="muted" style="font-size:13px">' + esc(pk.name) + ' · ' + done + ' of ' + pk.lessons.length + ' done' + (st ? ' · ' + st + '-day streak' : '') + '</span></div>';
-  return (open ? side : '') + '<section class="pane" id="dailyPane">' + opener + (S.daily.view === 'log' ? viewLog() : viewLesson(pk, l)) + '</section>';
+function dailySettings(){
+ const imports=S.daily.packs.map(pk=>{
+   const ask=T.confirmPack===pk.id;
+   return '<div class="rowc bar"><span>'+esc(pk.name)+' · '+pk.lessons.length+'</span>'+
+    (ask?'<p>Remove these passages from this device? Saved writing and history stay. Reimport to resume unfinished work.</p><button class="btn danger" data-act="dRemovePack" data-id="'+esc(pk.id)+'">Confirm removal</button><button class="btn" data-act="dCancelPack">Cancel</button>':'<button class="btn" data-act="dAskPack" data-id="'+esc(pk.id)+'">Remove</button>')+'</div>';
+ }).join('');
+ return `<div class="wrap craft"><p class="eyebrow">Daily / Settings</p><h1 class="h1">Import and backup</h1>
+ <div class="card"><h2 class="h2">Add to your collection</h2>
+ <p>Choose a Margins JSON file. Earlier lesson files still work. Your writing stays on this device.</p>
+ <label class="btn" style="position:relative;overflow:hidden">Import passages<input id="packIn" type="file" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label>
+ <p role="status">${esc(T.packMsg)}</p></div>
+ <div class="card"><h2 class="h2">Collection sync</h2>${syncPanel()}</div>
+ ${backupPanel()}
+ ${imports?'<div class="card"><h2 class="h2">On this device</h2>'+imports+'</div>':''}
+ <button class="btn" data-act="dLog">Earlier practice log</button></div>`;
 }
+function viewDaily(){
+ const v=S.daily.view,pk=pack();
+ let body;
+ if(v==='settings')body=dailySettings();
+ else if(v==='notebook')body=notebook();
+ else if(v==='log')body=viewLog();
+ else if(['authors','collection','discoveries'].includes(v))body=catalogue(v);
+ else if(pk)body=viewLesson(pk,curLesson());
+ else body='<div class="wrap craft">'+landscape()+'<h1 class="h1">Begin with a passage</h1><p>Import a collection, set up private sync or choose “Study this passage” in Read.</p><div class="rowc">'+cb('settings','Import and backup','',null,true)+'<button class="btn" data-act="go" data-id="read">Go to Read</button></div></div>';
+ return '<section class="pane" id="dailyPane">'+studioNav()+body+'</section>';
+}
+function cb(op,label,id='',pressed=null,primary=false){
+  return '<button class="btn sm'+(primary?' primary':'')+'" data-act="craft" data-op="'+op+'" data-id="'+esc(id)+'"'+(pressed===null?'':' aria-pressed="'+!!pressed+'"')+'>'+esc(label)+'</button>';
+}
+function box(k,label,value,rows=3){
+  return '<label>'+esc(label)+'<textarea class="field" rows="'+rows+'" data-craft="'+k+'">'+esc(value)+'</textarea></label>';
+}
+const sourceName=l=>typeof l.source==='string'?l.source:[l.source?.author,l.source?.title,l.source?.location].filter(Boolean).join(' · ');
+const craftNames={copywork:'Copywork',conversation:'In Conversation','sentence-remix':'Sentence Remix'};
+function currentPractice(){
+  const pk=pack(),l=curLesson(),p=prog(pk,l);
+  if(!p.snapshot)p.snapshot=clone(l);
+  p.craft=true;S.daily.activeLesson=l.id;
+  return p;
+}
+function deskVoice(){return ''    + (azCreds()
+      ? '<div class="toolbar"><button class="btn primary pill" data-act="dListen">' + ICON.speaker + 'Listen with Microsoft voice</button>'
+        + '<button class="btn sm pill ghost" data-act="nvStop">Stop</button>'
+        + '<button class="btn sm pill ghost" aria-label="Change reading speed" data-act="azRate">' + (S.azRate || 1) + '×</button>'
+        + '<label class="sr" for="azVoice">Microsoft voice</label><select id="azVoice" class="field" style="width:auto;max-width:165px;min-height:44px;padding:0 8px;font-size:14px" data-field="azVoice">' + AZ_VOICES.map(([k, l]) => '<option value="' + k + '"' + ((S.azVoice || 'en-GB-SoniaNeural') === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>'
+        + '<button class="btn pill" style="margin-left:auto" data-act="siriHint" title="Back-up: your iPad’s Siri voice via Speak Screen">Siri voice</button></div>'
+        + '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:8px"><span id="azStatus" class="muted" style="font-size:13px">' + esc(T.azStatus || '') + '</span><span id="azUsage" class="muted" style="font-size:12px;margin-left:auto">' + azUsageText() + '</span><button class="btn link" style="font-size:12px;min-height:32px" data-act="azForget">Remove key</button></div>'
+      : '<div class="toolbar"><button class="btn primary pill" data-act="siriHint">' + ICON.speaker + 'Listen with Siri voice</button><span class="muted hide-narrow" style="font-size:13px">or select any passage and tap Speak</span>'
+        + '<button class="btn pill' + (T.showAzure ? ' on' : '') + '" style="margin-left:auto" aria-expanded="' + T.showAzure + '" data-act="toggleAzure">Set up Microsoft voice</button></div>'
+        + (T.showAzure ? '<div class="backup">' + '<span style="font-size:13px;line-height:1.5;width:100%">One-time setup: create a free Azure account, add a <strong>Speech</strong> resource on the <strong>Free (F0)</strong> tier, then copy <strong>Key 1</strong> and its <strong>Region</strong> from Keys and Endpoint. The key is stored on this device only.</span>'
+          + '<label class="sr" for="azRegion">Region</label><select id="azRegion" class="field" style="width:auto;min-height:44px;font-size:14px" data-field="azRegionDraft">' + AZ_REGIONS.map(([k, l]) => '<option value="' + k + '"' + (T.azDraft.region === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>'
+          + '<label class="sr" for="azKey">Key</label><input id="azKey" class="field" type="password" autocomplete="off" spellcheck="false" placeholder="Paste Key 1" style="flex:1;min-width:200px;min-height:44px" data-field="azKeyDraft" value="' + esc(T.azDraft.key) + '">'
+          + '<button class="btn sm primary" data-act="azSave">Save and test</button>' + '<span id="azStatus" class="muted" style="font-size:13px;width:100%">' + esc(T.azStatus || '') + '</span></div>' : ''))
+}
+// Layered ink landscape. Paths and trees use only the active palette.
+function landscape(){
+ const ridge=(y,h,seed)=>{
+   let path='M0 170';
+   for(let x=0;x<=600;x+=2){
+     const z=x+seed;
+     path+=' L'+x+' '+Math.round(y+h*(.58*Math.sin(z/78)+.24*Math.cos(z/27)+.1*Math.sin(z/12)+.045*Math.sin(z/3)+.025*Math.cos(z*2)));
+   }
+   return path+' V170Z';
+ };
+ return `<svg class="land" aria-hidden="true" viewBox="0 0 600 170"><defs><linearGradient id="mist" x2="0" y2="1"><stop stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+ <circle cx="417" cy="64" r="43" fill="var(--sun)"/>
+ <path fill="var(--bg)" opacity=".8" d="M325 72L525 69L375 76ZM290 84L490 79L465 84Z"/>
+ ${[[81,50,320],[102,42,230],[127,41,135],[157,38,310]].map(([y,h,s],i)=>'<path fill="url(#mist)" opacity="'+(.27+i*.21)+'" d="'+ridge(y,h,s)+'"/>').join('')}
+ <g stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M224 35q9 0 14 7q2-8 13-10M260 21q7 1 9 5q3-6 11-7M190 42q5 0 8 4q2-5 8-6"/></g>
+ <path fill="currentColor" opacity=".7" d="M0 128Q50 150 130 151L210 158H0Z"/>
+ ${[14,32,47,56,72,98,107,125,159].map((x,i)=>'<path transform="translate('+x+' '+(137+x*.13)+') scale('+(1.1-x/170+.24*Math.sin(i*9))+')" fill="currentColor" d="M0 -59l-7 19 4-1-9 15 6-2-11 17 15-3v19h4v-19l13 3-10-17 7 2-10-16 5 2Z"/>').join('')}</svg>`;
+}
+const works=()=>S.daily.packs.flatMap(pk=>pk.lessons.map(l=>({pk,l,author:l.source?.author||pk.author||l.source||pk.name})));
+function studioNav(){
+ const v=S.daily.view;
+ return '<nav class="sub" aria-label="Daily practice">'+cb('back','Today','',v==='lesson')+cb('collection','Collection','',v==='collection')+cb('authors','Authors','',v==='authors')+cb('book','Notebook','',v==='notebook')+cb('discoveries','Discoveries','',v==='discoveries')+cb('settings','Settings','',v==='settings')+'</nav>';
+}
+const themesOf=({l,pk})=>Array.from(new Set([pk.name,...(l.themes||[]),...(l.skills||[]).map(s=>s.charAt(0).toUpperCase()+s.slice(1))]));
+function filteredWorks(items){
+ const query=(T.query||'').trim().toLowerCase();
+ return items.filter(x=>{
+   const {pk,l,author}=x;
+   if(T.author&&author!==T.author)return false;
+   if(T.themeFilter&&!themesOf(x).includes(T.themeFilter))return false;
+   if(query&&![author,l.title,l.source?.title,l.passage,...themesOf(x)].join(' ').toLowerCase().includes(query))return false;
+   switch(T.filter){
+    case 'star':return S.daily.favourites?.[pkey(pk,l)]===true;
+    case 'read':return pk.id.startsWith('local-reading-')||l.origin==='readwise'||/readwise\.io\//i.test(l.source?.url||'');
+    case 'poetry':return [l.form,...themesOf(x)].some(s=>/^poetry|^poem$/i.test(s||''));
+    case 'seen':return lessonDone(pk,l);
+    case 'new':return !lessonDone(pk,l);
+    default:return true;
+   }
+ }).sort((a,b)=>T.filter==='recent'?(b.pk.addedAt||0)-(a.pk.addedAt||0)||items.indexOf(b)-items.indexOf(a):0);
+}
+function catalogue(v){
+ const items=works(),authors=[...new Set(items.map(x=>x.author))].sort();
+ const authorView=v==='authors',notes=v==='discoveries';
+ const rows=authorView?authors.map(a=>'<button class="entry" data-act="craft" data-op="author" data-id="'+esc(a)+'"><strong>'+esc(a)+'</strong>'+items.filter(x=>x.author===a).length+' in collection →</button>'):
+ notes?(S.daily.sessions||[]).filter(x=>x.reflection?.trim()).reverse().map(x=>'<article class="entry"><small>'+esc(x.date+' · '+(S.daily.progress[x.key]?.title||'Practice'))+'</small><strong>'+esc(x.reflection)+'</strong></article>'):[];
+ let controls='';
+ if(v==='collection'){
+  const options=(values,selected)=>values.map(([value,label])=>'<option value="'+esc(value)+'"'+(value===selected?' selected':'')+'>'+esc(label)+'</option>').join('');
+  const themes=[...new Set(items.flatMap(themesOf))].sort();
+  if(!themes.includes(T.themeFilter))T.themeFilter='';
+  controls='<div class="rowc"><select class="field" aria-label="Filter passages" id="passageFilter">'+options([['','All passages'],['recent','Recently added'],['star','Favourites'],['read','From Readwise'],['poetry','Poetry'],['seen','Studied'],['new','Unstudied']],T.filter)+'</select><select class="field" aria-label="Themed collections" id="themeFilter">'+options([['','All themes'],...themes.map(t=>[t,t])],T.themeFilter)+'</select></div>';
+ }
+ return '<section class="catalog"><p class="eyebrow">Margins / Daily</p><h1>'+esc(authorView?'Authors':notes?'Discoveries':T.author||'Collection')+'</h1><div class="rowc">'+(T.author&&!notes?cb('collection','All authors'):'')+(!notes?cb('shuffle','Surprise me'):'')+(v==='collection'?cb('settings','Import and backup'):'')+'</div><input style="margin:18px 0" class="field" type="search" aria-label="Search" value="'+esc(T.query||'')+'" placeholder="Search '+v+'…" id="findWork">'+controls+(v==='collection'?'<div id="results">'+collectionRows()+'</div>':rows.join('')+'<p id="nothing" '+(rows.length?'hidden':'')+'>'+(notes?'Finish a practice with a reflection to see it here.':'No matches.')+'</p>')+'</section>';
+}
+function collectionRows(){
+ const visible=filteredWorks(works());
+ return '<p class="muted" role="status">'+(visible.length?visible.length+(visible.length===1?' passage':' passages'):'No matching passages. Try another filter.')+'</p>'+visible.map(({pk,l,author})=>{
+ const key=pkey(pk,l),star=S.daily.favourites?.[key]===true;
+ return '<div class="rowc result"><button class="entry" data-act="craft" data-op="choose" data-id="'+esc(key)+'"><small>'+esc(author)+' · '+esc(l.source?.title||pk.name)+'</small><strong>'+esc(l.title)+'</strong>'+esc((l.skills||[]).join(' · '))+(lessonDone(pk,l)?' · Studied':'')+'</button><button class="btn" aria-label="Favourite '+esc(l.title)+'" aria-pressed="'+star+'" data-act="craft" data-op="favourite" data-id="'+esc(key)+'">'+(star?'★':'☆')+'</button></div>';
+ }).join('');
+}
+function refreshCollection(){
+ const el=document.getElementById('results');if(el)el.innerHTML=collectionRows();
+}
+app.addEventListener('change',e=>{
+ const id=e.target.id;
+ if(id==='passageFilter'||id==='themeFilter'){
+   T[id==='passageFilter'?'filter':'themeFilter']=e.target.value;refreshCollection();
+ }
+});
+function studioAction(op,id){
+ const list=works(),d=S.daily;
+ if(op==='favourite'){
+   const fav=d.favourites??={};if(fav[id])delete fav[id];else fav[id]=true;
+   save();refreshCollection();return true;
+ }
+ if(['authors','collection','discoveries','author','settings'].includes(op)){
+   T.query='';T.filter='';T.themeFilter='';T.confirmPack=null;T.zen=false;pauseCraft();stopSpeech();
+   dReset();T.author=op==='author'?id:'';d.view=T.author?'collection':op;
+ }else if(op==='choose'||op==='shuffle'){
+   let subset=d.view==='collection'?filteredWorks(list):list;
+   if(subset.length>1)subset=subset.filter(x=>x.l!==curLesson());
+   const fresh=subset.filter(x=>!lessonDone(x.pk,x.l));
+   if(fresh.length)subset=fresh;
+   const item=op==='choose'?list.find(x=>pkey(x.pk,x.l)===id):subset[Math.floor(Math.random()*subset.length)];
+   if(!item){toast('No matching passages. Try another filter.');return;}
+   Object.assign(d,{activePack:item.pk.id,activeLesson:item.l.id,view:'lesson',sideOpen:false,step:'read'});
+   T.author='';dReset();
+ }else if(op==='size'){d.measure=({21:24,24:28,28:18,18:21})[d.measure||21]}
+ else if(op==='focus')T.zen=!T.zen;
+ else if(op==='mode'){T.mode=id;T.zen=false}
+ else if(op==='classic')T.classic=!T.classic;
+ else return false;
+ if(['choose','shuffle'].includes(op)){pauseCraft();stopSpeech();T.zen=false}
+ save();render();document.getElementById('dailyPane')?.scrollTo(0,0);
+ if(op==='focus'&&T.zen)document.querySelector('.sheet')?.focus();
+ return true;
+}
+app.addEventListener('input',e=>{
+ if(e.target.id==='findWork'){
+   if(S.daily.view==='collection'){T.query=e.target.value;refreshCollection();return}
+   let n=0;
+   app.querySelectorAll('.entry').forEach(row=>{row.hidden=!row.textContent.toLowerCase().includes(e.target.value.toLowerCase().trim());if(!row.hidden)n++});
+   document.getElementById('nothing').hidden=!!n;
+ }
+ if(['rebuild','craftCopy'].includes(e.target.dataset.craft)){
+   const el=document.getElementById('deskCount');if(el)el.textContent=wc(e.target.value)+' words';
+ }
+});
+function viewCraft(pk,lesson){
+ const p=prog(pk,lesson),l=p.snapshot||lesson;
+ if(T.craftKey!==pkey(pk,l)){
+   T.mode=p.rebuild||p.hand?'write':'copy';T.zen=false;T.classic=false;T.clock=false;T.craftKey=pkey(pk,l)
+ }
+ if(T.classic)return cb('classic','← Return to studio')+legacyCraft(pk,lesson);
+ const writing=T.mode==='write',field=writing?'rebuild':'craftCopy',source=l.source||'',m=p.duration||5;
+ const by=typeof source==='string'?esc(source||pk.author||pk.name):esc([source.author,source.location].filter(Boolean).join(' · '));
+ const attribution=safeURL(source.url)?'<a href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer">'+by+' · Source</a>':by;
+ const title=source.title||l.title;
+ return `<div class="studio ${T.zen?'zen':''}" style="--measure:${[18,21,24,28].includes(S.daily.measure)?S.daily.measure:21}px">
+ <article><div class="rowc bar"><span class="eyebrow">${esc(l.skills?.[0]||'Close reading')}</span>${cb('shuffle','Another passage ↻')}</div>
+ ${landscape()}<h1>${esc(title)}</h1><div class="muted">${attribution}</div>
+ <div class="inktext">${fmt(l.passage)}</div>
+ <details><summary>Close reading</summary>Read once for pleasure. Read again aloud. Where does your voice slow or change? <p>${fmt(l.notice)}</p></details>
+ <details><summary>Literary X-ray</summary><h2>${esc(l.title)}</h2><p>${fmt(l.reveal||'Notice the strongest verb. What would change if you replaced it?')}</p><p><b>Try it yourself</b> · ${fmt(l.challenge)}</p></details>
+ ${azCreds()?'<div class="rowc tools"><button class="btn" data-act="dListen">'+ICON.speaker+' Listen</button><button class="btn" data-act="nvStop">Stop</button></div>':''}
+ <details ${T.showAzure?'open':''}><summary>${azCreds()?'Voice settings':'Listen · Set up Microsoft voice'}</summary>${deskVoice()}</details>
+ ${l.craftType!=='copywork'?cb('classic','Previous exercise'):''}</article>
+ <section class="desk"><div class="rowc bar"><div class="rowc">${cb('mode','Copywork','copy',!writing)}${cb('mode','Make it yours','write',writing)}</div><div class="rowc">${cb('size','Aa')}${cb('focus',T.zen?'Exit focus':'Focus')}</div></div>
+ <p class="guide">${writing?fmt(l.challenge||'Take the rhythm into a moment of your own.'):'Read a sentence slowly. Look away, hold its sound in your mind, then copy it with its punctuation.'}</p>
+ ${writing&&m>=10?'<p>'+fmt(l.extension||'Try a second ending.')+'</p>':''}
+ ${writing&&m===15?'<p>Change the setting. Keep one detail that surprises you.</p>':''}
+ <textarea class="sheet" aria-label="${writing?'Your own writing':'Copy the passage'}" data-craft="${field}" placeholder="${writing?'Begin with a detail you remember…':'Start with the first line…'}" spellcheck="${writing}">${esc(p[field]||'')}</textarea>
+ <div class="rowc bar fine"><span id="deskCount">${wc(p[field])} words</span><span>${writing?'Original writing':'Kept separate from your writing'}</span></div>
+ <div class="rowc tools">${[5,10,15].map(n=>cb('duration',n+' min',n,n===m)).join('')}${cb('clock',T.clock?'Hide timer':'Timer','',T.clock)}</div>
+ ${T.clock?'<div class="rowc"><strong id="craftTime">'+craftClockText(p)+'</strong>'+cb('run',T.craftInterval?'Pause':'Start')+cb('reset','Reset')+'</div>':''}
+ ${!writing?'<div class="rowc">'+cb(p.hand?'type':'hand',p.hand?'✓ Copied by hand':'I copied by hand','',p.hand)+cb('mode','Write my own →','write',null,true)+'</div>':''}
+ <details><summary>What did you discover about writing?</summary>${box('steal','Which choice would you borrow, and what effect did it have?',p.steal)}</details>
+ <div class="rowc finish">${cb('finish',p.done?'Save practice again':'Finish practice','',null,writing)}${p.done?cb('book','Notebook →'):''}</div></section></div>`;
+}
+
+function legacyCraft(pk,lesson){
+  const p=prog(pk,lesson),l=p.snapshot||lesson,kind=l.craftType,m=p.duration||5;
+  if(T.craftKey!==pkey(pk,l)){T.craftKey=pkey(pk,l);T.clock=false}
+  const invitations=l.invitations?.length?l.invitations:['A memory','A disagreement','A connection','A question'];
+  const tasks=l.instructions?.length?l.instructions:['Make it brief.','Let it unfold slowly.'];
+  let play='';
+  if(kind==='copywork')play='<div class="citem"><div class="rowc">'+cb('hand','Copied by hand','',p.hand)+cb('type','Type the passage','',!p.hand)+'</div>'+(!p.hand?box('craftCopy','Copy slowly. Pause where the writer pauses.',p.craftCopy,2):'<p class="muted">Your paper copy counts as today’s practice. Finish here or try a line of your own.</p>')+'</div>';
+  if(kind==='conversation')play='<div class="citem"><p class="eyebrow">Where would you like to begin?</p>'+invitations.map((v,i)=>cb('invite',v,i,p.invite===i)).join('')+'</div>';
+  if(kind==='sentence-remix')play='<div class="pair">'+tasks.slice(0,2).map((v,i)=>box('mix'+i,v,p['mix'+i])).join('')+'</div><p class="muted">Read both aloud. Which version changes what you feel?</p>';
+  const by=esc(sourceName(l));
+  return `<div class="wrap craft">
+    <div class="rowc bar"><p class="eyebrow">${esc(l.label)} · ${craftNames[kind]}</p>
+    <div class="rowc">${[5,10,15].map(n=>cb('duration',n+' min',n,n===m)).join('')}${cb('clock',T.clock?'Hide timer':'Timer','',T.clock)}</div></div>
+    ${T.clock?'<div class="rowc"><strong id="craftTime">'+craftClockText(p)+'</strong>'+cb('run',T.craftInterval?'Pause':'Start')+cb('reset','Reset')+'</div>':''}
+    <h1 class="h1">${esc(l.title)}</h1>
+    <div class="excerpt"><div class="passage">${paras(l.passage).map(t=>'<p>'+fmt(t)+'</p>').join('')}</div>
+    <div class="rowc bar muted">${safeURL(l.source?.url)?'<a target="_blank" rel="noopener noreferrer" href="'+esc(l.source.url)+'">'+by+' ↗</a>':by}
+    ${azCreds()?'<button class="btn sm" data-act="dListen">Listen</button><button class="btn sm" data-act="craft" data-op="stop">Stop</button>':'<span>Select text to use Speak</span>'}</div></div>
+    <p>${fmt(l.notice)}</p>${play}
+    <details><summary>What makes this work?</summary><p>${fmt(l.reveal)}</p></details>
+    <div class="citem"><p class="eyebrow">Make it yours</p><p>${fmt(l.challenge)}</p>
+    ${m>=10?'<p>'+fmt(l.extension||'Now change the rhythm of one sentence.')+'</p>':''}
+    ${m===15?'<p>Take it into a different scene. Keep one detail that surprises you.</p>':''}
+    ${box('rebuild','Your own writing',p.rebuild,5)}</div>
+    ${box('steal','What would you like to try again? (optional)',p.steal,2)}
+    <div class="rowc">${cb('finish',p.done?'Save another version':'Finish practice','',null,true)}
+    ${p.done?cb('next','Next invitation →'):''}${cb('book','Open notebook')}</div>
+    <p class="muted">${p.done?'Practised '+esc(p.done)+' · ':''}Only your own writing goes into the notebook when you finish. Work in progress saves here.</p></div>`;
+}
+function craftClockText(p){
+  const n=Math.max(0,(p.duration||5)*60-(p.elapsed||0));
+  return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+}
+function pauseCraft(){clearInterval(T.craftInterval);T.craftInterval=null}
+function runCraft(p){
+  if(T.craftInterval)return pauseCraft();
+  if(craftClockText(p)==='0:00')p.elapsed=0;
+  const start=Date.now()-(p.elapsed||0)*1000;
+  T.craftInterval=setInterval(()=>{
+    p.elapsed=Math.floor((Date.now()-start)/1000);
+    const el=document.getElementById('craftTime');if(el)el.textContent=craftClockText(p);
+    if(craftClockText(p)==='0:00'){pauseCraft();toast('Time to pause, or keep writing.');const btn=app.querySelector('[data-op=run]');if(btn)btn.textContent='Start'}
+    save();
+  },1000);
+}
+function recordPractice(p){
+  const d=S.daily,l=p.snapshot,key=pkey(pack(),l),date=today(),text=p.rebuild.trim();
+  if(!text&&!(p.hand||p.craftCopy?.trim()))return toast('Try a line of your own, or record your copywork.');
+  const samples=d.samples??=[],sessions=d.sessions??=[];
+  if(text&&[l.passage,p.craftCopy].some(v=>v&&v.trim()===text))return toast('Keep the passage in copywork. Give your own line a different subject.');
+  const prev=samples.filter(x=>x.key===key).pop();
+  let sample=prev;
+  if(text&&prev?.text!==text){
+    sample={id:uid(),key,date,text,title:l.title,kind:l.craftType,source:clone(l.source||''),skills:l.skills||[],revisionOf:prev?.id||null};
+    samples.push(sample);
+  }
+  const entry={date,key,sampleId:text?sample.id:null,copy:p.craftCopy||'',hand:!!p.hand,reflection:p.steal,duration:p.duration||5,elapsed:p.elapsed||0,variants:[p.mix0||'',p.mix1||''],invite:p.invite};
+  const index=sessions.findIndex(x=>x.key===key&&x.date===date&&x.sampleId===entry.sampleId);
+  if(index<0)sessions.push(entry);else sessions[index]=entry;
+  Object.assign(p,{done:date,title:l.title,label:l.label,pack:pack().name,minutes:Math.floor(entry.elapsed/60)});
+  pauseCraft();T.clock=false;
+  render();if(flushSave())toast(text?'Your writing is in the notebook.':'Copywork recorded. Come back whenever you like.');
+}
+function notebook(){
+  const d=S.daily,all=d.samples||[],sessions=d.sessions||[],days=[...new Set(sessions.map(x=>x.date))].sort();
+  const latest=all.filter((x,i)=>!all.slice(i+1).some(y=>y.key===x.key));
+  const count=latest.reduce((n,x)=>n+wc(x.text),0);
+  const copies=sessions.reduce((n,x)=>n+wc(x.copy),0);
+  const cards=all.slice().reverse().map(x=>{
+    const prev=all.find(y=>y.id===x.revisionOf);
+    const note=sessions.filter(y=>y.sampleId===x.id).map(y=>y.reflection).filter(Boolean);
+    return `<article class="card" data-sample="${esc(x.id)}"><div class="rowc bar"><p class="eyebrow">${esc(x.date)} · ${esc(x.title)}</p>${cb('star',x.star?'★ Favourite':'☆ Favourite',x.id,x.star)}</div>
+    <p class="prose">${esc(x.text)}</p><p class="muted">${esc([craftNames[x.kind],sourceName(x),...x.skills].filter(Boolean).join(' · '))}</p>
+    ${note.map(v=>'<p><em>'+esc(v)+'</em></p>').join('')}
+    ${prev?'<details><summary>Compare with the previous version</summary><p class="prose">'+esc(prev.text)+'</p></details>':''}
+    <details><summary>Revise or add to a draft</summary>${box('revision', 'Work on a new version',x.pending??x.text)}
+    <div class="rowc">${cb('revise','Keep revision',x.id)}${cb('revisit','Revisit lesson',x.id)}</div>
+    <label>Copy this saved fragment to<select class="field">${S.drafts.map((v,i)=>'<option value="'+esc(v.id)+'">'+esc(v.title||'Draft '+(i+1))+'</option>').join('')}</select></label>${cb('draft','Add to draft',x.id)}</details>
+    <details><summary>${esc(x.stage||'What does this show?')}</summary><p class="muted">Choose the claim this piece supports. You can change your mind.</p>
+    <div class="rowc">${['Notice','Experiment','Apply independently','Transfer to a new context'].map((v,i)=>cb('stage',v,x.id+'|'+i,x.stage===v)).join('')}</div>
+    ${box('evidence','Which words show it? What would you change?',x.evidence)}
+    ${cb('mentor','Save feedback request',x.id)}${box('feedback','Reader feedback',x.feedback)}</details></article>`;
+  }).join('');
+  return `<div class="wrap craft"><div class="rowc bar"><h1 class="h1">Notebook</h1>${cb('back','Back to practice')}</div>
+  <p>${days.length} day${days.length===1?"":"s"} practised · ${latest.length} fragment${latest.length===1?"":"s"} · ${count} original words · ${copies} typed in copywork</p>
+  <details><summary>Practice history</summary>${calendar(days)}${days.reverse().map(day=>'<div><strong>'+esc(day)+'</strong>'+sessions.filter(y=>y.date===day).map(y=>'<p>'+esc(d.progress[y.key]?.title||y.key)+' · '+y.duration+' min plan'+(y.hand?' · by hand':'')+' · '+esc(y.reflection)+'</p>').join('')+'</div>').join('')||'Your first practice will appear here.'}</details>
+  ${reviewPanel()}
+  <details><summary>Sunday Edition</summary><p class="muted">Star a fragment below to include it in your collection.</p>
+  ${box('sentence','A sentence to keep',d.sentence,2)}${box('idea','An idea worth developing',d.idea,2)}${box('discovery','A craft discovery',d.discovery,2)}
+  ${cb('edition','Save collection as text')}</details>
+  <input class="field" type="search" id="searchCraft" placeholder="Search writing, authors or skills" aria-label="Search notebook">
+  <p id="emptySearch" hidden>No matches. Try a shorter phrase.</p>
+  ${cards||'<p>Finish a practice with a line of your own to start your collection. Copies stay in the lesson.</p>'}</div>`;
+}
+const prompts=['Describe the place you wait most often.','What have you changed your mind about?','Tell the minute before someone arrived.'];
+function reviewPanel(){
+  const d=S.daily,rows=d.reviews||[];
+  return '<details><summary>Meet your former self</summary><p>Write three independent pieces. Return in 30, 90 and 365 days. Repeat the prompts, then try a new subject under similar conditions.</p>'+
+    box('conditions','Conditions, including time or untimed',d.conditions,2)+prompts.map((v,i)=>box('base'+i,v,d['base'+i])).join('')+
+    box('fresh','Unfamiliar prompt of your choice and response',d.fresh)+cb('assess','Keep these samples')+
+    rows.slice().reverse().map((x,i)=>'<div class="card"><strong>'+esc(x.date+' · '+x.conditions)+'</strong>'+x.pieces.map((v,j)=>'<div class="pair"><p class="prose">'+esc(v)+'</p>'+(i<rows.length-1?'<p class="prose">'+esc(rows[0].pieces[j])+'</p>':'')+'</div>').join('')+box('review'+(rows.length-i-1),'Compared with your baseline, quote a strength, an opportunity and one experiment.',d['review'+(rows.length-i-1)])+'</div>').join('')+'</details>';
+}
+app.addEventListener('input',e=>{
+  const t=e.target,k=t.dataset.craft,d=S.daily;
+  if(t.id==='searchCraft'){
+    let hits=0;
+    app.querySelectorAll('[data-sample]').forEach(a=>{a.hidden=!a.textContent.toLowerCase().includes(t.value.trim().toLowerCase());if(!a.hidden)hits++});
+    document.getElementById('emptySearch').hidden=!!hits;return;
+  }
+  if(!k)return;
+  const card=t.closest('[data-sample]');
+  if(card)d.samples.find(x=>x.id===card.dataset.sample)[k==='revision'?'pending':k]=t.value;
+  else if(d.view==='notebook')d[k]=t.value;
+  else {currentPractice()[k]=t.value;updateCounts()}
+  save();
+});
+function craftAction(op,id=''){
+  if(studioAction(op,id))return;
+  const d=S.daily,all=d.samples||[],x=all.find(v=>v.id===id.split('|')[0]);
+  let message='',undo,top=false;
+  switch(op){
+    case 'study':return studyHighlight(id);
+    case 'book':T.zen=false;dReset();stopSpeech();d.view='notebook';top=true;break;
+    case 'back':d.view='lesson';top=true;break;
+    case 'star':x.star=!x.star;break;
+    case 'stage':x.stage=['Notice','Experiment','Apply independently','Transfer to a new context'][+id.split('|')[1]];x.confirmed=today();break;
+    case 'edition':return downloadText(['Sunday Edition · '+today(),d.sentence,d.idea,d.discovery,...all.filter(y=>y.star).map(y=>y.text)].filter(Boolean).join('\n\n'),'Sunday-'+today()+'.txt');
+    case 'mentor':return downloadText('Read my sample for rhythm, clarity, description, structure, storytelling, thinking, expression and voice. Quote evidence of one strength and one opportunity. Suggest one experiment. Do not rewrite or score it.\n\n'+x.text,'Reader-request.txt');
+    case 'assess':{
+      const pieces=[d.base0,d.base1,d.base2,d.fresh];
+      if(!pieces.slice(0,3).every(filled)||!filled(d.conditions))return toast('Add the conditions and three short pieces.');
+      (d.reviews??=[]).push({date:today(),conditions:d.conditions,pieces});
+      d.base0=d.base1=d.base2=d.fresh='';message='Independent samples saved.';break;
+    }
+    case 'revise':{
+      if(!x.pending?.trim()||x.pending.trim()===x.text)return toast('Change a line before saving a revision.');
+      all.push({key:x.key,skills:x.skills,source:x.source,title:x.title,kind:x.kind,id:uid(),date:today(),revisionOf:x.id,text:x.pending.trim()});
+      delete x.pending;top=true;message='Both versions are in your notebook.';break;
+    }
+    case 'draft':{
+      const target=document.querySelector('[data-sample="'+x.id+'"] select').value;
+      const draft=S.drafts.find(v=>v.id===target);
+      if(draft.chunks.some(v=>v.sampleId===id))return toast('Already in this draft.',T.toast?.snap);
+      undo={drafts:clone(S.drafts)};T.exportFile=null;T.exportMsg='';
+      draft.chunks.push({id:uid(),sampleId:id,text:x.text,source:'Daily · '+x.title+' · '+sourceName(x)});
+      message='Fragment added to your draft.';break;
+    }
+    case 'revisit':{
+      const [packId,lessonId]=x.key.split(':');
+      if(!d.packs.find(y=>y.id===packId)?.lessons.some(z=>z.id===lessonId))return toast('Import the original collection to revisit it.');
+      Object.assign(d,{activePack:packId,activeLesson:lessonId,view:'lesson'});top=true;break;
+    }
+    default:{
+      const p=currentPractice();
+      if(op==='finish')return recordPractice(p);
+      if(op==='hand'||op==='type')p.hand=op==='hand';
+      if(op==='invite')p.invite=Number(id);
+      if(op==='duration'){pauseCraft();p.duration=Number(id);p.elapsed=0}
+      if(op==='clock'){pauseCraft();T.clock=!T.clock}
+      if(op==='run')runCraft(p);
+      if(op==='reset'){pauseCraft();p.elapsed=0}
+      if(op==='stop')stopSpeech();
+      if(op==='next'){
+        const lessons=pack().lessons;
+        d.activeLesson=lessons[(lessons.indexOf(curLesson())+1)%lessons.length].id;
+        pauseCraft();top=true;
+      }
+    }
+  }
+  if(['star','stage','draft','assess'].includes(op)){
+    const opened=[...app.querySelectorAll('details')].map(a=>a.open);
+    save();render();app.querySelectorAll('details').forEach((a,i)=>a.open=!!opened[i]);
+  }else{save();render()}
+  if(top)document.getElementById('dailyPane')?.scrollTo(0,0);
+  if(message)toast(message,undo);
+}
+function studyHighlight(id){
+  const b=book(),h=b.highlights.find(x=>x.id===id);
+  if(!h)return;
+  const d=S.daily,packId='local-reading-'+b.id;
+  let pk=d.packs.find(x=>x.id===packId);
+  if(!pk){
+    pk={version:1,id:packId,name:'From my reading · '+b.title,author:b.author,book:b.title,rules:[],lessons:[]};
+    d.packs.push(pk);
+  }
+  if(!pk.lessons.some(y=>y.id===id))pk.lessons.push({
+    id,label:'From my reading',title:h.section||b.title,source:[b.author,b.title].filter(Boolean).join(' · '),
+    passage:h.text,craftType:'conversation',skills:['voice','observation'],
+    notice:'Read the passage twice. Where does your attention slow down?',
+    challenge:'Choose one detail. Write a scene from your life that answers it, without quoting the passage.',
+    reveal:'Change the first verb and read again. Listen for what changes in the distance between the writer and the scene.',
+    extension:'Let someone else in the scene tell the last sentence.'
+  });
+  Object.assign(d,{activePack:pk.id,activeLesson:h.id,view:'lesson',sideOpen:false});
+  dReset();go('daily');
+}
+function calendar(days){
+  const now=new Date(),y=now.getFullYear(),m=now.getMonth();
+  const first=(new Date(y,m,1).getDay()+6)%7,count=new Date(y,m+1,0).getDate();
+  const cells=Array.from({length:count},(_,i)=>{
+    const date=[y,String(m+1).padStart(2,'0'),String(i+1).padStart(2,'0')].join('-');
+    return '<span style="grid-column:'+((first+i)%7+1)+'" class="'+(days.includes(date)?'practised':'')+'">'+(i+1)+(days.includes(date)?'<span class="sr"> practised</span>':'')+'</span>';
+  }).join('');
+  return '<p>'+now.toLocaleDateString('en-GB',{month:'long',year:'numeric'})+'</p><div class="craft-month">'+['Mo','Tu','We','Th','Fr','Sa','Su'].map(s=>'<strong>'+s+'</strong>').join('')+cells+'</div>';
+}
+
 function viewLesson(pk, l) {
+  if (l && ['copywork','conversation','sentence-remix'].includes(l.craftType)){
+    S.daily.activeLesson=l.id;
+    const p=prog(pk,l);
+    if(!p.snapshot&&(p.rebuild||p.craftCopy||p.steal||p.done))currentPractice();
+    return viewCraft(pk,l);
+  }
   const p = prog(pk, l), test = isTest(l), step = test ? 'test' : S.daily.step;
   const timer = '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px"><div class="clock" id="dclock">' + dClock() + '</div><button class="btn primary" data-act="dTimer">' + (T.dRunning ? 'Pause' : (T.dSeconds < 900 ? 'Resume' : 'Start 15 min')) + '</button><button class="btn ghost" data-act="dTimerReset">Reset</button>'
     + (test ? '' : '<span class="muted hide-narrow" style="font-size:13px;margin-left:auto">Read 3 · Take apart 3 · Rebuild 6 · Compare 3</span>') + '</div>';
@@ -915,7 +1482,7 @@ function overlays() {
 }
 function viewLock() {
   const has = !!localStorage.getItem(PASS);
-  return '<div class="lock"><form id="lockForm" autocomplete="off"><div class="brand" style="font-size:40px">Margins</div>'
+  return '<div class="lock"><form id="lockForm" autocomplete="off">' + landscape() + '<div class="brand" style="font-size:40px">Margins</div>'
     + '<p class="muted" style="margin:0 0 6px;font-size:15px;line-height:1.5">' + (has ? 'Enter your passcode.' : 'Create a passcode for this device. Your notes and drafts stay on this device only.') + '</p>'
     + '<label class="sr" for="pc1">Passcode</label><input id="pc1" class="field" type="password" inputmode="numeric" placeholder="Passcode" style="text-align:center;font-size:20px;min-height:52px" required>'
     + (has ? '' : '<label class="sr" for="pc2">Confirm passcode</label><input id="pc2" class="field" type="password" inputmode="numeric" placeholder="Confirm passcode" style="text-align:center;font-size:20px;min-height:52px" required>')
@@ -937,7 +1504,7 @@ function render() {
   if (S.screen === 'library') updateStorageInfo();
 }
 function autosize(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
-function go(screen) {
+function go(screen) { pauseCraft();
   S.screen = screen; T.confirmDelete = false;
   if (screen === 'daily') syncPacks(true);
   if (screen !== 'draft') { T.exportMsg = ''; T.exportFile = null; }
@@ -959,7 +1526,7 @@ function unlock() {
   } catch (er) {}
   render();
 }
-function lockNow() {
+function lockNow() { pauseCraft();
   try { localStorage.removeItem('margins-remember'); sessionStorage.removeItem('margins-open'); } catch (er) {}
   stopSpeech(); T.locked = true; T.listening = false; render();
 }
@@ -991,6 +1558,10 @@ app.addEventListener('click', (e) => {
   const act = el.dataset.act, id = el.dataset.id;
   const b = book();
   switch (act) {
+    case 'craft': craftAction(el.dataset.op,id);break;
+    case 'backup': downloadText(backup(),'Margins-'+today()+'.json');break;
+    case 'recover': {const raw=localStorage.getItem(recoveryKey);if(raw)restore(raw);else toast('No previous restore on this device.');break;}
+    case 'siriHint':toast('Select text in the passage and tap Speak on your iPad.');break;
     case 'go': go(id); break;
     case 'lock': lockNow(); break;
     case 'theme': S.theme = S.theme === 'paper' ? 'night' : 'paper'; save(); render(); break;
@@ -1075,7 +1646,7 @@ app.addEventListener('click', (e) => {
     case 'addChunk': { const d = draft(); d.chunks.push({ id: uid(), text: '', source: '' }); save(); render(); const all = document.querySelectorAll('.chunk-text'); if (all.length) all[all.length - 1].focus(); break; }
     case 'up': moveChunk(Number(el.dataset.idx), Number(el.dataset.idx) - 1); break;
     case 'down': moveChunk(Number(el.dataset.idx), Number(el.dataset.idx) + 1); break;
-    case 'dPanel': S.daily.sideOpen = !S.daily.sideOpen; save(); render(); break;
+    
     case 'ghToggle': T.showGh = !T.showGh; T.syncMsg = ''; render(); break;
     case 'ghSave': {
       const repo = (T.ghDraft.repo || '').trim().replace(/^https:\/\/github\.com\//, '').replace(/\/$/, ''), tok = (T.ghDraft.token || '').trim();
@@ -1086,19 +1657,27 @@ app.addEventListener('click', (e) => {
     }
     case 'ghSync': syncPacks(false); break;
     case 'ghForget': try { localStorage.removeItem(GH_KEY); } catch (er) {} T.syncMsg = ''; render(); break;
-    case 'dLesson': S.daily.activeLesson = id; S.daily.view = 'lesson'; S.daily.step = 'read'; dReset(); save(); render(); { const dp = document.getElementById('dailyPane'); if (dp) dp.scrollTop = 0; } break;
+    case 'dLesson': T.clock=false;S.daily.activeLesson = id; S.daily.view = 'lesson'; S.daily.step = 'read'; dReset(); save(); render(); { const dp = document.getElementById('dailyPane'); if (dp) dp.scrollTop = 0; } break;
     case 'dStep': S.daily.step = id; save(); render(); { const dp = document.getElementById('dailyPane'); if (dp) dp.scrollTop = 0; } break;
-    case 'dLog': S.daily.view = 'log'; save(); render(); break;
+    case 'dLog': pauseCraft(); S.daily.view = 'log'; save(); render(); break;
     case 'dTimer': dToggle(); break;
     case 'dTimerReset': dReset(); render(); break;
-    case 'dListen': { const l = curLesson(); if (l) azSpeak(paras(l.passage).map((t) => ({ id: null, text: t }))); break; }
+    case 'dListen': { const l = curLesson(); if (l) azSpeak(paras(prog(pack(),l).snapshot?.passage||l.passage).map((t) => ({ id: null, text: t }))); break; }
     case 'dRate': { const pk = pack(), l = curLesson(); if (!pk || !l) break; prog(pk, l).rating = Number(el.dataset.idx); save(); render(); break; }
     case 'dFinish': { const pk = pack(), l = curLesson(); if (pk && l) finishLesson(pk, l); break; }
     case 'dUndone': { const pk = pack(), l = curLesson(); if (!pk || !l) break; prog(pk, l).done = ''; save(); render(); break; }
     case 'dCopyLog': copyLog(); break;
-    case 'dAskPack': T.confirmPack = (pack() || {}).id; render(); break;
+    case 'dAskPack': T.confirmPack = id; render(); break;
     case 'dCancelPack': T.confirmPack = null; render(); break;
-    case 'dRemovePack': { const pk = pack(); if (!pk) break; S.daily.packs = S.daily.packs.filter((x) => x.id !== pk.id); S.daily.activePack = S.daily.packs[0] ? S.daily.packs[0].id : null; S.daily.activeLesson = null; T.confirmPack = null; T.packMsg = ''; save(); render(); toast('Removed “' + pk.name + '”. Your craft log stays.'); break; }
+    case 'dRemovePack': {
+      const pk=S.daily.packs.find(x=>x.id===id&&id===T.confirmPack);
+      if(!pk)break;
+      if(syncing){toast('Wait for collection sync to finish.');break}
+      const wasActive=pack()===pk;
+      S.daily.packs=S.daily.packs.filter(x=>x!==pk);
+      if(wasActive){dReset();S.daily.activePack=pack()?.id||null;S.daily.activeLesson=null;S.daily.step='read'}
+      T.confirmPack=null;T.packMsg='';save();render();toast('Removed from this device. Your writing stays.');break;
+    }
     case 'dStretchMove': {
       const pk = pack(), l = curLesson(); if (!pk || !l) break;
       const p = prog(pk, l), target = S.drafts.find((d) => d.id === S.moveTarget);
@@ -1118,6 +1697,7 @@ app.addEventListener('input', (e) => {
   if (f === 'pasteText') T.paste.text = v;
   else if (f === 'pasteTitle') T.paste.title = v;
   else if (f === 'pasteAuthor') T.paste.author = v;
+  else if (f === 'craftCopy') { const pk=pack(), l=curLesson(); if(pk&&l){prog(pk,l).craftCopy=v;save();} }
   else if (f === 'dRebuild' || f === 'dStretch' || f === 'dSteal') {
     const pk = pack(), l = curLesson(); if (!pk || !l) return;
     const p = prog(pk, l);
@@ -1157,7 +1737,7 @@ app.addEventListener('change', (e) => {
   }
   if (t.id === 'packIn') {
     const files = Array.from(t.files || []); if (!files.length) return;
-    Promise.all(files.map((fl) => fl.text().then((txt) => importPack(txt, fl.name)))).then((msgs) => { T.packMsg = msgs.join(' '); save(); render(); });
+    Promise.all(files.map((fl) => fl.size>3000000?'File too large.':fl.text().then((txt) => importPack(txt, fl.name)).catch(()=>'Cannot open this file.'))).then((msgs) => { T.packMsg = msgs.join(' '); save(); render();toast(T.packMsg); });
     return;
   }
   if (t.dataset && t.dataset.field === 'dCheck') { const pk = pack(), l = curLesson(); if (pk && l) { prog(pk, l).checks[t.dataset.idx] = t.checked; save(); } return; }
@@ -1212,10 +1792,11 @@ app.addEventListener('pointercancel', endDrag);
 
 // ---------- self-update: always run the newest version from GitHub ----------
 const VERSION = (document.querySelector('meta[name=margins-version]') || {}).content || '';
-function flushSave() { clearTimeout(saveTimer); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function flushSave() { clearTimeout(saveTimer); try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { toast('Unsaved changes. Save a backup from Library before leaving.');return false; } }
+
 let checking = false;
 function checkForUpdate() {
-  if (checking || !VERSION || location.protocol !== 'https:') return;
+  if (VERSION.endsWith("-dev") || checking || !VERSION || location.protocol !== 'https:') return;
   checking = true;
   fetch('./index.html?check=' + Date.now(), { cache: 'no-store' })
     .then((r) => (r.ok ? r.text() : ''))
@@ -1225,14 +1806,14 @@ function checkForUpdate() {
       let tried = ''; try { tried = sessionStorage.getItem('margins-tried') || ''; } catch (e) {}
       if (tried === m[1]) return; // avoid a reload loop if the cache is stubborn
       try { sessionStorage.setItem('margins-tried', m[1]); sessionStorage.setItem('margins-updated', '1'); } catch (e) {}
-      flushSave();
+      if(!flushSave())return;
       location.replace(location.pathname + '?v=' + encodeURIComponent(m[1]));
     })
     .catch(() => {})
     .then(() => { checking = false; });
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { checkForUpdate(); if (!T.locked) syncPacks(true); } else flushSave(); });
-window.addEventListener('pagehide', () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} });
+window.addEventListener('pagehide',flushSave);
 render();
 checkForUpdate();
 if (!T.locked) syncPacks(true);
