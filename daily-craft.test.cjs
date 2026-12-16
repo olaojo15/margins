@@ -11,7 +11,7 @@ const fakeTrial={type:'margins-lesson-pack',version:2,name:'Practice',id:'practi
  source:{title:'Example',author:'Example',url:'https://example.org/',rightsBasis:'Synthetic',verifiedOn:'2026-12-16'},
  skills:['voice'],passage:'An example.',notice:'Listen',craftReveal:'Repeat',challenge:'Write',instructions:['First','Second'],invitations:['One','Two']
 }))}
-const context={release:process.argv[5]?read(process.argv[5]):JSON.stringify(fakeTrial),document:{getElementById:k=>k==='app'?app:null,querySelector:noop,querySelectorAll:()=>[],body:{dataset:{}},addEventListener:noop},window:{addEventListener:noop},location:{protocol:'file:',reload:noop},sessionStorage:localStorage,localStorage,events,assert,console,clearTimeout,setTimeout:noop,clearInterval,setInterval:noop,URL,confirm:()=>true,old:process.argv[3]?read(process.argv[3]):JSON.stringify(fakeOld),trial:process.argv[4]?read(process.argv[4]):JSON.stringify(fakeTrial),setQuota:x=>quota=x}
+const context={release:process.argv[5]?read(process.argv[5]):JSON.stringify({...fakeTrial,id:'studio-fixture',lessons:fakeTrial.lessons.map(x=>({...x,type:'copywork',form:'prose',copyGuide:'Read slowly',passage:'test '.repeat(180),extension:'Extend',craftReveal:'test '.repeat(40),source:{...x.source,location:'Chapter',edition:'Test'}}))}),document:{getElementById:k=>k==='app'?app:null,querySelector:noop,querySelectorAll:()=>[],body:{dataset:{}},addEventListener:noop},window:{addEventListener:noop},location:{protocol:'file:',reload:noop},sessionStorage:localStorage,localStorage,events,assert,console,clearTimeout,setTimeout:noop,clearInterval,setInterval:noop,URL,confirm:()=>true,old:process.argv[3]?read(process.argv[3]):JSON.stringify(fakeOld),trial:process.argv[4]?read(process.argv[4]):JSON.stringify(fakeTrial),setQuota:x=>quota=x}
 const tests=`
 T.locked=false; S.screen='daily'
 assert.match(importPack(old,'old'),/^Imported/)
@@ -114,7 +114,9 @@ if(typeof craftAction==='function'){
  S.drafts[0].chunks.push({id:'para',text:'My draft',source:'Test'})
  localStorage.setItem(GH_KEY,JSON.stringify({repo:'olaojo15/margins-data',token:'fixture-only'}))
  let reads=0
- globalThis.fetch=async url=>({ok:true,status:200,json:()=>[],text:()=>{reads++;assert(url.includes('ref='));return release}})
+ const studySet=JSON.parse(release)
+ const feed=[{type:'file',name:'study-'+studySet.id+'.json',path:'trial/study-'+studySet.id+'.json',sha:'new'},{type:'file',name:'request-ignore.json',path:'trial/request-ignore.json',sha:'ignore'}]
+ globalThis.fetch=async url=>({ok:true,status:200,json:()=>url.includes('/trial?')?feed:[],text:()=>{reads++;assert(url.includes('ref=daily-craft-v2'));return url.includes('reply-')?JSON.stringify({type:'margins-reply',version:1,id:'testid',feedback:'Reply received.'}):release}})
  await syncPacks(true);await syncPacks(true)
  assert.equal(reads,1)
  assert.equal(S.daily.activePack,legacyData.id)
@@ -137,10 +139,34 @@ if(typeof craftAction==='function'){
  assert(app.innerHTML.includes('Make it yours'))
  for (const x of works().filter(x=>x.pk.id===item.pk.id)){
    act('choose',pkey(x.pk,x.l));assert(app.innerHTML.includes('Literary X-ray'))
+   for(const n of [5,10,15]){
+    act('duration',String(n));assert(app.innerHTML.includes(esc(x.l.passage)));assert(app.innerHTML.includes(esc(x.l.copyGuide)))
+   }
  }
  S=defaults();S.screen='daily';await syncPacks(true)
  assert.equal(pack().id,item.pk.id)
  assert.equal(S.daily.view,'lesson')
+ const bad=JSON.parse(release);bad.lessons[0].passage='One sentence.';assert.throws(()=>checkStudy(bad))
+ const sample={id:'q',key:'test:q',date:today(),requestId:'testid',title:'Voice',skills:['voice'],text:'Only this entry.',feedback:'Keep local feedback',pending:'Never send this.'}
+ S.daily.samples=[sample]
+ assert(!JSON.stringify(feedbackRequest(sample)).includes('Never send'))
+ feed.push({type:'file',name:'reply-testid.json',path:'trial/reply-testid.json',sha:'answer'})
+ await syncPacks(true);assert.equal(sample.coachReply,'Reply received.');assert.equal(sample.feedback,'Keep local feedback')
+ assert.equal(readBackup(backup()).daily.samples[0].coachReply,'Reply received.')
+ const finished=currentPractice(),firstKey=pkey(pack(),curLesson())
+ finished.done='2020-01-01';finished.craftCopy='Copied'
+ S.daily.sessions=[{key:firstKey,copy:'Copied',reflection:'',hand:false}]
+ finished.rebuild='An unfinished edit';suggestStudy();assert.equal(pkey(pack(),curLesson()),firstKey)
+ finished.rebuild='';suggestStudy();assert.notEqual(pkey(pack(),curLesson()),firstKey)
+ const earlier={...studySet,id:'craft-fortnight-01',lessons:[{...studySet.lessons[0],id:'old',passage:'Short.'}]}
+ for(const busy of [true,false]){
+  S=defaults();S.screen='daily';importPack(JSON.stringify(earlier),'old')
+  if(busy)currentPractice().craftCopy='In progress'
+  await syncPacks(true)
+  assert.equal(pack().id,busy?earlier.id:studySet.id)
+  if(busy)assert.equal(currentPractice().craftCopy,'In progress')
+ }
+ console.log('PASS full texts at all durations, short prose rejection, coaching privacy, reply sync, upgrade')
  console.log('PASS private release sync, legacy preservation, settings, multi-theme browsing, favourites, author and studio')
 }
 `
