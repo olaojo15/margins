@@ -43,3 +43,11 @@ The private preview now includes c0077f2e8ff4a89538a1a520c45e03cb79effada. Deplo
 Regression suite 082cb2b4dd4f672319301044ed66db025989ae06 passed with both synthetic and actual local packs. Run `node daily-craft.test.cjs` from the repository root. A separate Chrome test with synthetic data and scripted responses to the confirmation prompt passed cancellation, restore and recovery across two reloads. The native file picker and confirmation sequence still needs device testing.
 
 Before release check iPad Safari and Home Screen, keyboard, drag, voice, real sync and Word sharing. Keep main unchanged pending approval.
+
+## 16 December 2026 · 2026-12-16.3-dev
+
+App 7133108f1728d8cbe3e153d76bd99dd250522406. Owner-only preview be2f8010ce820530b720009892d8f4ff1fd52133. Roll back to c0077f2 after exporting local data. No destructive migration or production changes.
+
+Daily now opens a two-column reading and writing desk with a Japanese ink landscape, Paper and Night, four text sizes, Focus, source links, close reading, literary X-ray, typed or handwritten copywork, independent writing and voice setup. Collection and Authors support filtering, manual selection and shuffle. Discoveries collects saved reflections. Existing remix and conversation forms remain under Previous exercise. The preview adds a separate public-domain sampler without overwriting previous sessions. Open Daily → Authors to find it.
+
+Node regression suite passed including actual trial and legacy files. Local Chrome checks with isolated storage covered copy separation, Focus, text sizing, author filtering, selection persistence, X-ray, theme and notebook. Width checks from 768 to 1440 passed before final sticky desk and attribution refinements. Physical Safari keyboard, speech and touch remain unverified. Readwise Reader search verified in ChatGPT, no automatic app access. Use the personal Margins skill for on-demand curation. No direct writing uploads, live tutor queue or production pack sync enabled in the preview.
