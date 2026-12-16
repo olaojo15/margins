@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Margins">
 <meta name="theme-color" content="#F6F1E7">
-<meta name="margins-version" content="2026-12-16.2-dev">
+<meta name="margins-version" content="2026-12-16.3-dev">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -171,6 +171,67 @@ summary{cursor:pointer;padding:12px 0;color:var(--accent);font-weight:500}
 .craft-month{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;max-width:420px;gap:5px}
 .craft-month>span,.craft-month>strong{padding:7px 0;font-size:14px}
 .craft-month .practised{background:var(--accentSoft);color:var(--accent);border-radius:20px;font-weight:600}
+[data-theme=paper]{--bg:#f6f4ec;--panel:#efeee6;--ink:#242d2b;--soft:#59645f;--accent:#953e29;--accentSoft:#f2e5da;--line:#d8d9ce;--field:#fffef9;--wash:#415951;--sun:#bc4934}
+[data-theme=night]{--bg:#171e20;--panel:#1d2729;--ink:#eee9da;--soft:#b6bdb9;--accent:#f1a087;--accentSoft:#392f2a;--line:#364443;--field:#202a2c;--wash:#9eb4ad;--sun:#dc8064}
+:root{--serif:Newsreader,'Iowan Old Style',Georgia,serif}
+header.top{padding:0 3vw;height:68px}
+.brand{display:flex;gap:12px;align-items:center;letter-spacing:-.05em;font-size:30px}
+.brand:before{content:"";width:24px;aspect-ratio:1;background:var(--sun);border-radius:52% 46% 49% 44%;box-shadow:inset 0 0 0 3px var(--bg),0 0 0 1px var(--sun)}
+.tab.on,.sub .btn[aria-pressed=true]{background:none;box-shadow:inset 0 -2px var(--accent);border-radius:0;color:var(--accent)}
+.btn,.field,.card,.book,.chunk{border-radius:6px}
+.btn.sm,.btn{min-height:44px}
+.btn:hover{border-color:var(--soft)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input,textarea{accent-color:var(--accent)}
+.lock{overflow:auto;flex-direction:column;justify-content:safe center}
+.lock .brand{justify-content:center}
+.lock form{position:relative;margin:auto;padding:26px 0}
+.lock .land{width:100%;height:115px}
+.lock #lockMsg:empty{display:none}
+.land{color:var(--wash);display:block;pointer-events:none}
+.sub{display:flex;gap:18px;align-items:center;border-bottom:1px solid var(--line);padding:4px 3vw;flex-wrap:wrap}
+.sub .btn{border:none;padding:0 4px;font-size:14px}
+.sub .btn:last-child{margin-left:auto}
+.studio{max-width:1440px;margin:auto;display:grid;grid-template-columns:46% 54%;padding:clamp(24px,4vw,66px) 4vw 100px;line-height:1.55}
+.studio article{min-width:0;padding-right:4vw}
+.desk{min-width:0;border-left:1px solid var(--line);padding-left:4vw}
+.studio h1,.catalog h1{font:400 clamp(34px,3.6vw,56px)/1.07 var(--serif);letter-spacing:-.04em;margin:14px 0}
+.studio h2{font:400 29px/1.2 var(--serif);margin:0}
+.studio .land{width:100%;height:auto;margin:4px 0 18px}
+.studio .inktext{white-space:pre-wrap;user-select:text;-webkit-user-select:text;font:var(--measure,23px)/1.64 var(--serif);margin:22px 0;overflow-wrap:anywhere}
+.studio .muted,.sub,.catalog small{font-size:14px}
+.studio a,.catalog a{color:var(--accent);text-underline-offset:4px}
+.studio .eyebrow,.catalog .eyebrow{color:var(--accent);letter-spacing:.16em;font-size:11px}
+.studio details{border-top:1px solid var(--line);margin-top:15px}
+.studio summary{min-height:44px}
+.studio .toolbar{flex-wrap:wrap}
+.studio .btn{font-size:14px;padding:0 12px}
+.studio [aria-pressed=true]{color:var(--accent);background:var(--accentSoft);border-color:transparent}
+.studio .bar,.catalog .bar{justify-content:space-between}
+.studio .guide{margin:18px 0;font:18px/1.55 var(--serif)}
+.studio textarea,.write-area.field,textarea.chunk-text{font:var(--measure,21px)/1.7 var(--serif);padding:16px 4px;resize:vertical;background:transparent;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0}
+.studio textarea:focus,.write-area.field:focus{outline:0;border-color:var(--accent)}
+.studio .sheet{min-height:clamp(220px,36dvh,600px);width:100%;display:block;margin-bottom:10px;scroll-margin:15px}
+.studio .sheet::placeholder{color:var(--soft);opacity:.8;font-style:italic}
+.studio label{display:block}
+.studio .tools{margin:12px 0}
+.studio .tools .btn{border:0}
+.studio .fine{font-size:13px;color:var(--soft)}
+.studio .finish{margin-top:20px}
+.catalog{max-width:950px;padding:32px 5vw 100px;margin:auto}
+.catalog .entry{display:block;width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:20px 0}
+.entry strong{font:24px var(--serif);display:block;margin:5px 0}
+.entry:hover{color:var(--accent)}
+body:has(.zen) header.top,body:has(.zen) .sub,.zen article,.zen .guide,.zen details{display:none}
+.studio.zen{display:block;max-width:870px;padding-top:20px}
+.zen .desk{padding:0;border:0}
+.zen .sheet{height:64dvh}
+@media(max-width:1000px){.top .tab{padding:0 9px}.top #words{display:none}.studio{padding:24px 3vw 80px}.desk{padding-left:3vw}.studio article{padding-right:3vw}.studio .inktext{font-size:var(--measure,21px)}}
+@media(max-width:820px){header.top{height:auto;min-height:62px;flex-wrap:wrap;gap:4px}.top>div:first-child{gap:9px!important}.top-right{gap:2px}.top-right .btn{padding:0 8px}.sub{gap:10px}.studio .btn{padding:0 8px}}
+@media(max-width:700px){.studio{display:block;padding:20px 6vw 80px}.desk{padding:24px 0;border:0}.studio article{padding:0}.studio .land{max-height:115px}.top>div:first-child{flex-wrap:wrap}.top .brand{font-size:24px}.sub{gap:5px}.sub .btn{font-size:13px}.side{max-width:100%}}
+.catalog .entry[hidden]{display:none}
+@media(min-width:901px){.studio:not(.zen) .desk{position:sticky;top:20px;align-self:start;max-height:calc(100dvh - 105px);overflow:auto;padding-right:6px}}
+@media(max-height:610px){.studio .land{display:none}.studio{padding-top:12px}.studio .sheet{min-height:155px;height:41dvh}.studio .guide{font-size:16px}}
 </style>
 </head>
 <body data-theme="paper">
@@ -906,7 +967,7 @@ function viewDaily() {
   if (!pk) {
     if(S.daily.view==='notebook')return '<section class="pane" id="dailyPane">'+notebook()+'</section>';
     return '<section class="pane"><div class="wrap" style="display:flex;flex-direction:column;gap:16px;margin-top:40px"><h1 class="h1">Daily Craft</h1>' + cb('book','Notebook') + ''
-      + '<p class="muted" style="margin:0;font-size:16px;line-height:1.6">Read with attention. Write with intention. Start with five minutes of copywork, conversation or sentence play.</p>'
+      + '<p class="muted" style="margin:0;font-size:16px;line-height:1.6">Read with attention. Write with intention. Begin with a passage, copy it slowly and try the technique in your own writing.</p>'
       + '<p class="muted" style="margin:0;font-size:15px;line-height:1.6">Lessons come in a <strong>lesson pack</strong>, a .json file. Save it to Files, then import it here. Packs stay on this device.</p>'
       + '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start">' + importBtn + syncPanel() + '</div>' + msg + '</div></section>';
   }
@@ -928,8 +989,8 @@ function viewDaily() {
       : '<button class="btn sm ghost" style="align-self:flex-start" data-act="dAskPack">Remove pack</button>')
     + '</div></aside>';
   const open = !!S.daily.sideOpen;
-  const opener = open ? '' : '<div style="max-width:890px;margin:0 auto;padding:16px 24px 0;display:flex;flex-wrap:wrap;align-items:center;gap:12px"><button class="btn sm dpanel-btn" data-act="dPanel" aria-expanded="false">' + ICON.panel + 'Lessons</button>' + cb('book','Notebook') + '<span class="muted" style="font-size:13px">' + esc(pk.name) + ' · ' + done + ' of ' + pk.lessons.length + ' done' + (st ? ' · ' + st + '-day streak' : '') + '</span></div>';
-  return (open ? side : '') + '<section class="pane" id="dailyPane">' + (S.daily.view==='notebook' ? notebook() : opener + (S.daily.view === 'log' ? viewLog() : viewLesson(pk, l))) + '</section>';
+  const v=S.daily.view, catalogueOpen=['collection','authors','discoveries'].includes(v);
+  return (open?side:'')+'<section class="pane" id="dailyPane">'+studioNav()+(catalogueOpen?catalogue(v):v==='notebook'?notebook():v==='log'?viewLog():viewLesson(pk,l))+'</section>';
 }
 function cb(op,label,id='',pressed=null,primary=false){
   return '<button class="btn sm'+(primary?' primary':'')+'" data-act="craft" data-op="'+op+'" data-id="'+esc(id)+'"'+(pressed===null?'':' aria-pressed="'+!!pressed+'"')+'>'+esc(label)+'</button>';
@@ -945,7 +1006,117 @@ function currentPractice(){
   p.craft=true;S.daily.activeLesson=l.id;
   return p;
 }
+function deskVoice(){return ''    + (azCreds()
+      ? '<div class="toolbar"><button class="btn primary pill" data-act="dListen">' + ICON.speaker + 'Listen with Microsoft voice</button>'
+        + '<button class="btn sm pill ghost" data-act="nvStop">Stop</button>'
+        + '<button class="btn sm pill ghost" aria-label="Change reading speed" data-act="azRate">' + (S.azRate || 1) + '×</button>'
+        + '<label class="sr" for="azVoice">Microsoft voice</label><select id="azVoice" class="field" style="width:auto;max-width:165px;min-height:44px;padding:0 8px;font-size:14px" data-field="azVoice">' + AZ_VOICES.map(([k, l]) => '<option value="' + k + '"' + ((S.azVoice || 'en-GB-SoniaNeural') === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>'
+        + '<button class="btn pill" style="margin-left:auto" data-act="siriHint" title="Back-up: your iPad’s Siri voice via Speak Screen">Siri voice</button></div>'
+        + '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:8px"><span id="azStatus" class="muted" style="font-size:13px">' + esc(T.azStatus || '') + '</span><span id="azUsage" class="muted" style="font-size:12px;margin-left:auto">' + azUsageText() + '</span><button class="btn link" style="font-size:12px;min-height:32px" data-act="azForget">Remove key</button></div>'
+      : '<div class="toolbar"><button class="btn primary pill" data-act="siriHint">' + ICON.speaker + 'Listen with Siri voice</button><span class="muted hide-narrow" style="font-size:13px">or select any passage and tap Speak</span>'
+        + '<button class="btn pill' + (T.showAzure ? ' on' : '') + '" style="margin-left:auto" aria-expanded="' + T.showAzure + '" data-act="toggleAzure">Set up Microsoft voice</button></div>'
+        + (T.showAzure ? '<div class="backup">' + '<span style="font-size:13px;line-height:1.5;width:100%">One-time setup: create a free Azure account, add a <strong>Speech</strong> resource on the <strong>Free (F0)</strong> tier, then copy <strong>Key 1</strong> and its <strong>Region</strong> from Keys and Endpoint. The key is stored on this device only.</span>'
+          + '<label class="sr" for="azRegion">Region</label><select id="azRegion" class="field" style="width:auto;min-height:44px;font-size:14px" data-field="azRegionDraft">' + AZ_REGIONS.map(([k, l]) => '<option value="' + k + '"' + (T.azDraft.region === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>'
+          + '<label class="sr" for="azKey">Key</label><input id="azKey" class="field" type="password" autocomplete="off" spellcheck="false" placeholder="Paste Key 1" style="flex:1;min-width:200px;min-height:44px" data-field="azKeyDraft" value="' + esc(T.azDraft.key) + '">'
+          + '<button class="btn sm primary" data-act="azSave">Save and test</button>' + '<span id="azStatus" class="muted" style="font-size:13px;width:100%">' + esc(T.azStatus || '') + '</span></div>' : ''))
+}
+// Layered ink landscape. Paths and trees use only the active palette.
+function landscape(){
+ const ridge=(y,h,seed)=>{
+   let path='M0 170';
+   for(let x=0;x<=600;x+=2){
+     const z=x+seed;
+     path+=' L'+x+' '+Math.round(y+h*(.58*Math.sin(z/78)+.24*Math.cos(z/27)+.1*Math.sin(z/12)+.045*Math.sin(z/3)+.025*Math.cos(z*2)));
+   }
+   return path+' V170Z';
+ };
+ return `<svg class="land" aria-hidden="true" viewBox="0 0 600 170"><defs><linearGradient id="mist" x2="0" y2="1"><stop stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+ <circle cx="417" cy="64" r="43" fill="var(--sun)"/>
+ <path fill="var(--bg)" opacity=".8" d="M325 72L525 69L375 76ZM290 84L490 79L465 84Z"/>
+ ${[[81,50,320],[102,42,230],[127,41,135],[157,38,310]].map(([y,h,s],i)=>'<path fill="url(#mist)" opacity="'+(.27+i*.21)+'" d="'+ridge(y,h,s)+'"/>').join('')}
+ <g stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M224 35q9 0 14 7q2-8 13-10M260 21q7 1 9 5q3-6 11-7M190 42q5 0 8 4q2-5 8-6"/></g>
+ <path fill="currentColor" opacity=".7" d="M0 128Q50 150 130 151L210 158H0Z"/>
+ ${[14,32,47,56,72,98,107,125,159].map((x,i)=>'<path transform="translate('+x+' '+(137+x*.13)+') scale('+(1.1-x/170+.24*Math.sin(i*9))+')" fill="currentColor" d="M0 -59l-7 19 4-1-9 15 6-2-11 17 15-3v19h4v-19l13 3-10-17 7 2-10-16 5 2Z"/>').join('')}</svg>`;
+}
+const works=()=>S.daily.packs.flatMap(pk=>pk.lessons.map(l=>({pk,l,author:l.source?.author||pk.author||l.source||pk.name})));
+function studioNav(){
+ const v=S.daily.view;
+ return '<nav class="sub" aria-label="Daily practice">'+cb('back','Today','',v==='lesson')+cb('collection','Collection','',v==='collection')+cb('authors','Authors','',v==='authors')+cb('book','Notebook','',v==='notebook')+cb('discoveries','Discoveries','',v==='discoveries')+'<button class="btn" data-act="dPanel">Packs</button></nav>';
+}
+function catalogue(v){
+ const items=works(),authors=[...new Set(items.map(x=>x.author))].sort();
+ const authorView=v==='authors',notes=v==='discoveries';
+ const rows=authorView?authors.map(a=>'<button class="entry" data-act="craft" data-op="author" data-id="'+esc(a)+'"><strong>'+esc(a)+'</strong>'+items.filter(x=>x.author===a).length+' in collection →</button>'):
+ notes?(S.daily.sessions||[]).filter(x=>x.reflection?.trim()).reverse().map(x=>'<article class="entry"><small>'+esc(x.date+' · '+(S.daily.progress[x.key]?.title||'Practice'))+'</small><strong>'+esc(x.reflection)+'</strong></article>'):
+ items.map(({l,pk,author},i)=>T.author&&author!==T.author?'':'<button class="entry" data-act="craft" data-op="choose" data-id="'+i+'"><small>'+esc(author)+' · '+esc(l.source?.title||pk.name)+'</small><strong>'+esc(l.title)+'</strong>'+esc((l.skills||[]).join(' · '))+(lessonDone(pk,l)?' · Practised':'')+'<span class="sr">'+esc(l.passage)+'</span></button>');
+ return '<section class="catalog"><p class="eyebrow">Margins / Daily</p><h1>'+esc(authorView?'Authors':notes?'Discoveries':T.author||'Collection')+'</h1><div class="rowc">'+(T.author?cb('collection','All authors'):'')+(!notes?cb('shuffle','Surprise me'):'')+'</div><input style="margin:18px 0" class="field" type="search" aria-label="Search" placeholder="Search '+v+'…" id="findWork">'+rows.join('')+'<p id="nothing" '+(rows.some(Boolean)?'hidden':'')+'>'+(notes?'Save a reflection when finishing practice to see it here.':'No matches. Try another search.')+'</p></section>';
+}
+function studioAction(op,id){
+ const list=works(),d=S.daily;
+ if(['authors','collection','discoveries','author'].includes(op)){
+   T.author=op==='author'?id:'';d.view=T.author?'collection':op;
+ }else if(op==='choose'||op==='shuffle'){
+   let subset=list.filter(x=>!T.author||d.view!=='collection'||x.author===T.author);
+   if(subset.length>1)subset=subset.filter(x=>x.l!==curLesson());
+   const fresh=subset.filter(x=>!lessonDone(x.pk,x.l));
+   if(fresh.length)subset=fresh;
+   const item=op==='choose'?list[+id]:subset[Math.floor(Math.random()*subset.length)];
+   if(!item)return;
+   Object.assign(d,{activePack:item.pk.id,activeLesson:item.l.id,view:'lesson',sideOpen:false,step:'read'});
+   T.author='';dReset();
+ }else if(op==='size'){d.measure=({21:24,24:28,28:18,18:21})[d.measure||21]}
+ else if(op==='focus')T.zen=!T.zen;
+ else if(op==='mode'){T.mode=id;T.zen=false}
+ else if(op==='classic')T.classic=!T.classic;
+ else return false;
+ if(['choose','shuffle','authors','collection','author','discoveries'].includes(op)){pauseCraft();stopSpeech();T.zen=false}
+ save();render();document.getElementById('dailyPane')?.scrollTo(0,0);
+ if(op==='focus'&&T.zen)document.querySelector('.sheet')?.focus();
+ return true;
+}
+app.addEventListener('input',e=>{
+ if(e.target.id==='findWork'){
+   let n=0;
+   app.querySelectorAll('.entry').forEach(row=>{row.hidden=!row.textContent.toLowerCase().includes(e.target.value.toLowerCase().trim());if(!row.hidden)n++});
+   document.getElementById('nothing').hidden=!!n;
+ }
+ if(['rebuild','craftCopy'].includes(e.target.dataset.craft)){
+   const el=document.getElementById('deskCount');if(el)el.textContent=wc(e.target.value)+' words';
+ }
+});
 function viewCraft(pk,lesson){
+ const p=prog(pk,lesson),l=p.snapshot||lesson;
+ if(T.craftKey!==pkey(pk,l)){
+   T.mode=p.rebuild||p.hand?'write':'copy';T.zen=false;T.classic=false;T.clock=false;T.craftKey=pkey(pk,l)
+ }
+ if(T.classic)return cb('classic','← Return to studio')+legacyCraft(pk,lesson);
+ const writing=T.mode==='write',field=writing?'rebuild':'craftCopy',source=l.source||'',m=p.duration||5;
+ const by=typeof source==='string'?esc(source||pk.author||pk.name):esc([source.author,source.location].filter(Boolean).join(' · '));
+ const attribution=safeURL(source.url)?'<a href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer">'+by+' · Source</a>':by;
+ const title=source.title||l.title;
+ return `<div class="studio ${T.zen?'zen':''}" style="--measure:${[18,21,24,28].includes(S.daily.measure)?S.daily.measure:21}px">
+ <article><div class="rowc bar"><span class="eyebrow">${esc(l.skills?.[0]||'Close reading')}</span>${cb('shuffle','Another passage ↻')}</div>
+ ${landscape()}<h1>${esc(title)}</h1><div class="muted">${attribution}</div>
+ <div class="inktext">${fmt(l.passage)}</div>
+ <details><summary>Close reading</summary>Read once for pleasure. Read again aloud. Where does your voice slow or change? <p>${fmt(l.notice)}</p></details>
+ <details><summary>Literary X-ray</summary><h2>${esc(l.title)}</h2><p>${fmt(l.reveal||'Notice the strongest verb. What would change if you replaced it?')}</p><p><b>Try it yourself</b> · ${fmt(l.challenge)}</p></details>
+ ${azCreds()?'<div class="rowc tools"><button class="btn" data-act="dListen">'+ICON.speaker+' Listen</button><button class="btn" data-act="nvStop">Stop</button></div>':''}
+ <details ${T.showAzure?'open':''}><summary>${azCreds()?'Voice settings':'Listen · Set up Microsoft voice'}</summary>${deskVoice()}</details>
+ ${l.craftType!=='copywork'?cb('classic','Previous exercise'):''}</article>
+ <section class="desk"><div class="rowc bar"><div class="rowc">${cb('mode','Copywork','copy',!writing)}${cb('mode','Make it yours','write',writing)}</div><div class="rowc">${cb('size','Aa')}${cb('focus',T.zen?'Exit focus':'Focus')}</div></div>
+ <p class="guide">${writing?fmt(l.challenge||'Take the rhythm into a moment of your own.'):'Read a sentence slowly. Look away, hold its sound in your mind, then copy it with its punctuation.'}</p>
+ ${writing&&m>=10?'<p>'+fmt(l.extension||'Try a second ending.')+'</p>':''}
+ ${writing&&m===15?'<p>Change the setting. Keep one detail that surprises you.</p>':''}
+ <textarea class="sheet" aria-label="${writing?'Your own writing':'Copy the passage'}" data-craft="${field}" placeholder="${writing?'Begin with a detail you remember…':'Start with the first line…'}" spellcheck="${writing}">${esc(p[field]||'')}</textarea>
+ <div class="rowc bar fine"><span id="deskCount">${wc(p[field])} words</span><span>${writing?'Original writing':'Kept separate from your writing'}</span></div>
+ <div class="rowc tools">${[5,10,15].map(n=>cb('duration',n+' min',n,n===m)).join('')}${cb('clock',T.clock?'Hide timer':'Timer','',T.clock)}</div>
+ ${T.clock?'<div class="rowc"><strong id="craftTime">'+craftClockText(p)+'</strong>'+cb('run',T.craftInterval?'Pause':'Start')+cb('reset','Reset')+'</div>':''}
+ ${!writing?'<div class="rowc">'+cb(p.hand?'type':'hand',p.hand?'✓ Copied by hand':'I copied by hand','',p.hand)+cb('mode','Write my own →','write',null,true)+'</div>':''}
+ <details><summary>What did you discover about writing?</summary>${box('steal','Which choice would you borrow, and what effect did it have?',p.steal)}</details>
+ <div class="rowc finish">${cb('finish',p.done?'Save practice again':'Finish practice','',null,writing)}${p.done?cb('book','Notebook →'):''}</div></section></div>`;
+}
+
+function legacyCraft(pk,lesson){
   const p=prog(pk,lesson),l=p.snapshot||lesson,kind=l.craftType,m=p.duration||5;
   if(T.craftKey!==pkey(pk,l)){T.craftKey=pkey(pk,l);T.clock=false}
   const invitations=l.invitations?.length?l.invitations:['A memory','A disagreement','A connection','A question'];
@@ -992,7 +1163,7 @@ function runCraft(p){
 }
 function recordPractice(p){
   const d=S.daily,l=p.snapshot,key=pkey(pack(),l),date=today(),text=p.rebuild.trim();
-  if(!text&&!(l.craftType==='copywork'&&(p.hand||p.craftCopy?.trim())))return toast('Try a line of your own, or record your copywork.');
+  if(!text&&!(p.hand||p.craftCopy?.trim()))return toast('Try a line of your own, or record your copywork.');
   const samples=d.samples??=[],sessions=d.sessions??=[];
   if(text&&[l.passage,p.craftCopy].some(v=>v&&v.trim()===text))return toast('Keep the passage in copywork. Give your own line a different subject.');
   const prev=samples.filter(x=>x.key===key).pop();
@@ -1062,11 +1233,12 @@ app.addEventListener('input',e=>{
   save();
 });
 function craftAction(op,id=''){
+  if(studioAction(op,id))return;
   const d=S.daily,all=d.samples||[],x=all.find(v=>v.id===id.split('|')[0]);
   let message='',undo,top=false;
   switch(op){
     case 'study':return studyHighlight(id);
-    case 'book':pauseCraft();d.view='notebook';top=true;break;
+    case 'book':T.zen=false;pauseCraft();d.view='notebook';top=true;break;
     case 'back':d.view='lesson';top=true;break;
     case 'star':x.star=!x.star;break;
     case 'stage':x.stage=['Notice','Experiment','Apply independently','Transfer to a new context'][+id.split('|')[1]];x.confirmed=today();break;
@@ -1252,7 +1424,7 @@ function overlays() {
 }
 function viewLock() {
   const has = !!localStorage.getItem(PASS);
-  return '<div class="lock"><form id="lockForm" autocomplete="off"><div class="brand" style="font-size:40px">Margins</div>'
+  return '<div class="lock"><form id="lockForm" autocomplete="off">' + landscape() + '<div class="brand" style="font-size:40px">Margins</div>'
     + '<p class="muted" style="margin:0 0 6px;font-size:15px;line-height:1.5">' + (has ? 'Enter your passcode.' : 'Create a passcode for this device. Your notes and drafts stay on this device only.') + '</p>'
     + '<label class="sr" for="pc1">Passcode</label><input id="pc1" class="field" type="password" inputmode="numeric" placeholder="Passcode" style="text-align:center;font-size:20px;min-height:52px" required>'
     + (has ? '' : '<label class="sr" for="pc2">Confirm passcode</label><input id="pc2" class="field" type="password" inputmode="numeric" placeholder="Confirm passcode" style="text-align:center;font-size:20px;min-height:52px" required>')
@@ -1331,6 +1503,7 @@ app.addEventListener('click', (e) => {
     case 'craft': craftAction(el.dataset.op,id);break;
     case 'backup': downloadText(backup(),'Margins-'+today()+'.json');break;
     case 'recover': {const raw=localStorage.getItem(recoveryKey);if(raw)restore(raw);else toast('No previous restore on this device.');break;}
+    case 'siriHint':toast('Select text in the passage and tap Speak on your iPad.');break;
     case 'go': go(id); break;
     case 'lock': lockNow(); break;
     case 'theme': S.theme = S.theme === 'paper' ? 'night' : 'paper'; save(); render(); break;
@@ -1415,7 +1588,7 @@ app.addEventListener('click', (e) => {
     case 'addChunk': { const d = draft(); d.chunks.push({ id: uid(), text: '', source: '' }); save(); render(); const all = document.querySelectorAll('.chunk-text'); if (all.length) all[all.length - 1].focus(); break; }
     case 'up': moveChunk(Number(el.dataset.idx), Number(el.dataset.idx) - 1); break;
     case 'down': moveChunk(Number(el.dataset.idx), Number(el.dataset.idx) + 1); break;
-    case 'dPanel': S.daily.sideOpen = !S.daily.sideOpen; save(); render(); break;
+    case 'dPanel': T.zen=false;S.daily.sideOpen = !S.daily.sideOpen; save(); render(); break;
     case 'ghToggle': T.showGh = !T.showGh; T.syncMsg = ''; render(); break;
     case 'ghSave': {
       const repo = (T.ghDraft.repo || '').trim().replace(/^https:\/\/github\.com\//, '').replace(/\/$/, ''), tok = (T.ghDraft.token || '').trim();
