@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Margins">
 <meta name="theme-color" content="#F6F1E7">
-<meta name="margins-version" content="2026-12-16.6">
+<meta name="margins-version" content="2026-12-16.7">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -1328,13 +1328,15 @@ function notebook(){
     ${cb('mentor','Save plain text instead',x.id)}${box('feedback','Reader feedback',x.feedback)}</details></article>`;
   }).join('');
   return `<div class="wrap craft"><div class="rowc bar"><h1 class="h1">Notebook</h1>${cb('back','Back to practice')}</div>
-  ${all.length?'<p class="muted">For feedback, open <strong>Ask a writing coach</strong> beneath any saved piece.</p>':`<section class="card"><h2 class="h2">How to get writing feedback</h2>
+  <details><summary>Writing coach instructions</summary>
+  ${all.length?'<p class="muted">For feedback, open <strong>Ask a writing coach</strong> beneath any saved piece.</p>':`<div>
   <p>Your first piece can be a single sentence. Copywork stays in the lesson and doesn’t create a Notebook entry.</p>
   <ol><li>Open a passage in <strong>Today</strong> and select <strong>Make it yours</strong>.</li>
   <li>Write in your own words and choose <strong>Finish practice</strong> or <strong>Save practice again</strong>.</li>
   <li>Return to <strong>Notebook</strong>. Open <strong>Ask a writing coach</strong> under your piece and copy the request into ChatGPT or Claude.</li></ol>
   <p class="muted">You decide what to share. Nothing is sent automatically.</p>
-  ${cb('back','Go to Today','',null,true)}</section>`}
+  ${cb('back','Go to Today','',null,true)}</div>`}
+  </details>
   <p>${days.length} day${days.length===1?"":"s"} practised · ${latest.length} fragment${latest.length===1?"":"s"} · ${count} original words · ${copies} typed in copywork</p>
   <details><summary>Practice history</summary>${calendar(days)}${days.reverse().map(day=>'<div><strong>'+esc(day)+'</strong>'+sessions.filter(y=>y.date===day).map(y=>'<p>'+esc(d.progress[y.key]?.title||y.key)+' · '+y.duration+' min plan'+(y.hand?' · by hand':'')+' · '+esc(y.reflection)+'</p>').join('')+'</div>').join('')||'Your first practice will appear here.'}</details>
   ${reviewPanel()}
