@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Margins">
 <meta name="theme-color" content="#F6F1E7">
-<meta name="margins-version" content="2026-12-16.1-dev">
+<meta name="margins-version" content="2026-12-16.2-dev">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -958,7 +958,7 @@ function viewCraft(pk,lesson){
   return `<div class="wrap craft">
     <div class="rowc bar"><p class="eyebrow">${esc(l.label)} · ${craftNames[kind]}</p>
     <div class="rowc">${[5,10,15].map(n=>cb('duration',n+' min',n,n===m)).join('')}${cb('clock',T.clock?'Hide timer':'Timer','',T.clock)}</div></div>
-    ${T.clock?'<div class="rowc"><strong id="craftTime">'+clockText(p)+'</strong>'+cb('run',T.craftInterval?'Pause':'Start')+cb('reset','Reset')+'</div>':''}
+    ${T.clock?'<div class="rowc"><strong id="craftTime">'+craftClockText(p)+'</strong>'+cb('run',T.craftInterval?'Pause':'Start')+cb('reset','Reset')+'</div>':''}
     <h1 class="h1">${esc(l.title)}</h1>
     <div class="excerpt"><div class="passage">${paras(l.passage).map(t=>'<p>'+fmt(t)+'</p>').join('')}</div>
     <div class="rowc bar muted">${safeURL(l.source?.url)?'<a target="_blank" rel="noopener noreferrer" href="'+esc(l.source.url)+'">'+by+' ↗</a>':by}
@@ -974,19 +974,19 @@ function viewCraft(pk,lesson){
     ${p.done?cb('next','Next invitation →'):''}${cb('book','Open notebook')}</div>
     <p class="muted">${p.done?'Practised '+esc(p.done)+' · ':''}Only your own writing goes into the notebook when you finish. Work in progress saves here.</p></div>`;
 }
-function clockText(p){
+function craftClockText(p){
   const n=Math.max(0,(p.duration||5)*60-(p.elapsed||0));
   return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 }
 function pauseCraft(){clearInterval(T.craftInterval);T.craftInterval=null}
 function runCraft(p){
   if(T.craftInterval)return pauseCraft();
-  if(clockText(p)==='0:00')p.elapsed=0;
+  if(craftClockText(p)==='0:00')p.elapsed=0;
   const start=Date.now()-(p.elapsed||0)*1000;
   T.craftInterval=setInterval(()=>{
     p.elapsed=Math.floor((Date.now()-start)/1000);
-    const el=document.getElementById('craftTime');if(el)el.textContent=clockText(p);
-    if(clockText(p)==='0:00'){pauseCraft();toast('Time to pause, or keep writing.');const btn=app.querySelector('[data-op=run]');if(btn)btn.textContent='Start'}
+    const el=document.getElementById('craftTime');if(el)el.textContent=craftClockText(p);
+    if(craftClockText(p)==='0:00'){pauseCraft();toast('Time to pause, or keep writing.');const btn=app.querySelector('[data-op=run]');if(btn)btn.textContent='Start'}
     save();
   },1000);
 }
