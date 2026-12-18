@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Margins">
 <meta name="theme-color" content="#F6F1E7">
-<meta name="margins-version" content="2026-12-16.7">
+<meta name="margins-version" content="2026-12-18.1">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -240,6 +240,30 @@ body:has(.zen) header.top,body:has(.zen) .sub,.zen article,.zen .guide,.zen deta
 .catalog .result{flex-wrap:nowrap;border-bottom:1px solid var(--line)}
 .catalog .result .entry{min-width:0;overflow-wrap:anywhere;border:0}
 .catalog .result .btn{font-size:22px;color:var(--accent)}
+.cc{display:grid;grid-template-columns:245px minmax(0,680px);gap:clamp(28px,6vw,90px);justify-content:center;padding:36px 5vw 100px;line-height:1.6;overflow-wrap:anywhere}
+.cc aside{position:sticky;top:32px;align-self:start;max-height:calc(100dvh - 130px);overflow:auto}
+.cc h1,.cc h2,.cc h3{font-family:var(--serif);font-weight:500;line-height:1.08;letter-spacing:-.035em;margin:8px 0 16px}
+.cc h1{font-size:clamp(38px,5vw,64px);margin-top:24px;text-wrap:balance}
+.cc h2{font-size:clamp(27px,3vw,36px)}
+.cc .eyebrow,.cc a,.ccList small{color:var(--accent)}
+.ccList button{display:block;width:100%;padding:17px 14px;text-align:left;font:21px/1.22 var(--serif);border:0;border-top:1px solid var(--line);color:var(--ink);background:none}
+.ccList button[aria-pressed=true]{background:var(--accentSoft);border-radius:8px}
+.ccList small{display:block;font:600 11px/1.5 var(--sans);letter-spacing:.1em;text-transform:uppercase;margin-bottom:7px}
+.cc section{margin-top:36px;padding-top:22px;border-top:1px solid var(--line)}
+.ccText,.cc textarea{font:clamp(19px,2vw,22px)/1.65 var(--serif)}
+.ccText p{margin:.8em 0}
+.ccPaper>section:first-of-type .ccText p:first-child:first-letter{float:left;font:3.4em/.88 var(--serif);margin:5px 8px 0 0;color:var(--accent)}
+.cc footer,.cc small,.cc output{color:var(--soft);font-size:14px}
+.cc footer{line-height:2;margin-bottom:24px}
+.cc a{text-underline-offset:4px}
+.cc details{border-block-start:1px solid var(--line);padding:14px 0}
+.cc summary{cursor:pointer;font:23px/1.5 var(--serif)}
+.cc .rowc{margin:15px 0}
+.cc textarea{padding:16px;resize:vertical;width:100%}
+.ccPaper:only-child{grid-column:1/-1;max-width:660px;margin:auto}
+@media(max-width:1110px){.top #words{display:none}.top .tab{padding:0 8px}}
+@media(max-width:930px){header.top{height:auto;flex-wrap:wrap;gap:4px}.top>div:first-child{flex-wrap:wrap;max-width:100%}.nav{flex-wrap:wrap}.cc{grid-template-columns:190px minmax(0,1fr);padding:20px 4vw 90px}}
+@media(max-width:740px){.cc{display:block;padding:12px 6vw 90px}.cc aside{position:static;max-height:none}.ccList{display:flex;overflow:auto;scroll-snap-type:x proximity}.ccList button{flex:0 0 72%;font-size:18px;scroll-snap-align:start}.top .tab{padding:0 6px;font-size:14px}.top .brand{display:none}.top-right{margin-left:auto}.cc aside h2{font-size:25px}.cc .rowc{gap:6px}}
 </style>
 </head>
 <body data-theme="paper">
@@ -297,6 +321,9 @@ function totalWords() {
   Object.keys(S.promptNotes).forEach((k) => { n += wc(S.promptNotes[k]); });
   S.drafts.forEach((d) => d.chunks.forEach((c) => { if(!c.sampleId)n += wc(c.text); }));
   Object.keys(S.daily.progress).forEach((k) => { const p = S.daily.progress[k]; n += wc(p.rebuild) + wc(p.stretch); });
+  const notes=new Map();
+  for(const x of S.daily.samples||[])if(x.kind==='commonplace')notes.set(x.key,wc(x.text));
+  for(const count of notes.values())n+=count;
   return n;
 }
 function wordsToday() {
@@ -665,7 +692,7 @@ function syncPacks(quiet) {
     if(studio){
       if(!Array.isArray(feed))throw Error('Could not read the study collection.');
       for(const f of feed){
-        if(f.type!=='file'||! /^(study|reply)-[a-zA-Z0-9-]+[.]json$/.test(f.name)||f.path!=='trial/'+f.name)continue;
+        if(f.type!=='file'||! /^(study|reply|cc)-[a-zA-Z0-9-]+[.]json$/.test(f.name)||f.path!=='trial/'+f.name)continue;
         const reply=f.name.startsWith('reply-');
         if(reply&&!(S.daily.samples||[]).some(x=>x.requestId&&f.name==='reply-'+x.requestId+'.json'))continue;
         files.push({...f,ref:branch,reply});
@@ -678,7 +705,7 @@ function syncPacks(quiet) {
     return Promise.all(changed.map((f) => ghFetch(c, f.path, true, f.ref).then(txt=>({f,txt})).catch(e=>({f,err:e.message}))))
       .then((res) => {
         let added = 0; const errs = warnings.slice();
-        res.forEach((x) => { if(!x.err)x.msg=x.f.reply?receiveFeedback(x.txt,x.f):importPack(x.txt,x.f.name,x.f); if (x.err || ! /^(Imported|Updated) “/.test(x.msg)) errs.push(x.err || x.msg); else { S.daily.packShas[x.f.path] = x.f.sha; added++; } });
+        res.forEach((x) => { if(!x.err)x.msg=x.f.name.startsWith('cc-')?receiveEdition(x.txt,x.f):x.f.reply?receiveFeedback(x.txt,x.f):importPack(x.txt,x.f.name,x.f); if (x.err || ! /^(Imported|Updated) “/.test(x.msg)) errs.push(x.err || x.msg); else { S.daily.packShas[x.f.path] = x.f.sha; added++; } });
         S.daily.lastSync = new Date().toISOString(); save();
         T.syncMsg = errs.length ? errs.join(' ') : added ? added + (added === 1 ? ' collection' : ' collections') + ' synced from GitHub.' : 'Up to date · ' + files.length + (files.length === 1 ? ' collection' : ' collections') + ' in ' + c.repo + '.';
         if (added && !quiet) toast(T.syncMsg);
@@ -766,6 +793,11 @@ function readBackup(raw){
     !Array.isArray(d.daily.reviews||[])||!(d.daily.reviews||[]).every(x=>x&&Array.isArray(x.pieces))||
     !Object.values(d.daily.progress).every(x=>!x.snapshot||typeof x.snapshot.passage==='string'))throw Error('Invalid backup');
   if(d.daily.favourites!==undefined&&(!d.daily.favourites||typeof d.daily.favourites!=='object'||Array.isArray(d.daily.favourites)))throw Error('Invalid favourites');
+  for(const [key,check] of [['editions',(v,k)=>validEdition(v)&&v.id===k],['ccNotes',v=>typeof v==='string'],['ccKeep',v=>typeof v==='boolean']]){
+    if(d[key]!==undefined&&(!d[key]||typeof d[key]!=='object'||Array.isArray(d[key])||
+      !Object.entries(d[key]).every(([k,v])=>/^cc-[a-z0-9-]{1,70}$/.test(k)&&check(v,k))))throw Error('Invalid Commonplace data');
+  }
+  if(d.ccStart!==undefined&&!Number.isSafeInteger(d.ccStart))throw Error('Invalid starting day');
   d.daily.packs.forEach(pk=>validatePack({...pk,type:'margins-lesson-pack'}));
   return JSON.parse(backup(d)).data;
 }
@@ -894,7 +926,7 @@ function finishLesson(pk, l) {
 
 // ---------- views ----------
 function header() {
-  const tabs = [['library', 'Library'], ['daily', 'Daily'], ['read', 'Read'], ['write', 'Write'], ['draft', 'Draft']]
+  const tabs = [['library', 'Library'], ['daily', 'Daily'], ['common', 'Commonplace'], ['read', 'Read'], ['write', 'Write'], ['draft', 'Draft']]
     .map(([k, l]) => '<button class="tab' + (S.screen === k ? ' on' : '') + '" data-act="go" data-id="' + k + '"' + (S.screen === k ? ' aria-current="page"' : '') + '>' + l + '</button>').join('');
   return '<header class="top"><div style="display:flex;align-items:center;gap:24px"><div class="brand">Margins</div><nav class="nav" aria-label="Views">' + tabs + '</nav></div>'
     + '<div class="top-right"><span id="words" class="hide-narrow">' + wordsToday() + ' words today</span><button class="btn" data-act="theme">' + (S.theme === 'paper' ? 'Night look' : 'Paper look') + '</button><button class="btn ghost" data-act="lock" title="Lock Margins and ask for the passcode next time">Lock</button></div></header>';
@@ -1046,6 +1078,97 @@ function suggestStudy(){
   const selected=pool[Math.floor(Math.random()*pool.length)];
   Object.assign(d,{activePack:selected.pk.id,activeLesson:selected.l.id,step:'read',suggestedOn:today()});save();
 }
+// Commonplace editions use the existing private, read-only sync.
+function isWebSource(url){try{return new URL(url).protocol==='https:'}catch{return false}}
+function validEdition(e){
+  const strings=a=>Array.isArray(a)&&a.length&&a.every(filled);
+  return e?.type==='margins-commonplace'&&e.version===1&&/^cc-[a-z0-9-]{1,70}$/.test(e.id)&&
+    [e.title,e.people,e.connection,e.thought,e.start].every(filled)&&Number.isInteger(e.number)&&e.number>0&&
+    strings(e.questions)&&strings(e.angles)&&Array.isArray(e.stories)&&e.stories.length>=2&&
+    e.stories.every(s=>filled(s.title)&&filled(s.text)&&Array.isArray(s.sources)&&s.sources.length&&
+      s.sources.every(a=>filled(a.label)&&(!a.url||typeof a.url==='string'&&/^https:\/\/[^\s]+$/.test(a.url)&&isWebSource(a.url))));
+}
+function receiveEdition(raw,file){
+  try{
+    const e=JSON.parse(raw);
+    if(!validEdition(e)||file.name!==e.id+'.json')throw Error();
+    const editions=S.editions??={};
+    const updated=!!editions[e.id];
+    editions[e.id]=e;
+    S.ccStart??=Math.floor(Date.parse(today())/86400000);
+    return (updated?'Updated':'Imported')+' “'+e.title+'”';
+  }catch{return 'Check the edition format in '+file.name+'.'}
+}
+const cpButton=(op,label,id='',primary=false)=>`<button class="btn sm${primary?' primary':''}" data-act="cp" data-op="${op}" data-id="${esc(id)}">${esc(label)}</button>`;
+const cpLatest=id=>(S.daily.samples||[]).filter(x=>x.key==='commonplace:'+id).pop();
+const cpCount=text=>wc(text)+' words · Aim for 150–200';
+function commonplace(){
+  const items=Object.values(S.editions||{}).sort((a,b)=>a.number-b.number);
+  const day=Math.floor(Date.parse(today())/86400000);
+  const pick=items[((day-(S.ccStart??day))%items.length+items.length)%items.length];
+  const ed=(S.ccOpenedOn===today()&&S.editions?.[S.ccOpened])||pick;
+  const wrap=body=>'<section class="pane" id="commonPane"><div class="cc">'+body+'</div></section>';
+  if(!ed)return wrap(`<div class="ccPaper"><p class="eyebrow">Margins</p><h1>Commonplace Connections</h1>
+    <p>Open your private collection to read the first edition. Use the same read-only sync as Daily Craft.</p>
+    <p class="muted" id="syncMsg">${esc(T.syncMsg)}</p><div class="rowc">${ghCreds()?cpButton('sync','Check now'):''}${cpButton('settings','Daily settings')}</div></div>`);
+  const {id}=ed, prev=cpLatest(id), draft=S.ccNotes?.[id]??prev?.text??'';
+  const prose=s=>s.split(/\n+/).map(p=>'<p>'+esc(p)+'</p>').join('');
+  const list=a=>'<ul>'+a.map(v=>'<li>'+esc(v)+'</li>').join('')+'</ul>';
+  const num=n=>String(n).padStart(2,'0');
+  const words=ed.stories.reduce((n,s)=>n+wc(s.text),wc(ed.connection)+wc(ed.thought));
+  return wrap(`<aside><p class="eyebrow">Commonplace</p><h2>Connections</h2>
+    <div class="ccList">${items.map(e=>`<button data-act="cp" data-op="open" data-id="${e.id}" aria-pressed="${e===ed}">
+    <small>${num(e.number)}${e===pick?' · Today':''}${S.ccKeep?.[e.id]?' · ★':''}${S.ccNotes?.[e.id]?.trim()?' · In progress':cpLatest(e.id)?' · Written':''}</small>${esc(e.title)}</button>`).join('')}</div>
+    <div class="rowc">${cpButton('keep',S.ccKeep?.[id]?'★ Kept':'☆ Keep',id)}${cpButton('book','Notebook')}</div></aside>
+    <article class="ccPaper"><div class="rowc bar"><span class="eyebrow">Edition ${num(ed.number)} · ${Math.ceil(words/200)} min read</span>${cpButton('write','Contemplate',id,true)}</div>
+    <h1>${esc(ed.title)}</h1><div class="muted">${esc(ed.people)}</div>
+    ${ed.stories.map((s,i)=>`<section><p class="eyebrow">${i?'Companion '+num(i):'The story'}</p><h2>${esc(s.title)}</h2>
+    <div class="ccText">${prose(s.text)}</div><footer>${s.sources.map(a=>a.url?`<a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.label)} ↗</a>`:esc(a.label)).join('<br>')}</footer></section>`).join('')}
+    <details><summary>The commonplace connection</summary><div class="ccText"><h3>${esc(ed.connection.split('\n')[0])}</h3>${prose(ed.connection.split('\n').slice(1).join('\n'))}<h3>A thought that pushes back</h3>${prose(ed.thought)}</div></details>
+    <details><summary>Possible essay titles</summary>${list(ed.angles)}</details>
+    <details><summary>Questions for your notebook</summary>${list(ed.questions)}</details>
+    <section id="ccWrite"><p class="eyebrow">Contemplations &amp; Consumptions</p><h2>Contemplate</h2>
+    <p>${esc(ed.start)}</p><textarea id="ccText" class="field" rows="10" aria-label="Your contemplation" data-entry="${id}" placeholder="Begin with a detail…">${esc(draft)}</textarea>
+    <div class="rowc bar"><output id="ccCount">${cpCount(draft)}</output>${cpButton('save',prev?'Save revision':'Save to Notebook',id,true)}</div>
+    <small>Drafts stay on this device. Saving a revision keeps the previous version.</small>
+    <div class="rowc">${cpButton('top','Back to story')}${cpButton('open','Next edition →',items[(items.indexOf(ed)+1)%items.length].id)}</div></section></article>`);
+}
+app.addEventListener('input',e=>{
+  if(e.target.id!=='ccText')return;
+  (S.ccNotes??={})[e.target.dataset.entry]=e.target.value;
+  document.getElementById('ccCount').textContent=cpCount(e.target.value);
+  save();
+});
+function commonAction(op,id){
+  if(op==='sync')return syncPacks(false);
+  if(op==='write'){document.getElementById('ccWrite').scrollIntoView();document.getElementById('ccText').focus({preventScroll:true});return;}
+  if(op==='top'){document.getElementById('commonPane').scrollTop=0;return;}
+  const ed=S.editions?.[id];
+  if(op==='keep'&&ed){
+    const marks=S.ccKeep??={};marks[id]=!marks[id];save();
+    const open=[...document.querySelectorAll('.cc details')].map(x=>x.open);
+    const pos=document.getElementById('commonPane').scrollTop;
+    render();document.querySelectorAll('.cc details').forEach((x,i)=>x.open=open[i]);
+    document.getElementById('commonPane').scrollTop=pos;return;
+  }
+  if(op==='open'){
+    if(!ed)return toast('Sync this edition in Daily settings.');
+    S.ccOpened=id;S.ccOpenedOn=today();go('common');document.getElementById('commonPane').scrollTop=0;return;
+  }
+  if(op==='save'&&ed){
+    const text=document.getElementById('ccText').value.trim(), prev=cpLatest(id);
+    if(!text)return toast('Write a few words first.');
+    if(text===prev?.text)return toast('This version is already in Notebook.');
+    (S.daily.samples??=[]).push({id:uid(),key:'commonplace:'+id,kind:'commonplace',date:today(),title:ed.title,
+      text,skills:['Contemplation'],source:{title:ed.people,location:'Edition '+ed.number},revisionOf:prev?.id||null});
+    if(S.ccNotes)delete S.ccNotes[id];
+    if(!flushSave()){S.daily.samples.pop();(S.ccNotes??={})[id]=text;return;}
+  }
+  S.daily.view=op==='settings'?'settings':'notebook';
+  T.zen=false;go('daily');document.getElementById('dailyPane').scrollTop=0;
+  if(op==='save')toast('Saved to Notebook on this device.');
+}
+
 function viewDaily(){
  const v=S.daily.view,pk=pack();
  let body;
@@ -1064,7 +1187,7 @@ function box(k,label,value,rows=3){
   return '<label>'+esc(label)+'<textarea class="field" rows="'+rows+'" data-craft="'+k+'">'+esc(value)+'</textarea></label>';
 }
 const sourceName=l=>typeof l.source==='string'?l.source:[l.source?.author,l.source?.title,l.source?.location].filter(Boolean).join(' · ');
-const craftNames={copywork:'Copywork',conversation:'In Conversation','sentence-remix':'Sentence Remix'};
+const craftNames={commonplace:'Commonplace',copywork:'Copywork',conversation:'In Conversation','sentence-remix':'Sentence Remix'};
 function currentPractice(){
   const pk=pack(),l=curLesson(),p=prog(pk,l);
   if(!p.snapshot)p.snapshot=clone(l);
@@ -1307,11 +1430,12 @@ function notebook(){
     const prev=all.find(y=>y.id===x.revisionOf);
     const note=sessions.filter(y=>y.sampleId===x.id).map(y=>y.reflection).filter(Boolean);
     return `<article class="card" data-sample="${esc(x.id)}"><div class="rowc bar"><p class="eyebrow">${esc(x.date)} · ${esc(x.title)}</p>${cb('star',x.star?'★ Favourite':'☆ Favourite',x.id,x.star)}</div>
+    ${x.kind==='commonplace'?cpButton('open','Read edition',x.key.split(':')[1]):''}
     <p class="prose">${esc(x.text)}</p><p class="muted">${esc([craftNames[x.kind],sourceName(x),...x.skills].filter(Boolean).join(' · '))}</p>
     ${note.map(v=>'<p><em>'+esc(v)+'</em></p>').join('')}
     ${prev?'<details><summary>Compare with the previous version</summary><p class="prose">'+esc(prev.text)+'</p></details>':''}
     <details><summary>Revise or add to a draft</summary>${box('revision', 'Work on a new version',x.pending??x.text)}
-    <div class="rowc">${cb('revise','Keep revision',x.id)}${cb('revisit','Revisit lesson',x.id)}</div>
+    <div class="rowc">${cb('revise','Keep revision',x.id)}${x.kind==='commonplace'?'':cb('revisit','Revisit lesson',x.id)}</div>
     <label>Copy this saved fragment to<select class="field">${S.drafts.map((v,i)=>'<option value="'+esc(v.id)+'">'+esc(v.title||'Draft '+(i+1))+'</option>').join('')}</select></label>${cb('draft','Add to draft',x.id)}</details>
     <details><summary>${esc(x.stage||'What does this show?')}</summary><p class="muted">Choose the claim this piece supports. You can change your mind.</p>
     <div class="rowc">${['Notice','Experiment','Apply independently','Transfer to a new context'].map((v,i)=>cb('stage',v,x.id+'|'+i,x.stage===v)).join('')}</div>
@@ -1406,7 +1530,7 @@ function craftAction(op,id=''){
       const draft=S.drafts.find(v=>v.id===target);
       if(draft.chunks.some(v=>v.sampleId===id))return toast('Already in this draft.',T.toast?.snap);
       undo={drafts:clone(S.drafts)};T.exportFile=null;T.exportMsg='';
-      draft.chunks.push({id:uid(),sampleId:id,text:x.text,source:'Daily · '+x.title+' · '+sourceName(x)});
+      draft.chunks.push({id:uid(),sampleId:id,text:x.text,source:(x.kind==='commonplace'?'Commonplace · ':'Daily · ')+x.title+' · '+sourceName(x)});
       message='Fragment added to your draft.';break;
     }
     case 'revisit':{
@@ -1584,7 +1708,7 @@ function render() {
   const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.setAttribute('content', S.theme === 'paper' ? '#F6F1E7' : '#141518');
   if (T.locked) { app.innerHTML = viewLock(); const f = document.getElementById('pc1'); if (f) f.focus(); return; }
   const scrolls = {}; document.querySelectorAll('.pane[id], .side').forEach((el, i) => { scrolls[el.id || 'side' + i] = el.scrollTop; });
-  const v = S.screen === 'daily' ? viewDaily() : S.screen === 'read' ? viewRead() : S.screen === 'write' ? viewWrite() : S.screen === 'draft' ? viewDraft() : viewLibrary();
+  const v = S.screen === 'common' ? commonplace() : S.screen === 'daily' ? viewDaily() : S.screen === 'read' ? viewRead() : S.screen === 'write' ? viewWrite() : S.screen === 'draft' ? viewDraft() : viewLibrary();
   app.innerHTML = header() + '<main>' + v + '</main>' + overlays() + '<div id="toast" aria-live="polite"></div>';
   document.querySelectorAll('.pane[id], .side').forEach((el, i) => { const k = el.id || 'side' + i; if (scrolls[k]) el.scrollTop = scrolls[k]; });
   document.querySelectorAll('.chunk-text').forEach(autosize);
@@ -1594,6 +1718,7 @@ function render() {
 function autosize(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
 function go(screen) { pauseCraft();
   S.screen = screen; T.confirmDelete = false;
+  if (screen === 'common') syncPacks(true);
   if (screen === 'daily') {suggestStudy();syncPacks(true)}
   if (screen !== 'draft') { T.exportMsg = ''; T.exportFile = null; }
   save(); render();
@@ -1646,6 +1771,7 @@ app.addEventListener('click', (e) => {
   const act = el.dataset.act, id = el.dataset.id;
   const b = book();
   switch (act) {
+    case 'cp': commonAction(el.dataset.op,id);break;
     case 'craft': craftAction(el.dataset.op,id);break;
     case 'backup': downloadText(backup(),'Margins-'+today()+'.json');break;
     case 'recover': {const raw=localStorage.getItem(recoveryKey);if(raw)restore(raw);else toast('No previous restore on this device.');break;}
