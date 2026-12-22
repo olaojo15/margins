@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Margins">
 <meta name="theme-color" content="#F6F1E7">
-<meta name="margins-version" content="2026-12-22.1">
+<meta name="margins-version" content="2026-12-22.8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -245,6 +245,158 @@ body:has(.zen) header.top,body:has(.zen) .sub,.zen article,.zen .guide,.zen deta
 <body data-theme="paper">
 <div id="app"></div>
 <script>
+(async()=>{
+'use strict';
+
+// Device credential vault. Only the opt-in, non-exportable key goes in IndexedDB.
+async function openVault(id,title,fields,kind){
+ const name=id+'-vault-v1', enc=new TextEncoder(), bytes=s=>enc.encode(s);
+ const random=n=>crypto.getRandomValues(new Uint8Array(n));
+ const b64=x=>btoa(String.fromCharCode(...new Uint8Array(x)));
+ const raw=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+ const read=()=>localStorage.getItem(name);
+ let version=read(), key=null, data={}, busy=Promise.resolve(),closed=false;
+ const legacy=Object.fromEntries(fields.map(f=>[f,localStorage.getItem(f)]));
+ const old=JSON.parse(legacy[fields[0]]||'null');
+ const existing=kind==='m'?old?.hash:kind==='t'?old?.pass:null;
+ const saved=kind==='m'?localStorage.getItem('margins-remember')==='1':!!old?.remember;
+ const problem='Credential storage failed. Close other tabs, check available space and reload.';
+ async function derive(code,salt){
+  const material=await crypto.subtle.importKey('raw',bytes(code),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:raw(salt),iterations:600000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ }
+ async function decrypt(k,v){
+  const r=JSON.parse(v);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw(r.iv),additionalData:bytes(name)},k,raw(r.box))));
+ }
+ function device(op,k){
+  return new Promise((resolve,reject)=>{
+   const req=indexedDB.open(name,1);
+   req.onupgradeneeded=()=>req.result.createObjectStore('keys');
+   req.onerror=req.onblocked=()=>reject(Error(problem));
+   req.onsuccess=()=>{
+    const db=req.result;
+    try{
+     const tx=db.transaction('keys',op==='get'?'readonly':'readwrite'),st=tx.objectStore('keys');
+     const q=op==='get'?st.get('key'):op==='put'?st.put(k,'key'):st.delete('key');
+     tx.oncomplete=()=>{db.close();resolve(q.result)};
+     tx.onabort=()=>{db.close();reject(Error(problem))};
+    }catch(e){db.close();reject(e)}
+   };
+  });
+ }
+ function check(){if(closed||version!==read())throw Error(problem)}
+ function queue(fn){const task=busy.then(fn);busy=task.catch(()=>{});return task}
+ async function write(next,code,remember){
+  check();
+  const before=version, prev=JSON.parse(before||'null');
+  const salt=code?b64(random(16)):prev.salt, k=code?await derive(code,salt):key;
+  const iv=random(12),plain=JSON.stringify(next);
+  const box=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:bytes(name)},k,bytes(plain));
+  const v=JSON.stringify({salt,iv:b64(iv),box:b64(box),remember:remember??prev?.remember??false});
+  if(JSON.stringify(await decrypt(k,v))!==plain)throw Error(problem);
+  check();
+  localStorage.setItem(name,v);
+  try{
+   if(read()!==v||JSON.stringify(await decrypt(k,read()))!==plain||read()!==v)throw Error(problem);
+  }catch(e){
+   if(read()===v){if(before)localStorage.setItem(name,before);else localStorage.removeItem(name)}
+   throw e;
+  }
+  key=k;version=v;data=JSON.parse(plain);
+  if(code||remember!==undefined){
+   try{if(JSON.parse(v).remember)await device('put',key);else if(prev?.remember)await device('delete')}
+   catch(e){alert('Credentials are encrypted. Device storage is unavailable, so you may need to unlock again.')}
+  }
+ }
+ function put(field,value,code,remember){
+  const copy=JSON.parse(JSON.stringify(value));
+  return queue(()=>write({...data,[field]:copy},code,remember));
+ }
+ async function lock(erase=false){
+  await busy;check();
+  if(erase){closed=true;localStorage.removeItem(name)}
+  else if(JSON.parse(version).remember){
+   // Invalidate automatic unlocking even if device storage is unavailable.
+   localStorage.setItem(name,JSON.stringify({...JSON.parse(version),remember:false}));closed=true;
+  }else closed=true;
+  key=null;data={};
+  document.documentElement.style.visibility='hidden';try{await device('delete')}catch(e){alert('Device storage could not be cleared. Check browser storage permissions.')}
+  location.reload();
+ }
+ const api={get:f=>data[f],put,lock,change:code=>queue(()=>write(data,code,false))};
+ const sync=()=>{if(!closed&&version!==read()){closed=true;document.documentElement.style.visibility='hidden';location.reload()}};
+ window.addEventListener('storage',e=>{if(e.key===name||e.key===null)sync()});
+ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+ if(!version&&!old&&kind==='t')return api;
+ const page=document.createElement('dialog');
+ page.id='credentialGate';
+ page.style.cssText='margin:auto;position:fixed;inset:0;border:1px solid #ddd4c5;border-radius:18px;background:#fcfaf5;color:#302f2a;padding:28px;width:min(390px,92vw);max-height:95dvh;font:15px/1.55 system-ui;box-shadow:0 18px 90px #0002';
+ const create=!version&&!existing;
+ page.innerHTML='<style>#credentialGate::backdrop{background:#f3efe8}#credentialGate input[type=password]{display:block;width:100%;box-sizing:border-box;margin:8px 0 14px;padding:12px;border:1px solid #c9bfaf;border-radius:8px;background:white;color:#222;font-size:17px}#credentialGate button{width:100%;padding:13px;background:#30463e;color:white;border:0;border-radius:9px;font-size:16px}</style>'+
+ '<form><h1 style="font:28px Georgia;margin:0 0 14px;color:#302f2a">'+title+'</h1><p style="color:inherit">'+
+ (create?'Create a passcode to encrypt your credentials on this device. Keep it somewhere safe.':version?'Enter your passcode to unlock this device.':'Enter your existing passcode once to encrypt your saved credentials on this device.')+
+ '</p><label>Passcode<input required type="password" id="vCode" autocomplete="'+(create?'new-password':'current-password')+'"></label>'+
+ (create?'<label>Confirm passcode<input required type="password" id="vAgain" autocomplete="new-password"></label>':'')+
+ '<label style="display:flex;align-items:center;gap:9px"><input type="checkbox" id="vTrust">Remember this device</label><p role="alert" style="color:#953c2c"></p><button type="submit">'+(create?'Set passcode':version?'Unlock':'Encrypt and unlock')+'</button></form>';
+ document.body.append(page);page.oncancel=e=>e.preventDefault();page.showModal();
+ const find=s=>page.querySelector(s), trust=find('#vTrust'),msg=find('[role=alert]');
+ trust.checked=!version&&saved;
+ function clean(){
+  for(const f of fields)if(localStorage.getItem(f)===legacy[f])localStorage.removeItem(f);
+  if(kind==='m'){localStorage.removeItem('margins-remember');sessionStorage.removeItem('margins-open')}
+  if(kind==='t')sessionStorage.removeItem(id+'-unlocked');
+ }
+ async function finish(){
+  if(!version||version!==read())throw Error(problem);
+  if(fields.some(f=>legacy[f]!==null)){
+   for(const f of fields){
+    if(legacy[f]===null||kind==='m'&&f===fields[0])continue;
+    const obj=JSON.parse(legacy[f]);
+    if(kind==='t'){delete obj.pass;delete obj.salt;delete obj.remember}
+    if(JSON.stringify(obj)!==JSON.stringify(data[f]))throw Error('Older settings differ. Close older versions before trying again. Both copies have been kept.');
+   }
+   clean();
+  }
+  page.close();page.remove();return api;
+ }
+ if(version&&JSON.parse(version).remember){
+  try{const k=await device('get');if(k){data=await decrypt(k,version);key=k;return await finish()}}catch(e){}
+ }
+ find('#vCode').focus();
+ return new Promise(resolve=>{
+  find('form').onsubmit=async e=>{
+   e.preventDefault();const btn=find('button');if(btn.disabled)return;
+   btn.disabled=true;msg.textContent='';
+   let code=find('#vCode').value;
+   if(kind==='m')code=code.trim();
+   try{
+    if(!code||create&&(code.length<8||code!==find('#vAgain').value))throw Error('Use at least eight characters and enter the same passcode twice.');
+    check();
+    if(version){
+     const k=await derive(code,JSON.parse(version).salt);
+     try{data=await decrypt(k,version)}catch(e){throw Error('Incorrect passcode or unreadable vault. Your saved copy is unchanged.')}
+     key=k;
+     if(trust.checked!==JSON.parse(version).remember||trust.checked)await write(data,null,trust.checked);
+    }else{
+     if(existing){
+      const digest=await crypto.subtle.digest('SHA-256',bytes(old.salt+(kind==='m'?':':'')+code));
+      if(Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')!==existing)throw Error('Incorrect passcode. Try again.');
+     }
+     const initial={};
+     for(const f of fields)if(legacy[f]!==null&&!(kind==='m'&&f===fields[0]))initial[f]=JSON.parse(legacy[f]);
+     if(kind==='t'){const c=initial[fields[0]];delete c.pass;delete c.salt;delete c.remember}
+     await write(initial,code,trust.checked);
+    }
+    resolve(await finish());
+   }catch(err){msg.textContent=err.name==='Error'?err.message:problem;find('#vCode').value='';find('#vCode').focus()}
+   finally{btn.disabled=false}
+  };
+ });
+}
+
+const vault=await openVault('margins','Margins',['margins-pass','margins-gh','margins-readwise','margins-azure'],'m');
+
 (function () {
 'use strict';
 const KEY = 'margins-v1', PASS = 'margins-pass', HOLD = 7, MAX_DRAFTS = 3;
@@ -287,7 +439,7 @@ let S;
 try { S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) { S = defaults(); }
 S.daily = Object.assign(defaults().daily, S.daily || {});
 S.rw = cleanRw(S.rw);
-const T = { showAzure: false, azDraft: { key: '', region: 'uksouth' }, storageInfo: '', confirmBook: null, locked: true, selecting: false, selected: {}, pending: null, toast: null, listening: false, showOther: false,
+const T = { showAzure: false, azDraft: { key: '', region: 'uksouth' }, storageInfo: '', confirmBook: null, locked: false, selecting: false, selected: {}, pending: null, toast: null, listening: false, showOther: false,
   confirmDelete: false, exportMsg: '', exportFile: null, importMsg: '', paste: { text: '', title: '', author: '' },
   seconds: 900, running: false, timer: null, dSeconds: 900, dRunning: false, dTimer: null, dStarted: false, packMsg: '', syncMsg: '', rwDraft: '', rwMsg: '', showRw: false, showGh: false, ghDraft: { repo: 'olaojo15/margins-data', token: '' }, speaking: null, rate: 1, voices: [], voiceURI: '' };
 
@@ -508,7 +660,7 @@ const AZ_VOICES = [
 ];
 const AZ_REGIONS = [['uksouth', 'UK South'], ['ukwest', 'UK West'], ['westeurope', 'West Europe'], ['northeurope', 'North Europe'], ['eastus', 'East US'], ['westus2', 'West US 2']];
 const AZ_FREE = 500000;
-function azCreds() { try { const c = JSON.parse(localStorage.getItem(AZ_KEY) || 'null'); return c && c.key && c.region ? c : null; } catch (e) { return null; } }
+function azCreds() { try { const c = vault.get(AZ_KEY); return c && c.key && c.region ? c : null; } catch (e) { return null; } }
 function azSet(msg) { T.azStatus = msg; const el = document.getElementById('azStatus'); if (el) el.textContent = msg; }
 function azUsed() { const m = today().slice(0, 7); return S.azUsage && S.azUsage.month === m ? S.azUsage.chars : 0; }
 function azUrl(text) {
@@ -648,7 +800,7 @@ function moveChunk(from, to) {
 
 // ---------- lesson-pack sync from a private GitHub repo (token kept on this device only) ----------
 const GH_KEY = 'margins-gh';
-function ghCreds() { try { const c = JSON.parse(localStorage.getItem(GH_KEY) || 'null'); return c && c.token && c.repo ? c : null; } catch (e) { return null; } }
+function ghCreds() { try { const c = vault.get(GH_KEY); return c && c.token && c.repo ? c : null; } catch (e) { return null; } }
 let syncing = false;
 function ghFetch(c, path, raw, ref='') {
   return fetch('https://api.github.com/repos/' + c.repo + '/contents/' + path + '?t=' + Date.now() + (ref?'&ref='+encodeURIComponent(ref):''), {
@@ -712,7 +864,7 @@ function syncPanel() {
 
 // ---------- highlights tagged "margins" in Readwise (token kept on this device only; Margins only reads) ----------
 const RW_KEY = 'margins-readwise', RW_API = 'https://readwise.io/api/v2', RW_TAG = 'margins', DAY = 864e5;
-function rwToken() { try { return (JSON.parse(localStorage.getItem(RW_KEY) || 'null') || {}).token || ''; } catch (e) { return ''; } }
+function rwToken() { try { return (vault.get(RW_KEY) || {}).token || ''; } catch (e) { return ''; } }
 let rwBusy = false;
 function rwSay(m) { T.rwMsg = m; const el = document.getElementById('rwMsg'); if (el) el.textContent = m; }
 function rwGet(path, token) {
@@ -731,7 +883,7 @@ async function rwSave() {
   rwBusy = true; rwSay('Checking the token…');
   try {
     await rwGet('/auth/', token);
-    try { localStorage.setItem(RW_KEY, JSON.stringify({ token: token })); } catch (e) { throw new Error('Storage full, so the token wasn’t saved.'); }
+    try { await vault.put(RW_KEY, { token: token }); } catch (e) { throw new Error('Storage full, so the token wasn’t saved.'); }
     T.rwDraft = ''; T.showRw = false; T.rwMsg = '';
   } catch (e) { rwSay(e.message); return; } finally { rwBusy = false; }
   render(); return syncReadwise(true);
@@ -1655,21 +1807,10 @@ function overlays() {
   }
   return o;
 }
-function viewLock() {
-  const has = !!localStorage.getItem(PASS);
-  return '<div class="lock"><form id="lockForm" autocomplete="off">' + landscape() + '<div class="brand" style="font-size:40px">Margins</div>'
-    + '<p class="muted" style="margin:0 0 6px;font-size:15px;line-height:1.5">' + (has ? 'Enter your passcode.' : 'Create a passcode for this device. Your notes and drafts stay on this device only.') + '</p>'
-    + '<label class="sr" for="pc1">Passcode</label><input id="pc1" class="field" type="password" inputmode="numeric" placeholder="Passcode" style="text-align:center;font-size:20px;min-height:52px" required>'
-    + (has ? '' : '<label class="sr" for="pc2">Confirm passcode</label><input id="pc2" class="field" type="password" inputmode="numeric" placeholder="Confirm passcode" style="text-align:center;font-size:20px;min-height:52px" required>')
-    + '<label style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;min-height:44px" class="muted"><input id="remember" type="checkbox" checked style="width:20px;height:20px">Keep me signed in on this device</label>'
-    + '<p id="lockMsg" style="margin:0;min-height:20px;font-size:14px;color:var(--danger)"></p><button class="btn primary" type="submit" style="min-height:52px">' + (has ? 'Unlock' : 'Set passcode') + '</button></form></div>';
-}
-
 // ---------- render ----------
 function render() {
   document.body.dataset.theme = S.theme;
   const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.setAttribute('content', S.theme === 'paper' ? '#F6F1E7' : '#141518');
-  if (T.locked) { app.innerHTML = viewLock(); const f = document.getElementById('pc1'); if (f) f.focus(); return; }
   const scrolls = {}; document.querySelectorAll('.pane[id], .side').forEach((el, i) => { scrolls[el.id || 'side' + i] = el.scrollTop; });
   const v = S.screen === 'daily' ? viewDaily() : S.screen === 'read' ? viewRead() : S.screen === 'write' ? viewWrite() : S.screen === 'draft' ? viewDraft() : viewLibrary();
   app.innerHTML = header() + '<main>' + v + '</main>' + overlays() + '<div id="toast" aria-live="polite"></div>';
@@ -1689,47 +1830,9 @@ function go(screen) { pauseCraft();
 }
 
 // ---------- passcode ----------
-async function hash(code, salt) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + code));
-  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-function unlock() {
-  T.locked = false; suggestStudy(); setTimeout(() => { syncPacks(true); syncReadwise(false); }, 0);
-  try {
-    sessionStorage.setItem('margins-open', '1');
-    const r = document.getElementById('remember');
-    if (r && r.checked) localStorage.setItem('margins-remember', '1'); else localStorage.removeItem('margins-remember');
-  } catch (er) {}
-  render();
-}
-function lockNow() { pauseCraft();
-  try { localStorage.removeItem('margins-remember'); sessionStorage.removeItem('margins-open'); } catch (er) {}
-  stopSpeech(); T.locked = true; T.listening = false; render();
-}
-app.addEventListener('submit', async (e) => {
-  if (e.target.id !== 'lockForm') return;
-  e.preventDefault();
-  const msg = document.getElementById('lockMsg');
-  const c1 = document.getElementById('pc1').value.trim();
-  const stored = localStorage.getItem(PASS);
-  if (!window.crypto || !crypto.subtle) { msg.textContent = 'Open this page over https (GitHub Pages) to use a passcode.'; return; }
-  if (stored) {
-    const rec = JSON.parse(stored);
-    if (await hash(c1, rec.salt) === rec.hash) unlock();
-    else { msg.textContent = 'That passcode doesn’t match.'; document.getElementById('pc1').value = ''; }
-  } else {
-    const c2 = document.getElementById('pc2').value.trim();
-    if (c1.length < 4) { msg.textContent = 'Use at least 4 characters.'; return; }
-    if (c1 !== c2) { msg.textContent = 'The two passcodes don’t match.'; return; }
-    const salt = uid();
-    localStorage.setItem(PASS, JSON.stringify({ salt: salt, hash: await hash(c1, salt) }));
-    unlock();
-  }
-});
-try { if (localStorage.getItem(PASS) && (sessionStorage.getItem('margins-open') === '1' || localStorage.getItem('margins-remember') === '1')) T.locked = false; } catch (e) {}
-
+function lockNow(){pauseCraft();stopSpeech();flushSave();vault.lock()}
 // ---------- events ----------
-app.addEventListener('click', (e) => {
+app.addEventListener('click', async (e) => {
   const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
   const act = el.dataset.act, id = el.dataset.id;
   const b = book();
@@ -1767,11 +1870,11 @@ app.addEventListener('click', (e) => {
     case 'toggleAzure': stopSpeech(); T.showAzure = !T.showAzure; render(); break;
     case 'azSave': {
       const k = (T.azDraft.key || '').trim(); if (!k) { azSet('Paste your key first.'); return; }
-      localStorage.setItem(AZ_KEY, JSON.stringify({ key: k, region: T.azDraft.region || 'uksouth' }));
+      await vault.put(AZ_KEY, { key: k, region: T.azDraft.region || 'uksouth' });
       T.azDraft = { key: '', region: T.azDraft.region }; T.showAzure = false; render();
       azSpeak([{ id: null, text: 'Margins is ready to read to you.' }]); break;
     }
-    case 'azForget': try { localStorage.removeItem(AZ_KEY); } catch (er) {} nvStop(); T.azStatus = ''; T.showAzure = false; render(); break;
+    case 'azForget': await vault.put(AZ_KEY,null); nvStop(); T.azStatus = ''; T.showAzure = false; render(); break;
     case 'azAll': azSpeak(b.highlights.filter((h) => S.section === 'all' || h.section === S.section)); break;
     case 'azOne': azSpeak(b.highlights.filter((h) => h.id === id)); break;
     case 'azRate': { const r = [0.8, 1, 1.15, 1.3]; S.azRate = r[(r.indexOf(S.azRate || 1) + 1) % r.length]; save(); render(); break; }
@@ -1829,18 +1932,18 @@ app.addEventListener('click', (e) => {
       const repo = (T.ghDraft.repo || '').trim().replace(/^https:\/\/github\.com\//, '').replace(/\/$/, ''), tok = (T.ghDraft.token || '').trim();
       if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { T.syncMsg = 'Repository should look like owner/name.'; setSync(); break; }
       if (!tok) { T.syncMsg = 'Paste your token first.'; setSync(); break; }
-      localStorage.setItem(GH_KEY, JSON.stringify({ repo: repo, token: tok }));
+      await vault.put(GH_KEY, { repo: repo, token: tok });
       T.ghDraft = { repo: repo, token: '' }; T.showGh = false; render(); syncPacks(false); break;
     }
     case 'rwToggle': T.showRw = !T.showRw; T.rwDraft = ''; T.rwMsg = ''; render(); break;
     case 'rwSave': rwSave(); break;
     case 'rwSync': syncReadwise(true); break;
     case 'rwAll': syncReadwise(true, true); break;
-    case 'rwForget': try { localStorage.removeItem(RW_KEY); } catch (er) {} T.rwMsg = ''; T.showRw = false; render(); toast('Readwise token removed from this device'); break;
+    case 'rwForget': await vault.put(RW_KEY,null); T.rwMsg = ''; T.showRw = false; render(); toast('Readwise token removed from this device'); break;
     case 'rwAdd': { const h = rwItem(id); if (h) addToHolder({ id: h.id, text: h.text, source: [h.author, h.title].filter(Boolean).join(' · '), note: h.note }); break; }
     case 'rwDismiss': { const sn = snap(); S.rw.inbox = S.rw.inbox.filter((x) => x.id !== id); save(); render(); toast('Dismissed. It stays in Readwise.', sn); break; }
     case 'ghSync': syncPacks(false); break;
-    case 'ghForget': try { localStorage.removeItem(GH_KEY); } catch (er) {} T.syncMsg = ''; render(); break;
+    case 'ghForget': await vault.put(GH_KEY,null); T.syncMsg = ''; render(); break;
     case 'dLesson': T.clock=false;S.daily.activeLesson = id; S.daily.view = 'lesson'; S.daily.step = 'read'; dReset(); save(); render(); { const dp = document.getElementById('dailyPane'); if (dp) dp.scrollTop = 0; } break;
     case 'dStep': S.daily.step = id; save(); render(); { const dp = document.getElementById('dailyPane'); if (dp) dp.scrollTop = 0; } break;
     case 'dLog': pauseCraft(); S.daily.view = 'log'; save(); render(); break;
@@ -2005,6 +2108,8 @@ checkForUpdate();
 if (!T.locked) { syncPacks(true); syncReadwise(false); }
 try { if (sessionStorage.getItem('margins-updated') === '1') { sessionStorage.removeItem('margins-updated'); if (!T.locked) toast('Margins updated to the latest version'); } } catch (e) {}
 })();
+
+})().catch(()=>{document.body.textContent='Unable to open secure storage. Close other tabs, check browser storage permissions and reload. Do not clear your saved data.'});
 </script>
 </body>
 </html>
