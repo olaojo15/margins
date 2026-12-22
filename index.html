@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Margins">
 <meta name="theme-color" content="#F6F1E7">
-<meta name="margins-version" content="2026-12-22.9">
+<meta name="margins-version" content="2026-12-22.10">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -147,6 +147,12 @@ input,textarea{accent-color:var(--accent)}
 .cluster.on,.cluster.join{border-color:var(--accent);border-style:solid}
 .topic{display:block;height:38px;padding:0 16px;line-height:42px;font-family:var(--serif);font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .topic.none{color:var(--soft);font-style:italic;font-size:17px}
+.grip{position:absolute;left:-30px;top:-30px;width:48px;height:48px;cursor:nwse-resize;touch-action:none}
+.grip:before{content:"";position:absolute;left:11px;top:11px;width:17px;height:17px;border:solid var(--accent);border-width:0 5px 5px 0;border-radius:0 0 11px 0}
+.side.cards{width:350px}
+.ref{flex:none;border-radius:5px;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.18);padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
+.ref .src{margin:0 -14px;padding:8px 14px;border-bottom:1.5px solid var(--red);font-size:12px;color:var(--soft)}
+.ref p:not(.hl-note){margin:0;font-family:var(--serif);font-size:17px;line-height:1.5;white-space:pre-line;-webkit-user-select:text;user-select:text}
 .tpanel{position:absolute;right:16px;top:16px;width:min(360px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:10px;background:var(--bg);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.18);cursor:auto}
 .tpanel .full{margin:0;font-family:var(--serif);font-size:19px;line-height:1.5;-webkit-user-select:text;user-select:text}
 .thint{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:min(420px,80%);margin:0;text-align:center;font-family:var(--serif);font-size:20px;line-height:1.5;color:var(--soft);pointer-events:none}
@@ -353,7 +359,10 @@ function cleanRw(x) {
 // Canvas: index cards on a table. Cards are copies of prompts; a group is a cluster of cards with a topic name.
 function cleanTable(x) {
   const o = x && typeof x === 'object' ? x : {}, num = Number.isFinite, v = o.view || {};
-  const groups = (Array.isArray(o.groups) ? o.groups : []).filter((g) => g && typeof g.id === 'string').map((g) => ({ id: g.id, name: String(g.name || '') }));
+  const groups = (Array.isArray(o.groups) ? o.groups : []).filter((g) => g && typeof g.id === 'string').map((g) => {
+    const b = g.box, box = b && num(b.x) && num(b.y) && b.w > 0 && b.h > 0 && num(b.w) && num(b.h) ? { x: b.x, y: b.y, w: b.w, h: b.h } : null;
+    return { id: g.id, name: String(g.name || ''), box: box, text: String(g.text || ''), sent: !!g.sent };
+  });
   const cards = (Array.isArray(o.cards) ? o.cards : []).filter((c) => c && typeof c.id === 'string' && typeof c.text === 'string' && num(c.x) && num(c.y))
     .map((c) => Object.assign({}, c, { group: groups.some((g) => g.id === c.group) ? c.group : null }));
   const ok = num(v.x) && num(v.y) && v.z >= 0.3 && v.z <= 2;
@@ -368,7 +377,7 @@ S.table = cleanTable(S.table);
 S.rw = cleanRw(S.rw);
 const T = { showAzure: false, azDraft: { key: '', region: 'uksouth' }, storageInfo: '', confirmBook: null, locked: false, selecting: false, selected: {}, pending: null, toast: null, listening: false, showOther: false,
   confirmDelete: false, exportMsg: '', exportFile: null, importMsg: '', paste: { text: '', title: '', author: '' },
-  seconds: 900, running: false, timer: null, rwDraft: '', rwMsg: '', showRw: false, tsel: null, full: false, tray: true, speaking: null, rate: 1, voices: [], voiceURI: '' };
+  seconds: 900, running: false, timer: null, rwDraft: '', rwMsg: '', showRw: false, tsel: null, wg: null, full: false, tray: true, speaking: null, rate: 1, voices: [], voiceURI: '' };
 
 let saveTimer = null;
 function save() {
@@ -382,6 +391,7 @@ function totalWords() {
   let n = 0;
   Object.keys(S.promptNotes).forEach((k) => { n += wc(S.promptNotes[k]); });
   S.drafts.forEach((d) => d.chunks.forEach((c) => { if(!c.sampleId)n += wc(c.text); }));
+  S.table.groups.forEach((g) => { n += wc(g.text); });
   return n;
 }
 function wordsToday() {
@@ -657,7 +667,7 @@ function toggleTimer() {
 // ---------- drafts & export ----------
 function draftParts(d) {
   const sources = [];
-  d.chunks.forEach((c) => { if (c.source && sources.indexOf(c.source) < 0) sources.push(c.source); });
+  d.chunks.forEach((c) => (c.sources || [c.source]).forEach((x) => { if (x && sources.indexOf(x) < 0) sources.push(x); }));
   return { title: (d.title || 'Untitled draft').trim(), paras: d.chunks.map((c) => c.text.trim()).filter(Boolean), sources: S.includeSources ? sources : [] };
 }
 function xmlEsc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -923,15 +933,29 @@ function viewRead() {
       : '<button class="btn sm" data-act="selStart">Select</button><span class="muted" style="font-size:13px">' + visible.length + ' highlights</span>') + '</div>'
     + (items || '<p class="muted" style="margin-top:30px">No highlights left in this section.</p>') + '</div></section>';
 }
+function draftOptions() {
+  if (!S.drafts.some((d) => d.id === S.moveTarget)) S.moveTarget = S.drafts[0] ? S.drafts[0].id : null;
+  return S.drafts.length ? S.drafts.map((d) => '<option value="' + d.id + '"' + (d.id === S.moveTarget ? ' selected' : '') + '>' + esc(d.title || 'Untitled draft') + '</option>').join('') : '<option value="">No drafts open</option>';
+}
+function viewCluster(g) {
+  const cards = inGroup(g.id).sort((a, b) => a.y - b.y || a.x - b.x), opts = draftOptions();
+  return '<aside class="side cards" id="clusterCards"><button class="btn" style="align-self:flex-start" data-act="tBack">← Back to canvas</button>'
+    + (cards.map((c) => '<div class="ref"><div class="src">' + esc(c.source || 'No source') + '</div><p>' + esc(c.text) + '</p>' + (c.note ? '<p class="hl-note" style="margin:0"><span>Your note</span> ' + esc(c.note) + '</p>' : '') + ((S.promptNotes[c.id] || '').trim() ? '<p class="hl-note" style="margin:0"><span>From Write</span> ' + esc(S.promptNotes[c.id]) + '</p>' : '') + '</div>').join('') || '<p class="muted" style="margin:0;font-size:14px">No cards in this cluster yet.</p>') + '</aside>'
+    + '<section class="pane" id="clusterPane"><div class="wrap" style="max-width:740px;display:flex;flex-direction:column;gap:14px"><label class="label" for="ptopic" style="margin:0">What is this paragraph about?</label><input id="ptopic" class="dtitle" style="flex:none" data-field="topic" data-id="' + esc(g.id) + '" value="' + esc(g.name) + '" autocomplete="off" placeholder="Topic">'
+    + '<label class="sr" for="para">Your paragraph</label><textarea id="para" class="field write-area" style="min-height:320px" data-field="para" placeholder="Say what these cards add up to, in your own words.">' + esc(g.text) + '</textarea>'
+    + '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px"><span class="muted" id="paraWords" style="font-size:13px">' + wc(g.text) + ' words</span><label for="cmt" class="muted" style="margin-left:auto;font-size:13px">Send to</label><select id="cmt" class="field" style="width:auto;max-width:220px;min-height:44px" data-field="moveTarget">' + opts + '</select>'
+    + '<button class="btn primary" id="sendBtn" data-act="tSend"' + (g.text.trim() && S.moveTarget ? '' : ' disabled') + '>Send to draft →</button></div></div></section>';
+}
 function viewCanvas() {
+  const open = groupById(T.wg); if (open) return viewCluster(open);
   const off = offTable(), n = S.table.cards.length;
   const tray = off.map((p) => '<button class="tcard" data-act="tAdd" data-id="' + esc(p.id) + '" aria-label="Put on the table: ' + esc(short(p.text, 80)) + '"><span class="q">' + esc(short(p.text, 90)) + '</span><span class="s">' + esc(p.source) + '</span></button>').join('');
   return '<section class="canvas"><div class="tbar">'
     + '<button class="btn sm' + (T.tray ? ' soft' : '') + '" aria-expanded="' + T.tray + '" data-act="tTray">Prompts · ' + off.length + '</button>'
     + '<span class="muted hide-narrow" style="font-size:13px">' + n + (n === 1 ? ' card' : ' cards') + ' on the table</span>'
-    + '<span style="flex:1"></span><button class="btn sm icon" aria-label="Zoom out" data-act="tOut">−</button><button class="btn sm icon" aria-label="Zoom in" data-act="tIn">+</button><button class="btn sm" data-act="tFit"' + (n ? '' : ' disabled') + '>Show all</button>'
+    + '<span style="flex:1"></span><button class="btn sm icon" aria-label="Zoom out" data-act="tOut">−</button><button class="btn sm icon" aria-label="Zoom in" data-act="tIn">+</button><button class="btn sm" data-act="tFit"' + (n || S.table.groups.length ? '' : ' disabled') + '>Show all</button>'
     + '<button class="btn sm primary" data-act="tFull">' + (T.full ? 'Exit full screen' : 'Full screen') + '</button></div>'
-    + '<div id="table" class="table"><div id="world" class="world"></div><div id="tpanel"></div></div>'
+    + '<div id="table" class="table"><div id="world" class="world"></div><div id="grips"></div><div id="tpanel"></div></div>'
     + (T.tray ? '<div class="tray" aria-label="Prompts not on the table">' + (off.length > 1 ? '<button class="btn" style="flex:none" data-act="tAll">Put all on table</button>' : '')
       + (tray || '<p class="muted" style="margin:0;font-size:14px">' + (S.holder.length ? 'All your prompts are on the table.' : 'Your prompt holder is empty. Add highlights from Read or Library first.') + '</p>') + '</div>' : '') + '</section>';
 }
@@ -969,7 +993,7 @@ function viewDraft() {
   if (T.exportMsg) out += '<div class="notice"><span style="color:var(--accent)">' + esc(T.exportMsg) + '</span>' + (T.exportFile ? '<button class="btn sm primary" data-act="shareWord">Save or share file</button>' : '') + '</div>';
   if (T.confirmDelete) out += '<div class="notice warn"><span style="flex:1">Delete “' + esc(d.title || 'Untitled draft') + '” for good? Export it first if you haven’t.</span><button class="btn sm danger" data-act="delDraft">Delete draft</button><button class="btn sm" data-act="keepDraft">Keep it</button></div>';
   const chunks = d.chunks.map((c, i) => '<div class="chunk" data-chunk="' + i + '"><button class="grab" aria-label="Drag to reorder" data-grab="' + i + '">' + ICON.grip + '</button>'
-    + '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px"><label class="sr" for="ch-' + c.id + '">Paragraph ' + (i + 1) + '</label><textarea id="ch-' + c.id + '" class="chunk-text" rows="2" data-field="chunk" data-id="' + c.id + '" placeholder="Write a new paragraph…">' + esc(c.text) + '</textarea>'
+    + '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">' + (c.topic ? '<p class="eyebrow" style="color:var(--accent)">' + esc(c.topic) + '</p>' : '') + '<label class="sr" for="ch-' + c.id + '">Paragraph ' + (i + 1) + '</label><textarea id="ch-' + c.id + '" class="chunk-text" rows="2" data-field="chunk" data-id="' + c.id + '" placeholder="Write a new paragraph…">' + esc(c.text) + '</textarea>'
     + '<div style="display:flex;align-items:center;gap:6px">' + (c.source ? '<span class="chip">From: ' + esc(c.source) + '</span>' : '')
     + '<button class="btn sm icon" style="margin-left:auto;width:36px" aria-label="Move paragraph up" data-act="up" data-idx="' + i + '"' + (i === 0 ? ' disabled' : '') + '>↑</button><button class="btn sm icon" style="width:36px" aria-label="Move paragraph down" data-act="down" data-idx="' + i + '"' + (i === d.chunks.length - 1 ? ' disabled' : '') + '>↓</button><button class="btn sm icon" style="width:36px;color:var(--soft)" aria-label="Delete paragraph" data-act="delChunk" data-id="' + c.id + '">×</button></div></div></div>').join('');
   const words = d.chunks.reduce((n, c) => n + wc(c.text), 0);
@@ -1011,7 +1035,7 @@ function render() {
   if (S.screen === 'library') updateStorageInfo();
 }
 function autosize(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
-function go(screen) {
+function go(screen) { T.wg = null;
   S.screen = screen; T.confirmDelete = false;
   if (screen === 'library') syncReadwise(false);
   if (screen !== 'draft') { T.exportMsg = ''; T.exportFile = null; }
@@ -1131,10 +1155,19 @@ app.addEventListener('click', async (e) => {
     case 'tOut': zoomTable(0.8); break;
     case 'tClose': T.tsel = null; drawTable(); break;
     case 'tOff': takeOffTable(id); break;
+    case 'tWrite': { const g = groupById(id); if (g) { T.wg = id; T.tsel = null; render(); document.querySelectorAll('.pane').forEach((p) => { p.scrollTop = 0; }); } break; }
+    case 'tBack': T.wg = null; render(); break;
+    case 'tSend': {
+      const g = groupById(T.wg), target = S.drafts.find((d) => d.id === S.moveTarget); if (!g || !g.text.trim() || !target) break;
+      const sn = snap(), from = [...new Set(inGroup(g.id).map((c) => c.source).filter(Boolean))];
+      target.chunks.push({ id: uid(), text: g.text.trim(), source: from.join('; '), sources: from, topic: g.name.trim() });
+      g.text = ''; g.sent = true; T.wg = null; pruneGroups(); save(); render(); toast('Moved to “' + (target.title || 'Untitled draft') + '”', sn); break;
+    }
     case 'tSplit': {
       const sn = snap();
+      if (groupById(id).text.trim()) { toast('This cluster has writing in it. Send it to a draft first, or clear it.'); break; }
       S.table.cards.forEach((c) => { if (c.group === id) c.group = null; });
-      T.tsel = null; pruneGroups(); save(); drawTable(); toast('Cluster broken up. The cards stay where they are.', sn); break;
+      S.table.groups = S.table.groups.filter((g) => g.id !== id); T.tsel = null; pruneGroups(); save(); drawTable(); toast('Cluster broken up. The cards stay where they are.', sn); break;
     }
     case 'delChunk': { const sn = snap(); const d = draft(); d.chunks = d.chunks.filter((c) => c.id !== id); save(); render(); toast('Paragraph deleted', sn); break; }
   }
@@ -1144,6 +1177,12 @@ app.addEventListener('input', (e) => {
   const v = e.target.value;
   if (f === 'azKeyDraft') { T.azDraft.key = v; return; }
   if (f === 'rwToken') { T.rwDraft = v; return; }
+  if (f === 'para') {
+    const g = groupById(T.wg); if (!g) return;
+    if (!g.box) g.box = outline(g); // keeps the writing on the table even if every card is taken away
+    g.text = v; if (v.trim()) g.sent = false; save(); updateCounts();
+    document.getElementById('paraWords').textContent = wc(v) + ' words'; document.getElementById('sendBtn').disabled = !(v.trim() && S.moveTarget); return;
+  }
   if (f === 'topic') {
     const g = S.table.groups.find((x) => x.id === e.target.dataset.id); if (!g) return;
     g.name = v; save(); drawWorld(); return;
@@ -1177,7 +1216,7 @@ app.addEventListener('change', (e) => {
   const f = t.dataset && t.dataset.field;
   if (f === 'azVoice') { S.azVoice = t.value; save(); }
   else if (f === 'azRegionDraft') { T.azDraft.region = t.value; }
-  else if (f === 'moveTarget') { S.moveTarget = t.value; save(); const mb = document.getElementById('moveBtn'); const cur = curPrompt(); if (mb) mb.disabled = !((cur && (S.promptNotes[cur.id] || '').trim()) && S.moveTarget); }
+  else if (f === 'moveTarget') { S.moveTarget = t.value; save(); const sb = document.getElementById('sendBtn'), wg = groupById(T.wg); if (sb && wg) sb.disabled = !(wg.text.trim() && S.moveTarget); const mb = document.getElementById('moveBtn'); const cur = curPrompt(); if (mb) mb.disabled = !((cur && (S.promptNotes[cur.id] || '').trim()) && S.moveTarget); }
   else if (f === 'sources') { S.includeSources = t.checked; T.exportFile = null; T.exportMsg = ''; save(); render(); }
   else if (f === 'book') { S.activeBook = t.value; S.section = 'all'; save(); render(); }
   else if (f === 'draftTitle') { render(); }
@@ -1226,9 +1265,9 @@ app.addEventListener('pointercancel', endDrag);
 const CW = 250, CH = 158, NEAR = 28, PAD = 16, HEAD = 38;
 const offTable = () => S.holder.filter((p) => !S.table.cards.some((c) => c.id === p.id));
 const inGroup = (g) => S.table.cards.filter((c) => c.group === g);
-function pruneGroups() { // an unnamed cluster needs two cards; a named one needs at least one
+function pruneGroups() { // an unnamed cluster needs two cards; a named or stretched one needs one; one with both, or with writing in it, stays even when empty
   S.table.groups = S.table.groups.filter((g) => {
-    const c = inGroup(g.id); if (c.length > 1 || (c.length && g.name.trim())) return true;
+    const c = inGroup(g.id); if (c.length > 1 || g.text.trim() || (g.box && g.name.trim()) || (c.length && (g.box || g.name.trim()))) return true;
     c.forEach((x) => { x.group = null; }); return false;
   });
 }
@@ -1236,6 +1275,23 @@ function hull(cards) {
   if (!cards.length) return null;
   const x = Math.min(...cards.map((c) => c.x)) - PAD, y = Math.min(...cards.map((c) => c.y)) - PAD - HEAD;
   return { x: x, y: y, w: Math.max(...cards.map((c) => c.x)) + CW + PAD - x, h: Math.max(...cards.map((c) => c.y)) + CH + PAD - y };
+}
+// A cluster's outline: big enough for its cards, and at least as big as Ola has stretched it (g.box)
+function outline(g, except) {
+  const h = hull(inGroup(g.id).filter((c) => c !== except)), b = g.box;
+  if (!h || !b) return h || b || null;
+  const x = Math.min(h.x, b.x), y = Math.min(h.y, b.y);
+  return { x: x, y: y, w: Math.max(h.x + h.w, b.x + b.w) - x, h: Math.max(h.y + h.h, b.y + b.h) - y };
+}
+function gather(g) { // loose cards inside a stretched outline join the cluster; cards in other clusters stay put
+  const o = outline(g);
+  S.table.cards.forEach((c) => { const x = c.x + CW / 2, y = c.y + CH / 2; if (!c.group && x > o.x && x < o.x + o.w && y > o.y && y < o.y + o.h) c.group = g.id; });
+}
+const groupById = (id) => S.table.groups.find((g) => g.id === id);
+function stretch(g, from, w, h) { // never smaller than its cards
+  g.box = { x: from.x, y: from.y, w: Math.max(CW + 2 * PAD, w), h: Math.max(CH + 2 * PAD + HEAD, h) };
+  const el = [...document.getElementById('world').children].find((n) => n.dataset.group === g.id), o = outline(g);
+  if (el) { el.style.width = o.w + 'px'; el.style.height = o.h + 'px'; }
 }
 // The card or cluster that c would join if it were dropped where it is now
 function joins(c) {
@@ -1247,21 +1303,21 @@ function joins(c) {
   });
   if (best) return best;
   const cx = c.x + CW / 2, cy = c.y + CH / 2;
-  const g = S.table.groups.find((x) => { const h = hull(inGroup(x.id).filter((o) => o !== c)); return h && cx > h.x && cx < h.x + h.w && cy > h.y && cy < h.y + h.h; });
+  const g = S.table.groups.find((x) => { const h = outline(x, c); return h && cx > h.x && cx < h.x + h.w && cy > h.y && cy < h.y + h.h; });
   return g ? { card: null, group: g.id } : null;
 }
 function dropCard(c) {
   const t = joins(c);
   if (t) {
     let g = t.group;
-    if (!g) { g = 'g' + uid(); S.table.groups.push({ id: g, name: '' }); t.card.group = g; }
+    if (!g) { g = 'g' + uid(); S.table.groups.push({ id: g, name: '', box: null, text: '', sent: false }); t.card.group = g; }
     c.group = g;
-  } else if (c.group && inGroup(c.group).length > 1) c.group = null;
+  } else if (c.group && (inGroup(c.group).length > 1 || groupById(c.group).box)) c.group = null;
   pruneGroups();
 }
 function placeCards(list) {
   const el = document.getElementById('table'), v = S.table.view; if (!el || !list.length) return;
-  const x0 = (24 - v.x) / v.z, y0 = (24 - v.y) / v.z, cols = Math.max(1, Math.floor((el.clientWidth / v.z - 24) / (CW + 48)));
+  const x0 = (24 - v.x) / v.z, y0 = (24 - v.y) / v.z + HEAD + PAD, cols = Math.max(1, Math.floor((el.clientWidth / v.z - 24) / (CW + 48)));
   list.forEach((p) => { // first free space, reading left to right from the corner in view
     for (let i = 0; i < 2000; i++) {
       const c = { id: p.id, text: p.text, source: p.source || '', note: p.note || '', x: Math.round(x0 + (i % cols) * (CW + 48)), y: Math.round(y0 + Math.floor(i / cols) * (CH + 48)), group: null };
@@ -1282,23 +1338,28 @@ const at = (x, y) => 'transform:translate(' + x + 'px,' + y + 'px)';
 function drawWorld() {
   const w = document.getElementById('world'); if (!w) return;
   w.innerHTML = S.table.groups.map((g) => {
-    const h = hull(inGroup(g.id)); if (!h) return '';
-    return '<div class="cluster' + (T.tsel === g.id ? ' on' : '') + '" data-group="' + esc(g.id) + '" tabindex="0" role="button" aria-label="Cluster: ' + esc(g.name || 'no topic yet') + '" style="' + at(h.x, h.y) + ';width:' + h.w + 'px;height:' + h.h + 'px"><span class="topic' + (g.name.trim() ? '' : ' none') + '">' + esc(g.name.trim() || 'Tap to name this paragraph') + '</span></div>';
+    const h = outline(g); if (!h) return '';
+    return '<div class="cluster' + (T.tsel === g.id ? ' on' : '') + '" data-group="' + esc(g.id) + '" tabindex="0" role="button" aria-label="Cluster: ' + esc(g.name || 'no topic yet') + '" style="' + at(h.x, h.y) + ';width:' + h.w + 'px;height:' + h.h + 'px"><span class="topic' + (g.name.trim() ? '' : ' none') + '">' + (g.sent ? '✓ ' : '') + esc(g.name.trim() || 'Tap to name this paragraph') + '</span></div>';
   }).join('') + S.table.cards.map((c) => '<div class="icard' + (T.tsel === c.id ? ' on' : '') + '" data-card="' + esc(c.id) + '" tabindex="0" role="button" aria-label="' + esc(short(c.text, 80)) + '" style="' + at(c.x, c.y) + '"><div class="src">' + esc(c.source || 'No source') + '</div><div class="txt">' + esc(c.text) + '</div></div>').join('');
+  drawGrips();
+}
+function drawGrips() { // one corner handle per cluster, the same size at any zoom
+  const el = document.getElementById('grips'), v = S.table.view; if (!el) return;
+  el.innerHTML = S.table.groups.map((g) => { const h = outline(g); return h ? '<div class="grip" data-grip="' + esc(g.id) + '" title="Drag to resize this cluster" style="' + at((h.x + h.w) * v.z + v.x, (h.y + h.h) * v.z + v.y) + '"></div>' : ''; }).join('');
 }
 function drawView() {
   const w = document.getElementById('world'), t = document.getElementById('table'), v = S.table.view; if (!w) return;
   w.style.transform = 'translate(' + v.x + 'px,' + v.y + 'px) scale(' + v.z + ')';
-  t.style.backgroundSize = 32 * v.z + 'px ' + 32 * v.z + 'px'; t.style.backgroundPosition = v.x + 'px ' + v.y + 'px';
+  t.style.backgroundSize = 32 * v.z + 'px ' + 32 * v.z + 'px'; t.style.backgroundPosition = v.x + 'px ' + v.y + 'px'; drawGrips();
 }
 function drawPanel() {
   const p = document.getElementById('tpanel'); if (!p) return;
   const c = S.table.cards.find((x) => x.id === T.tsel), g = S.table.groups.find((x) => x.id === T.tsel);
-  if (!c && !g && !S.table.cards.length) { p.innerHTML = '<p class="thint">Tap a prompt to put it on the table. Drag cards close together to make a cluster, then name the paragraph it could become.</p>'; return; }
+  if (!c && !g && !S.table.cards.length && !S.table.groups.length) { p.innerHTML = '<p class="thint">Tap a prompt to put it on the table. Drag cards close together to make a cluster, then name the paragraph it could become.</p>'; return; }
   p.innerHTML = c ? '<div class="tpanel"><p class="full">' + esc(c.text) + '</p>' + (c.note ? '<p class="hl-note" style="margin:0"><span>Your note</span> ' + esc(c.note) + '</p>' : '') + '<p class="muted" style="margin:0;font-size:13px">' + esc(c.source) + '</p>'
       + '<div class="rowc"><button class="btn sm" data-act="tOff" data-id="' + esc(c.id) + '">Take off table</button><button class="btn sm ghost" data-act="tClose">Close</button></div></div>'
     : g ? '<div class="tpanel"><label class="label" for="topic" style="margin:0">What is this paragraph about?</label><input id="topic" class="field" style="font-size:17px" data-field="topic" data-id="' + esc(g.id) + '" value="' + esc(g.name) + '" autocomplete="off" placeholder="Topic"><p class="muted" style="margin:0;font-size:13px">' + inGroup(g.id).length + (inGroup(g.id).length === 1 ? ' card' : ' cards') + '</p>'
-      + '<div class="rowc"><button class="btn sm primary" data-act="tClose">Done</button><button class="btn sm ghost" data-act="tSplit" data-id="' + esc(g.id) + '">Break up cluster</button></div></div>' : '';
+      + '<button class="btn primary" data-act="tWrite" data-id="' + esc(g.id) + '">' + (g.text.trim() ? 'Continue writing' : 'Write this paragraph') + ' →</button><div class="rowc"><button class="btn sm" data-act="tClose">Done</button><button class="btn sm ghost" data-act="tSplit" data-id="' + esc(g.id) + '">Break up cluster</button></div></div>' : '';
 }
 function drawTable() { drawWorld(); drawView(); drawPanel(); }
 function zoomAt(f, px, py) {
@@ -1307,31 +1368,51 @@ function zoomAt(f, px, py) {
 }
 function zoomTable(f) { const t = document.getElementById('table'); if (t) zoomAt(f, t.clientWidth / 2, t.clientHeight / 2); }
 function fitTable() {
-  const t = document.getElementById('table'), h = hull(S.table.cards); if (!t || !h) return;
+  const t = document.getElementById('table'), all = S.table.groups.map((g) => outline(g)).filter(Boolean).concat(S.table.cards.map((c) => ({ x: c.x, y: c.y, w: CW, h: CH }))); if (!t || !all.length) return;
+  const x0 = Math.min(...all.map((o) => o.x)) - PAD, y0 = Math.min(...all.map((o) => o.y)) - PAD - HEAD, h = { x: x0, y: y0, w: Math.max(...all.map((o) => o.x + o.w)) + PAD - x0, h: Math.max(...all.map((o) => o.y + o.h)) + PAD - y0 };
   const z = Math.min(1, Math.max(0.3, Math.min((t.clientWidth - 40) / h.w, (t.clientHeight - 40) / h.h)));
   S.table.view = { z: z, x: (t.clientWidth - h.w * z) / 2 - h.x * z, y: (t.clientHeight - h.h * z) / 2 - h.y * z }; drawView(); save();
 }
 const fingers = new Map(); let hand = null; // hand: what the current touch is moving
 const tablePoint = (e) => { const r = document.getElementById('table').getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-function putBack() { if (hand && hand.cards) { hand.cards.forEach((m) => { m.c.x = m.x; m.c.y = m.y; }); drawWorld(); } }
+function putBack() {
+  if (!hand) return;
+  if (hand.box) groupById(hand.id).box = hand.box;
+  if (hand.kind === 'grip' || hand.kind === 'stretch') hand.g.box = hand.from;
+  if (hand.cards) hand.cards.forEach((m) => { m.c.x = m.x; m.c.y = m.y; });
+  drawWorld();
+}
 app.addEventListener('pointerdown', (e) => {
   const t = e.target.closest('#table'); if (!t || e.target.closest('#tpanel') || (e.pointerType === 'mouse' && e.button !== 0)) return;
   if (document.activeElement && document.activeElement.id === 'topic') document.activeElement.blur();
   fingers.set(e.pointerId, tablePoint(e));
   try { t.setPointerCapture(e.pointerId); } catch (er) {}
+  const under = (e.target.closest('[data-group]') || { dataset: {} }).dataset.group;
+  if (fingers.size === 2 && hand && hand.kind === 'group' && under === hand.id) { // both fingers on one cluster: stretch it
+    putBack(); const [a, b] = [...fingers.values()], g = groupById(hand.id);
+    hand = { kind: 'stretch', g: g, from: outline(g), dx: Math.abs(a.x - b.x), dy: Math.abs(a.y - b.y) }; return;
+  }
   if (fingers.size === 2) { // second finger: stop moving a card and pinch instead
     putBack(); const [a, b] = [...fingers.values()], v = S.table.view;
     hand = { kind: 'pinch', d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: v.z, wx: ((a.x + b.x) / 2 - v.x) / v.z, wy: ((a.y + b.y) / 2 - v.y) / v.z }; return;
   }
   if (fingers.size > 2) return;
+  const grip = e.target.closest('[data-grip]');
+  if (grip) { const g = groupById(grip.dataset.grip); hand = { kind: 'grip', g: g, from: outline(g), at: tablePoint(e) }; return; }
   const ce = e.target.closest('[data-card]'), ge = e.target.closest('[data-group]'), v = S.table.view;
   const card = ce && S.table.cards.find((c) => c.id === ce.dataset.card);
-  const cards = card ? [card] : ge ? inGroup(ge.dataset.group) : null;
-  hand = { kind: card ? 'card' : ge ? 'group' : 'pan', id: card ? card.id : ge ? ge.dataset.group : null, from: tablePoint(e), vx: v.x, vy: v.y, moved: false, cards: cards && cards.map((c) => ({ c: c, x: c.x, y: c.y })) };
+  const cards = card ? [card] : ge ? inGroup(ge.dataset.group) : null, box = !card && ge && groupById(ge.dataset.group).box;
+  hand = { kind: card ? 'card' : ge ? 'group' : 'pan', id: card ? card.id : ge ? ge.dataset.group : null, from: tablePoint(e), vx: v.x, vy: v.y, moved: false, box: box && Object.assign({}, box), cards: cards && cards.map((c) => ({ c: c, x: c.x, y: c.y })) };
 });
 app.addEventListener('pointermove', (e) => {
   if (!hand || !fingers.has(e.pointerId) || !document.getElementById('table')) return;
   const p = tablePoint(e), v = S.table.view; fingers.set(e.pointerId, p);
+  if (hand.kind === 'grip') { stretch(hand.g, hand.from, hand.from.w + (p.x - hand.at.x) / v.z, hand.from.h + (p.y - hand.at.y) / v.z); drawGrips(); return; }
+  if (hand.kind === 'stretch') {
+    if (fingers.size < 2) return;
+    const [a, b] = [...fingers.values()];
+    stretch(hand.g, hand.from, hand.from.w + (Math.abs(a.x - b.x) - hand.dx) / v.z, hand.from.h + (Math.abs(a.y - b.y) - hand.dy) / v.z); drawGrips(); return;
+  }
   if (hand.kind === 'pinch') {
     if (fingers.size < 2) return;
     const [a, b] = [...fingers.values()];
@@ -1349,7 +1430,10 @@ app.addEventListener('pointermove', (e) => {
   const w = document.getElementById('world'), move = (el, x, y) => { if (el) el.style.transform = 'translate(' + x + 'px,' + y + 'px)'; };
   const find = (k, id) => [...w.children].find((n) => n.dataset[k] === id);
   hand.cards.forEach((m) => { const el = find('card', m.c.id); move(el, m.c.x, m.c.y); if (el) el.classList.add('lift'); });
-  if (hand.kind === 'group') { const h = hull(hand.cards.map((m) => m.c)); move(find('group', hand.id), h.x, h.y); return; }
+  if (hand.kind === 'group') {
+    const g = groupById(hand.id); if (hand.box) g.box = Object.assign({}, hand.box, { x: hand.box.x + dx / v.z, y: hand.box.y + dy / v.z });
+    const h = outline(g); move(find('group', hand.id), h.x, h.y); drawGrips(); return;
+  }
   w.querySelectorAll('.join').forEach((n) => n.classList.remove('join'));
   const c = hand.cards[0].c, j = joins(c), el = j && (j.group ? find('group', j.group) : find('card', j.card.id));
   if (el) el.classList.add('join');
@@ -1357,8 +1441,13 @@ app.addEventListener('pointermove', (e) => {
 function liftFinger(e) {
   if (!fingers.delete(e.pointerId) || !hand) return;
   if (hand.kind === 'pinch') { if (!fingers.size) hand = null; save(); return; }
+  if (hand.kind === 'grip' || hand.kind === 'stretch') {
+    if (e.type === 'pointercancel') putBack(); else gather(hand.g);
+    if (hand.kind === 'grip' || !fingers.size) hand = null;
+    drawTable(); save(); return;
+  }
   const h = hand; hand = null;
-  if (e.type === 'pointercancel') { if (h.cards) h.cards.forEach((m) => { m.c.x = m.x; m.c.y = m.y; }); drawTable(); save(); return; }
+  if (e.type === 'pointercancel') { if (h.box) groupById(h.id).box = h.box; if (h.cards) h.cards.forEach((m) => { m.c.x = m.x; m.c.y = m.y; }); drawTable(); save(); return; }
   if (!h.moved) { T.tsel = h.kind === 'pan' || T.tsel === h.id ? null : h.id; drawTable(); return; }
   if (h.kind === 'card') {
     const before = S.table.groups, sn = snap(); sn.table.cards.forEach((c) => { if (c.id === h.id) { c.x = h.cards[0].x; c.y = h.cards[0].y; } });
@@ -1379,12 +1468,13 @@ app.addEventListener('wheel', (e) => {
 app.addEventListener('gesturestart', (e) => { if (e.target.closest('#table')) e.preventDefault(); }); // stop Safari zooming the page
 document.addEventListener('keydown', (e) => {
   if (S.screen !== 'canvas' || T.locked) return;
-  if (e.key === 'Escape') { if (T.tsel) { T.tsel = null; drawTable(); } else if (T.full) { T.full = false; T.tray = true; render(); } return; }
+  if (e.key === 'Escape') { if (T.wg) { T.wg = null; render(); } else if (T.tsel) { T.tsel = null; drawTable(); } else if (T.full) { T.full = false; T.tray = true; render(); } return; }
   if (e.target.id === 'topic' && e.key === 'Enter') { T.tsel = null; drawTable(); return; }
   const id = e.target.dataset && (e.target.dataset.card || e.target.dataset.group); if (!id) return;
   const step = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] }[e.key], card = S.table.cards.find((c) => c.id === id);
   if (e.key === 'Enter' || e.key === ' ') T.tsel = id;
-  else if (step) { (card ? [card] : inGroup(id)).forEach((c) => { c.x += step[0]; c.y += step[1]; }); if (card) dropCard(card); save(); }
+  else if (step && !card && e.shiftKey) { const g = groupById(id), o = outline(g); stretch(g, o, o.w + step[0], o.h + step[1]); save(); }
+  else if (step) { if (!card && groupById(id).box) { groupById(id).box.x += step[0]; groupById(id).box.y += step[1]; } (card ? [card] : inGroup(id)).forEach((c) => { c.x += step[0]; c.y += step[1]; }); if (card) dropCard(card); save(); }
   else return;
   e.preventDefault(); drawTable();
   const again = [...document.getElementById('world').children].find((n) => n.dataset.card === id || n.dataset.group === id); if (again) again.focus();
