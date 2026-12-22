@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Margins">
 <meta name="theme-color" content="#F6F1E7">
-<meta name="margins-version" content="2026-12-16.7">
+<meta name="margins-version" content="2026-12-22.1">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -277,12 +277,19 @@ function defaults() {
     includeSources: true, day: { date: '', base: 0 },
     daily: { packs: [], progress: {}, activePack: null, activeLesson: null, step: 'read', view: 'lesson' } };
 }
+// Highlights sent from Readwise: inbox (waiting), seen (ids already brought in), since (last complete check), last (time of last check)
+function cleanRw(x) {
+  const o = x && typeof x === 'object' ? x : {};
+  return { inbox: (Array.isArray(o.inbox) ? o.inbox : []).filter((h) => h && typeof h.id === 'string' && typeof h.text === 'string'),
+    seen: o.seen && typeof o.seen === 'object' && !Array.isArray(o.seen) ? o.seen : {}, since: typeof o.since === 'string' ? o.since : '', last: Number(o.last) || 0 };
+}
 let S;
 try { S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) { S = defaults(); }
 S.daily = Object.assign(defaults().daily, S.daily || {});
+S.rw = cleanRw(S.rw);
 const T = { showAzure: false, azDraft: { key: '', region: 'uksouth' }, storageInfo: '', confirmBook: null, locked: true, selecting: false, selected: {}, pending: null, toast: null, listening: false, showOther: false,
   confirmDelete: false, exportMsg: '', exportFile: null, importMsg: '', paste: { text: '', title: '', author: '' },
-  seconds: 900, running: false, timer: null, dSeconds: 900, dRunning: false, dTimer: null, dStarted: false, packMsg: '', syncMsg: '', showGh: false, ghDraft: { repo: 'olaojo15/margins-data', token: '' }, speaking: null, rate: 1, voices: [], voiceURI: '' };
+  seconds: 900, running: false, timer: null, dSeconds: 900, dRunning: false, dTimer: null, dStarted: false, packMsg: '', syncMsg: '', rwDraft: '', rwMsg: '', showRw: false, showGh: false, ghDraft: { repo: 'olaojo15/margins-data', token: '' }, speaking: null, rate: 1, voices: [], voiceURI: '' };
 
 let saveTimer = null;
 function save() {
@@ -310,7 +317,7 @@ function updateCounts() {
 const book = () => S.books.find((b) => b.id === S.activeBook) || S.books[0] || null;
 const draft = () => S.drafts.find((d) => d.id === S.activeDraft) || S.drafts[0] || null;
 const curPrompt = () => S.holder.find((p) => p.id === S.current) || S.holder[0] || null;
-const snap = () => clone({ books: S.books, deleted: S.deleted, holder: S.holder, shelf: S.shelf, current: S.current, drafts: S.drafts, promptNotes: S.promptNotes, activeDraft: S.activeDraft });
+const snap = () => clone({ books: S.books, deleted: S.deleted, holder: S.holder, shelf: S.shelf, current: S.current, drafts: S.drafts, promptNotes: S.promptNotes, activeDraft: S.activeDraft, rw: S.rw });
 
 // ---------- toast ----------
 let toastTimer = null;
@@ -398,6 +405,7 @@ function importText(txt, name) {
 function addToHolder(p) {
   if (S.holder.some((x) => x.id === p.id)) return;
   if (S.holder.length >= HOLD) { T.pending = p; render(); return; }
+  S.rw.inbox = S.rw.inbox.filter((x) => x.id !== p.id);
   S.holder.push(p); S.shelf = S.shelf.filter((x) => x.id !== p.id);
   if (!S.current) S.current = p.id;
   save(); render(); toast('Added to your prompt holder');
@@ -702,6 +710,83 @@ function syncPanel() {
     + '<p id="syncMsg" class="muted" style="margin:0;font-size:12px">' + esc(T.syncMsg || '') + '</p></div>';
 }
 
+// ---------- highlights tagged "margins" in Readwise (token kept on this device only; Margins only reads) ----------
+const RW_KEY = 'margins-readwise', RW_API = 'https://readwise.io/api/v2', RW_TAG = 'margins', DAY = 864e5;
+function rwToken() { try { return (JSON.parse(localStorage.getItem(RW_KEY) || 'null') || {}).token || ''; } catch (e) { return ''; } }
+let rwBusy = false;
+function rwSay(m) { T.rwMsg = m; const el = document.getElementById('rwMsg'); if (el) el.textContent = m; }
+function rwGet(path, token) {
+  return fetch(RW_API + path, { headers: { Authorization: 'Token ' + token }, cache: 'no-store', credentials: 'omit' })
+    .catch(() => { throw new Error('Couldn’t reach Readwise. Check your connection.'); }).then((r) => {
+      if (r.status === 401 || r.status === 403) throw new Error('Readwise didn’t accept the token. Copy it again from readwise.io/access_token.');
+      if (r.status === 429) { const w = Number(r.headers.get('Retry-After')); throw new Error('Readwise is busy. Try again in ' + (w > 60 ? Math.ceil(w / 60) + ' minutes.' : 'a minute.')); }
+      if (!r.ok) throw new Error('Readwise returned an error (' + r.status + '). Try again later.');
+      return r.status === 204 ? null : r.json();
+    });
+}
+async function rwSave() {
+  const token = T.rwDraft.trim();
+  if (!token) return rwSay('Paste your token first.');
+  if (rwBusy) return;
+  rwBusy = true; rwSay('Checking the token…');
+  try {
+    await rwGet('/auth/', token);
+    try { localStorage.setItem(RW_KEY, JSON.stringify({ token: token })); } catch (e) { throw new Error('Storage full, so the token wasn’t saved.'); }
+    T.rwDraft = ''; T.showRw = false; T.rwMsg = '';
+  } catch (e) { rwSay(e.message); return; } finally { rwBusy = false; }
+  render(); return syncReadwise(true);
+}
+// all: look through the whole library rather than only what changed since the last check.
+async function syncReadwise(manual, all) {
+  const token = rwToken();
+  if (!token || rwBusy || T.locked) return;
+  if (!manual && (navigator.onLine === false || Date.now() - S.rw.last < 15 * 60e3)) return;
+  rwBusy = true; rwSay(all ? 'Checking your whole Readwise library…' : 'Checking Readwise…');
+  const started = Date.now(), found = []; let cur = null, page = 0;
+  // One day of overlap, so nothing is missed between checks. The first check looks back 30 days.
+  const since = all ? '' : new Date(S.rw.since ? Date.parse(S.rw.since) - DAY : started - 30 * DAY).toISOString();
+  try {
+    do {
+      const q = new URLSearchParams(); if (since) q.set('updatedAfter', since); if (cur) q.set('pageCursor', cur);
+      const j = await rwGet('/export/?' + q, token);
+      if (!j || !Array.isArray(j.results)) throw new Error('Readwise sent something Margins couldn’t read. Try again later.');
+      j.results.forEach((b) => (b.highlights || []).forEach((h) => {
+        if (h.is_deleted || !filled(h.text) || !(h.tags || []).some((t) => String(t && t.name).trim().toLowerCase() === RW_TAG)) return;
+        found.push({ id: 'rw' + h.id, text: h.text.trim(), title: b.readable_title || b.title || 'Untitled', author: b.author || '',
+          note: String(h.note || '').replace(/(^|\s)\.margins(?=\s|$)/gi, '$1').trim() });
+      }));
+      cur = j.nextPageCursor; page++;
+      if (cur && all) rwSay('Checking your whole Readwise library… part ' + (page + 1));
+    } while (cur);
+    if (rwToken() !== token) return; // removed or changed while checking
+    const fresh = found.filter((h, i) => !S.rw.seen[h.id] && found.findIndex((x) => x.id === h.id) === i);
+    const before = S.rw;
+    S.rw = { inbox: fresh.concat(before.inbox), seen: Object.assign({}, before.seen), since: new Date(started).toISOString(), last: Date.now() };
+    fresh.forEach((h) => { S.rw.seen[h.id] = 1; });
+    if (!flushSave()) { S.rw = before; throw new Error('Storage full. Save a backup and free some space, then try again.'); }
+    const n = fresh.length, msg = n + ' new highlight' + (n === 1 ? '' : 's') + ' from Readwise';
+    rwSay(n ? msg + '.' : 'Nothing new tagged “' + RW_TAG + '”.');
+    if (n) { if (S.screen === 'library' && !document.activeElement?.matches('textarea,input')) render(); toast(msg + (S.screen === 'library' ? '' : ', waiting in Library')); }
+  } catch (e) { rwSay(e.message); } finally { rwBusy = false; }
+}
+const rwItem = (id) => S.rw.inbox.find((x) => x.id === id);
+function rwPanel() {
+  const n = S.rw.inbox.length, on = !!rwToken();
+  const msg = '<p id="rwMsg" class="muted" role="status" style="margin:0;font-size:13px;line-height:1.45">' + esc(T.rwMsg) + '</p>';
+  const items = S.rw.inbox.map((h) => '<article class="hl" style="padding:18px 0"><div style="flex:1;min-width:0"><p class="hl-text" style="font-size:19px;white-space:pre-line">' + esc(h.text) + '</p>'
+    + (h.note ? '<p class="hl-note"><span>Your note</span> ' + esc(h.note) + '</p>' : '')
+    + '<p class="muted" style="margin:10px 0 0;font-size:13px">' + esc([h.author, h.title].filter(Boolean).join(' · ')) + '</p>'
+    + '<div class="hl-actions"><button class="btn sm pill" data-act="rwAdd" data-id="' + esc(h.id) + '">Add to prompts</button><button class="btn sm pill ghost" data-act="rwDismiss" data-id="' + esc(h.id) + '">Dismiss</button></div></div></article>').join('');
+  const setup = !T.showRw
+    ? '<p class="muted" style="margin:0;font-size:14px;line-height:1.5">Tag a highlight <strong>margins</strong> in Readwise and it will arrive here, ready to write from.</p><button class="btn" style="align-self:flex-start" data-act="rwToggle">Connect Readwise</button>'
+    : '<p style="margin:0;font-size:14px;line-height:1.5">Copy your access token from <a style="color:var(--accent)" href="https://readwise.io/access_token" target="_blank" rel="noopener">readwise.io/access_token</a> and paste it here. It stays on this device. The token gives full access to your Readwise account, but Margins only reads from it.</p>'
+      + '<label class="label" for="rwTok" style="margin:0">Readwise access token</label><input id="rwTok" class="field" type="password" data-field="rwToken" value="' + esc(T.rwDraft) + '" autocomplete="off" spellcheck="false">'
+      + '<div class="rowc"><button class="btn primary" data-act="rwSave">Save and check</button><button class="btn ghost" data-act="rwToggle">Cancel</button></div>' + msg;
+  const live = '<div class="rowc"><button class="btn primary" data-act="rwSync">Fetch from Readwise</button><button class="btn link" data-act="rwAll">Check whole library</button><button class="btn link" data-act="rwForget">Remove token</button></div>' + msg;
+  return '<section class="card" aria-label="From Readwise" style="display:flex;flex-direction:column;gap:12px"><h2 class="h2">From Readwise' + (n ? ' · ' + n : '') + '</h2>' + (on ? live : setup)
+    + (items ? '<div>' + items + '</div>' : on ? '<p class="muted" style="margin:0;font-size:14px;line-height:1.5">Nothing waiting. Tag a highlight <strong>margins</strong> in Readwise and it will arrive here.</p>' : '') + '</section>';
+}
+
 // ---------- daily practice: lesson packs ----------
 const DSTEPS = [['read', 'Read', 3], ['apart', 'Take it apart', 3], ['rebuild', 'Rebuild', 6], ['compare', 'Compare', 3]];
 const pack = () => S.daily.packs.find((p) => p.id === S.daily.activePack) || S.daily.packs[0] || null;
@@ -749,7 +834,7 @@ function validatePack(o){
 }
 function backup(data=S){
   return JSON.stringify({format:'margins-backup',version:1,created:new Date().toISOString(),data},(key,value)=>
-    /^(?:margins-(pass|remember|azure|gh|open)|token|password|passcode|apiKey|azKey|ghToken|__proto__|constructor|prototype)$/i.test(key)?undefined:value);
+    /^(?:margins-(pass|remember|azure|gh|readwise|open)|token|password|passcode|apiKey|azKey|ghToken|__proto__|constructor|prototype)$/i.test(key)?undefined:value);
 }
 function readBackup(raw){
   const {format,version,data:d}=JSON.parse(raw);
@@ -914,6 +999,7 @@ function viewLibrary() {
   }).join('');
   return '<section class="pane"><div style="padding:36px 40px 100px;display:flex;flex-direction:column;gap:20px;max-width:860px">'
     + '<div><h1 class="h1">Library</h1><p class="muted" style="margin:8px 0 0;font-size:15px;line-height:1.55;max-width:560px">Import a book’s highlights as a Readwise Markdown export. Importing the same book again adds only new highlights; anything you deleted stays deleted.</p></div>'
+    + rwPanel()
     + backupPanel()
     + '<label class="btn primary" style="position:relative;align-self:flex-start;overflow:hidden">' + ICON.upload + 'Import Markdown file<input id="fileIn" type="file" multiple style="position:absolute;inset:0;opacity:0;cursor:pointer"></label>'
     + (T.importMsg ? '<p style="margin:-6px 0 0;font-size:14px;color:var(--accent)">' + esc(T.importMsg) + '</p>' : '')
@@ -981,6 +1067,7 @@ function viewWrite() {
   const opts = S.drafts.length ? S.drafts.map((d) => '<option value="' + d.id + '"' + (d.id === S.moveTarget ? ' selected' : '') + '>' + esc(d.title || 'Untitled draft') + '</option>').join('') : '<option value="">No drafts open</option>';
   const main = cur
     ? '<div class="wrap" style="max-width:740px;display:flex;flex-direction:column;gap:14px"><p class="eyebrow" style="color:var(--accent)">Writing from</p><blockquote class="prompt-q">' + esc(cur.text) + '</blockquote><p class="muted" style="margin:0;font-size:14px">' + esc(cur.source) + '</p>'
+      + (cur.note ? '<p class="hl-note" style="margin:0"><span>Your note</span> ' + esc(cur.note) + '</p>' : '')
       + '<div style="display:flex;align-items:center;gap:10px"><div class="clock" id="clock">' + clockText() + '</div><button class="btn primary" data-act="timer">' + (T.running ? 'Pause' : (T.seconds < 900 ? 'Resume' : 'Start 15 min')) + '</button><button class="btn ghost" data-act="timerReset">Reset</button></div>'
       + '<label class="sr" for="note">Your note on this highlight</label><textarea id="note" class="field write-area" data-field="note" placeholder="Don’t summarise it. Argue with it, extend it, or tell the story it reminds you of.">' + esc(note) + '</textarea>'
       + '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px"><span class="muted" id="noteWords" style="font-size:13px">' + wc(note) + ' words</span><label for="mt" class="muted" style="margin-left:auto;font-size:13px">Move to</label><select id="mt" class="field" style="width:auto;max-width:220px;min-height:44px" data-field="moveTarget">' + opts + '</select>'
@@ -1594,6 +1681,7 @@ function render() {
 function autosize(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
 function go(screen) { pauseCraft();
   S.screen = screen; T.confirmDelete = false;
+  if (screen === 'library') syncReadwise(false);
   if (screen === 'daily') {suggestStudy();syncPacks(true)}
   if (screen !== 'draft') { T.exportMsg = ''; T.exportFile = null; }
   save(); render();
@@ -1606,7 +1694,7 @@ async function hash(code, salt) {
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 function unlock() {
-  T.locked = false; suggestStudy(); setTimeout(() => syncPacks(true), 0);
+  T.locked = false; suggestStudy(); setTimeout(() => { syncPacks(true); syncReadwise(false); }, 0);
   try {
     sessionStorage.setItem('margins-open', '1');
     const r = document.getElementById('remember');
@@ -1708,6 +1796,7 @@ app.addEventListener('click', (e) => {
       const out = S.holder.find((x) => x.id === id), inn = T.pending;
       S.holder = S.holder.filter((x) => x.id !== id).concat([inn]);
       S.shelf = [out].concat(S.shelf.filter((x) => x.id !== id && x.id !== inn.id));
+      S.rw.inbox = S.rw.inbox.filter((x) => x.id !== inn.id);
       if (S.current === id || !S.current) S.current = inn.id;
       T.pending = null; save(); render(); toast('Shelved one and added the new prompt'); break;
     }
@@ -1743,6 +1832,13 @@ app.addEventListener('click', (e) => {
       localStorage.setItem(GH_KEY, JSON.stringify({ repo: repo, token: tok }));
       T.ghDraft = { repo: repo, token: '' }; T.showGh = false; render(); syncPacks(false); break;
     }
+    case 'rwToggle': T.showRw = !T.showRw; T.rwDraft = ''; T.rwMsg = ''; render(); break;
+    case 'rwSave': rwSave(); break;
+    case 'rwSync': syncReadwise(true); break;
+    case 'rwAll': syncReadwise(true, true); break;
+    case 'rwForget': try { localStorage.removeItem(RW_KEY); } catch (er) {} T.rwMsg = ''; T.showRw = false; render(); toast('Readwise token removed from this device'); break;
+    case 'rwAdd': { const h = rwItem(id); if (h) addToHolder({ id: h.id, text: h.text, source: [h.author, h.title].filter(Boolean).join(' · '), note: h.note }); break; }
+    case 'rwDismiss': { const sn = snap(); S.rw.inbox = S.rw.inbox.filter((x) => x.id !== id); save(); render(); toast('Dismissed. It stays in Readwise.', sn); break; }
     case 'ghSync': syncPacks(false); break;
     case 'ghForget': try { localStorage.removeItem(GH_KEY); } catch (er) {} T.syncMsg = ''; render(); break;
     case 'dLesson': T.clock=false;S.daily.activeLesson = id; S.daily.view = 'lesson'; S.daily.step = 'read'; dReset(); save(); render(); { const dp = document.getElementById('dailyPane'); if (dp) dp.scrollTop = 0; } break;
@@ -1781,6 +1877,7 @@ app.addEventListener('input', (e) => {
   const v = e.target.value;
   if (f === 'azKeyDraft') { T.azDraft.key = v; return; }
   if (f === 'ghRepo') { T.ghDraft.repo = v; return; }
+  if (f === 'rwToken') { T.rwDraft = v; return; }
   if (f === 'ghToken') { T.ghDraft.token = v; return; }
   if (f === 'pasteText') T.paste.text = v;
   else if (f === 'pasteTitle') T.paste.title = v;
@@ -1900,12 +1997,12 @@ function checkForUpdate() {
     .catch(() => {})
     .then(() => { checking = false; });
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { checkForUpdate(); if (!T.locked) syncPacks(true); } else flushSave(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { checkForUpdate(); if (!T.locked) { syncPacks(true); syncReadwise(false); } } else flushSave(); });
 window.addEventListener('pagehide',flushSave);
 if(!T.locked)suggestStudy();
 render();
 checkForUpdate();
-if (!T.locked) syncPacks(true);
+if (!T.locked) { syncPacks(true); syncReadwise(false); }
 try { if (sessionStorage.getItem('margins-updated') === '1') { sessionStorage.removeItem('margins-updated'); if (!T.locked) toast('Margins updated to the latest version'); } } catch (e) {}
 })();
 </script>
