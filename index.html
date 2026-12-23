@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Margins">
 <meta name="theme-color" content="#F6F1E7">
-<meta name="margins-version" content="2026-12-23.1">
+<meta name="margins-version" content="2026-12-23.2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -157,7 +157,8 @@ input,textarea{accent-color:var(--accent)}
 .say.btn{width:auto;padding:0 14px;border:1px solid var(--line);color:var(--ink)}
 .say svg{width:19px;height:19px}.say .stop{display:none}
 .say.on{color:var(--accent);background:var(--accentSoft)}.say.on .stop{display:block}.say.on svg:not(.stop){display:none}
-.sside{flex:none;display:flex;flex-direction:column;justify-content:space-between;align-items:center}
+.sside{flex:none;width:88px;display:flex;flex-wrap:wrap;justify-content:flex-end;align-content:space-between}
+.shelfrow .say{margin-left:-4px}
 .sitem.pool .say{align-self:center}
 .seqbar{flex-wrap:wrap}
 .seqbar select{width:auto;max-width:230px;min-height:44px}
@@ -385,6 +386,7 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 const ICON = {
   speaker: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>',
   stop: '<svg class="stop" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>',
+  back: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg>',
   bin: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/></svg>',
   tick: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
   shelf: '<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/></svg>',
@@ -435,7 +437,7 @@ S.drafts.forEach((d) => { d.seq = cleanSeq(d.seq); });
 S.rw = cleanRw(S.rw);
 const T = { showAzure: false, azAsk: false, say: null, sayNow: null, azDraft: { key: '', region: 'uksouth' }, storageInfo: '', confirmBook: null, locked: false, selecting: false, selected: {}, pending: null, toast: null, listening: false, showOther: false,
   confirmDelete: false, exportMsg: '', exportFile: null, importMsg: '', paste: { text: '', title: '', author: '' },
-  seconds: 900, running: false, timer: null, rwDraft: '', rwMsg: '', showRw: false, tsel: null, wg: null, full: false, tray: true, sopen: null, sread: false, speaking: null, rate: 1, voices: [], voiceURI: '' };
+  seconds: 900, running: false, timer: null, rwDraft: '', rwMsg: '', showRw: false, tsel: null, binAsk: null, wg: null, full: false, tray: true, sopen: null, sread: false, speaking: null, rate: 1, voices: [], voiceURI: '' };
 
 let saveTimer = null;
 function save() {
@@ -563,6 +565,22 @@ function takeFromHolder(id, toShelf) {
   if (toShelf) S.shelf = [item].concat(S.shelf.filter((x) => x.id !== id));
   if (S.current === id) S.current = S.holder[0] ? S.holder[0].id : null;
   save(); render(); toast(toShelf ? 'Moved to the shelf' : 'Removed from prompt holder', sn);
+}
+// Delete takes a highlight out of prompts, Canvas and shelf, and out of the open draft's sequence when deleted there.
+// Books in Read, other drafts' sequences, draft paragraphs and Readwise are left alone.
+function binHighlight(ref, item, sure) {
+  const d = draft(), i = item && d ? seqOf(d).find((x) => x.id === item) : null, note = (S.promptNotes[ref] || '').trim(), line = i ? i.line.trim() : '';
+  if (!sure && (note || line)) { T.binAsk = { ref: ref, item: item || '', note: note, line: line }; render(); return; }
+  const sn = snap();
+  S.holder = S.holder.filter((p) => p.id !== ref); S.shelf = S.shelf.filter((p) => p.id !== ref);
+  S.table.cards = S.table.cards.filter((c) => c.id !== ref); pruneGroups();
+  if (i) d.seq = d.seq.filter((x) => x !== i);
+  if (S.current === ref) S.current = S.holder[0] ? S.holder[0].id : null;
+  delete S.promptNotes[ref]; T.binAsk = null; T.tsel = null;
+  save(); render(); toast('Highlight deleted from Margins' + (ref.startsWith('rw') ? '. It stays in Readwise.' : ''), sn);
+}
+function binBtn(ref, item, words) {
+  return '<button class="' + (words ? 'btn sm ghost' : 'say') + '" data-act="bin" data-id="' + esc(ref) + '"' + (item ? ' data-item-id="' + esc(item) + '"' : '') + ' aria-label="Delete this highlight" title="Delete this highlight">' + ICON.bin + (words ? 'Delete' : '') + '</button>';
 }
 function deleteHighlights(ids) {
   if (!ids.length) return;
@@ -1069,12 +1087,12 @@ function seqPool() { // prompts and canvas cards that aren't in this running ord
 }
 function seqItem(i, n) {
   const grip = '<button class="sgrip" data-id="' + esc(i.id) + '" aria-label="Drag to move, or use the up and down arrow keys">' + ICON.grip + '</button>';
-  const x = '<button class="sx" data-act="sOut" data-id="' + esc(i.id) + '" aria-label="' + (i.kind === 'card' ? 'Take out of the sequence' : 'Remove') + '">×</button>';
+  const x = '<button class="sx" data-act="sOut" data-id="' + esc(i.id) + '" aria-label="Remove">×</button>';
   if (i.kind !== 'card') return '<div class="sitem ' + i.kind + '" data-item="' + esc(i.id) + '"><div class="sbody"><label class="sr" for="si-' + esc(i.id) + '">' + (i.kind === 'head' ? 'Section heading' : 'What is missing here') + '</label>' + (i.kind === 'gap' ? '<span class="gtag">Gap</span>' : '')
     + '<input id="si-' + esc(i.id) + '" data-field="seqText" data-id="' + esc(i.id) + '" value="' + esc(i.text) + '" autocomplete="off" placeholder="' + (i.kind === 'head' ? 'Section heading' : 'What’s missing here? An example, a counterpoint…') + '"></div>' + x + grip + '</div>';
   return '<div class="sitem quote" data-item="' + esc(i.id) + '"><span class="snum">' + n + '</span><div class="sbody"><p class="q' + (T.sopen === i.id ? ' open' : '') + '">' + esc(i.text) + '</p>'
     + (T.sopen === i.id && i.note ? '<p class="hl-note" style="margin:0"><span>Your note</span> ' + esc(i.note) + '</p>' : '') + '<p class="s">' + esc(i.source) + '</p>'
-    + '<label class="sr" for="si-' + esc(i.id) + '">Your line for this card</label><textarea id="si-' + esc(i.id) + '" class="sline" rows="1" data-field="seqLine" data-id="' + esc(i.id) + '" placeholder="So what? Say it in your own words.">' + esc(i.line) + '</textarea></div><div class="sside">' + x + sayBtn('h:' + i.ref, 'Listen to this highlight') + '</div>' + grip + '</div>';
+    + '<label class="sr" for="si-' + esc(i.id) + '">Your line for this card</label><textarea id="si-' + esc(i.id) + '" class="sline" rows="1" data-field="seqLine" data-id="' + esc(i.id) + '" placeholder="So what? Say it in your own words.">' + esc(i.line) + '</textarea></div><div class="sside">' + sayBtn('h:' + i.ref, 'Listen to this highlight') + binBtn(i.ref, i.id) + '<button class="say back" data-act="sOut" data-id="' + esc(i.id) + '" aria-label="Put back with your highlights" title="Put back with your highlights">' + ICON.back + '</button></div>' + grip + '</div>';
 }
 function viewSequence() {
   const d = draft();
@@ -1090,14 +1108,14 @@ function viewSequence() {
   return '<section class="canvas">' + bar + '<div class="seq"><div class="pane" id="seqList"><p class="eyebrow">Running order</p>'
     + items.map((i) => seqItem(i, i.kind === 'card' ? ++n : 0)).join('') + (items.length ? '' : '<div class="sempty">Drag a highlight here to begin.<br>Tapping one adds it to the end.</div>') + '</div>'
     + '<div class="pane" id="seqPool"><p class="eyebrow">Highlights · ' + pool.length + '</p>'
-    + (pool.map((p) => '<div class="sitem pool" data-pool="' + esc(p.id) + '" tabindex="0" role="button" aria-label="Add to the end: ' + esc(short(p.text, 80)) + '"><div class="sbody"><p class="q">' + esc(p.text) + '</p><p class="s">' + esc(p.source) + '</p></div>' + sayBtn('h:' + p.id, 'Listen to this highlight') + '<span class="sgrip" aria-hidden="true">' + ICON.grip + '</span></div>').join('')
+    + (pool.map((p) => '<div class="sitem pool" data-pool="' + esc(p.id) + '" tabindex="0" role="button" aria-label="Add to the end: ' + esc(short(p.text, 80)) + '"><div class="sbody"><p class="q">' + esc(p.text) + '</p><p class="s">' + esc(p.source) + '</p></div>' + sayBtn('h:' + p.id, 'Listen to this highlight') + binBtn(p.id) + '<span class="sgrip" aria-hidden="true">' + ICON.grip + '</span></div>').join('')
       || '<p class="muted" style="margin:0;font-size:14px;line-height:1.5">' + (items.length ? 'Everything is in your running order.' : 'Add highlights to your prompts in Library or Read and they will wait here. Cards on your Canvas show here too.') + '</p>') + '</div></div></section>';
 }
 function viewWrite() {
   const cur = curPrompt();
   const cards = S.holder.map((p) => '<div class="pcard' + (cur && cur.id === p.id ? ' on' : '') + '"><button class="pick" data-act="pick" data-id="' + esc(p.id) + '" aria-pressed="' + !!(cur && cur.id === p.id) + '"><span class="q">' + esc(short(p.text, 120)) + '</span><span class="s">' + esc(p.source) + '</span></button>'
     + '<div class="acts"><button class="btn sm" style="color:var(--accent);font-weight:600;background:var(--field)" data-act="shelve" data-id="' + esc(p.id) + '">' + ICON.shelf + 'Shelve</button><button class="btn sm" style="background:var(--field)" data-act="unhold" data-id="' + esc(p.id) + '">' + ICON.x + 'Remove</button></div></div>').join('');
-  const shelf = S.shelf.map((p) => '<div class="shelfrow"><span class="muted" style="flex:1;min-width:0">' + esc(short(p.text, 80)) + '</span><button class="btn sm" data-act="unshelve" data-id="' + esc(p.id) + '">Bring back</button></div>').join('');
+  const shelf = S.shelf.map((p) => '<div class="shelfrow"><span class="muted" style="flex:1;min-width:0">' + esc(short(p.text, 80)) + '</span><button class="btn sm" data-act="unshelve" data-id="' + esc(p.id) + '">Bring back</button>' + binBtn(p.id) + '</div>').join('');
   const note = cur ? (S.promptNotes[cur.id] || '') : '';
   if (!S.drafts.some((d) => d.id === S.moveTarget)) S.moveTarget = S.drafts[0] ? S.drafts[0].id : null;
   const opts = S.drafts.length ? S.drafts.map((d) => '<option value="' + d.id + '"' + (d.id === S.moveTarget ? ' selected' : '') + '>' + esc(d.title || 'Untitled draft') + '</option>').join('') : '<option value="">No drafts open</option>';
@@ -1149,6 +1167,9 @@ function overlays() {
       + '<h1 class="h1" style="font-size:30px;margin-bottom:26px">' + esc(b ? b.title : '') + '</h1>' + vis.map((h) => '<p>' + esc(h.text) + '</p>').join('') + '</div></div></div>';
   }
   if (T.azAsk) o += '<div class="scrim"><div class="dialog" role="dialog" aria-label="Set up Microsoft voice"><h2 class="h2">Set up Microsoft voice</h2><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">' + azFields() + '</div><button class="btn" style="align-self:flex-end" data-act="azCancel">Not now</button></div></div>';
+  if (T.binAsk) o += '<div class="scrim"><div class="dialog" role="dialog" aria-label="Delete this highlight?"><h2 class="h2">You’ve written on this highlight</h2><p class="muted" style="margin:0;font-size:14px;line-height:1.5">Deleting it deletes this too:</p>'
+    + (T.binAsk.line ? '<p style="margin:0"><strong>Your line:</strong> ' + esc(short(T.binAsk.line, 200)) + '</p>' : '') + (T.binAsk.note ? '<p style="margin:0"><strong>Your note in Write:</strong> ' + esc(short(T.binAsk.note, 200)) + '</p>' : '')
+    + '<div class="rowc" style="justify-content:flex-end"><button class="btn" data-act="binKeep">Keep it</button><button class="btn danger" data-act="binSure">Delete highlight and writing</button></div></div></div>';
   if (T.pending) {
     o += '<div class="scrim"><div class="dialog" role="dialog" aria-label="Prompt holder is full"><h2 class="h2">Your prompt holder is full</h2><p class="muted" style="margin:0;font-size:14px;line-height:1.5">It holds ' + HOLD + '. Shelve one to make room for: <em>' + esc(short(T.pending.text, 90)) + '</em></p>'
       + S.holder.map((p) => '<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)"><span style="flex:1;min-width:0;font-family:var(--serif);font-size:15px;line-height:1.4">' + esc(short(p.text, 110)) + '</span><button class="btn sm primary" data-act="swapIn" data-id="' + esc(p.id) + '">Shelve this</button></div>').join('')
@@ -1171,7 +1192,7 @@ function render() {
   if (S.screen === 'library') updateStorageInfo();
 }
 function autosize(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
-function go(screen) { if (T.say) nvStop(); T.azAsk = false; T.wg = null; T.full = false; T.tray = true; T.sread = false;
+function go(screen) { T.binAsk = null; if (T.say) nvStop(); T.azAsk = false; T.wg = null; T.full = false; T.tray = true; T.sread = false;
   S.screen = screen; T.confirmDelete = false;
   if (screen === 'library') syncReadwise(false);
   if (screen !== 'draft') { T.exportMsg = ''; T.exportFile = null; }
@@ -1224,6 +1245,9 @@ app.addEventListener('click', async (e) => {
     }
     case 'azForget': await vault.put(AZ_KEY,null); nvStop(); T.azStatus = ''; T.showAzure = false; render(); break;
     case 'azAll': azSpeak(b.highlights.filter((h) => S.section === 'all' || h.section === S.section)); break;
+    case 'bin': binHighlight(id, el.dataset.itemId); break;
+    case 'binKeep': T.binAsk = null; render(); break;
+    case 'binSure': if (T.binAsk) binHighlight(T.binAsk.ref, T.binAsk.item, true); break;
     case 'say': say(el.dataset.say); break;
     case 'azCancel': T.azAsk = false; T.azDraft.key = ''; render(); break;
     case 'azRate': { const r = [0.8, 1, 1.15, 1.3]; S.azRate = r[(r.indexOf(S.azRate || 1) + 1) % r.length]; save(); render(); break; }
@@ -1508,7 +1532,7 @@ function drawPanel() {
   const c = S.table.cards.find((x) => x.id === T.tsel), g = S.table.groups.find((x) => x.id === T.tsel);
   if (!c && !g && !S.table.cards.length && !S.table.groups.length) { p.innerHTML = '<p class="thint">Tap a prompt to put it on the table. Drag cards close together to make a cluster, then name the paragraph it could become.</p>'; return; }
   p.innerHTML = c ? '<div class="tpanel"><p class="full">' + esc(c.text) + '</p>' + (c.note ? '<p class="hl-note" style="margin:0"><span>Your note</span> ' + esc(c.note) + '</p>' : '') + '<p class="muted" style="margin:0;font-size:13px">' + esc(c.source) + '</p>'
-      + '<div class="rowc">' + sayBtn('h:' + c.id, 'Listen to this highlight') + '<button class="btn sm" data-act="tOff" data-id="' + esc(c.id) + '">Take off table</button><button class="btn sm ghost" data-act="tClose">Close</button></div></div>'
+      + '<div class="rowc">' + sayBtn('h:' + c.id, 'Listen to this highlight') + '<button class="btn sm" data-act="tOff" data-id="' + esc(c.id) + '">Take off table</button>' + binBtn(c.id, '', true) + '<button class="btn sm ghost" data-act="tClose">Close</button></div></div>'
     : g ? '<div class="tpanel"><label class="label" for="topic" style="margin:0">What is this paragraph about?</label><input id="topic" class="field" style="font-size:17px" data-field="topic" data-id="' + esc(g.id) + '" value="' + esc(g.name) + '" autocomplete="off" placeholder="Topic"><p class="muted" style="margin:0;font-size:13px">' + inGroup(g.id).length + (inGroup(g.id).length === 1 ? ' card' : ' cards') + '</p>'
       + '<button class="btn primary" data-act="tWrite" data-id="' + esc(g.id) + '">' + (g.text.trim() ? 'Continue writing' : 'Write this paragraph') + ' →</button><div class="rowc"><button class="btn sm" data-act="tClose">Done</button><button class="btn sm ghost" data-act="tSplit" data-id="' + esc(g.id) + '">Break up cluster</button></div></div>' : '';
 }
