@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Margins">
 <meta name="theme-color" content="#F6F1E7">
-<meta name="margins-version" content="2026-12-22.10">
+<meta name="margins-version" content="2026-12-23.1">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -153,6 +153,57 @@ input,textarea{accent-color:var(--accent)}
 .ref{flex:none;border-radius:5px;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.18);padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
 .ref .src{margin:0 -14px;padding:8px 14px;border-bottom:1.5px solid var(--red);font-size:12px;color:var(--soft)}
 .ref p:not(.hl-note){margin:0;font-family:var(--serif);font-size:17px;line-height:1.5;white-space:pre-line;-webkit-user-select:text;user-select:text}
+.say{flex:none;width:44px;height:44px;border:0;border-radius:8px;background:none;color:var(--soft);display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0}
+.say.btn{width:auto;padding:0 14px;border:1px solid var(--line);color:var(--ink)}
+.say svg{width:19px;height:19px}.say .stop{display:none}
+.say.on{color:var(--accent);background:var(--accentSoft)}.say.on .stop{display:block}.say.on svg:not(.stop){display:none}
+.sside{flex:none;display:flex;flex-direction:column;justify-content:space-between;align-items:center}
+.sitem.pool .say{align-self:center}
+.seqbar{flex-wrap:wrap}
+.seqbar select{width:auto;max-width:230px;min-height:44px}
+.seq{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+#seqList,#seqPool{position:relative;min-height:0;padding:20px 22px 140px;display:flex;flex-direction:column;gap:10px}
+#seqList{padding-left:3vw}
+#seqPool{background:var(--panel);border-left:1px solid var(--line);padding-right:3vw}
+#seqPool.drop{box-shadow:inset 0 0 0 3px var(--accent)}
+.sitem{flex:none;display:flex;align-items:stretch;border:1px solid var(--line);border-radius:10px;background:var(--card);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
+.sitem .sbody{flex:1;min-width:0;padding:12px 4px 12px 16px;display:flex;flex-direction:column;gap:5px}
+.sitem.quote .sbody{padding-bottom:6px}
+.sitem p{margin:0}
+.sitem .q{font-family:var(--serif);font-size:17px;line-height:1.42;white-space:pre-line;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.sitem .q.open{display:block}
+.sitem.pool .q{-webkit-line-clamp:5}
+.sitem .s{font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snum{flex:none;width:34px;padding:14px 0 0 14px;font-size:14px;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
+.snum+.sbody{padding-left:8px}
+.sgrip{flex:none;width:48px;border:0;background:none;padding:0;color:var(--soft);display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
+.sx{flex:none;width:40px;height:44px;border:0;background:none;color:var(--soft);font-size:20px}
+.sline{width:100%;border:0;border-top:1px solid var(--line);background:transparent;margin-top:3px;padding:8px 0 4px;font-family:inherit;font-weight:600;font-size:16px;line-height:1.45;color:var(--ink);resize:none;overflow:hidden;-webkit-user-select:text;user-select:text}
+.sline::placeholder{font-weight:400;color:var(--soft)}
+.sline:focus{outline:0;border-color:var(--accent)}
+.sitem input{width:100%;border:0;background:transparent;color:var(--ink);font-size:16px;min-height:30px;padding:0;-webkit-user-select:text;user-select:text}
+.sitem input:focus{outline:0}
+.sitem:focus-within{border-color:var(--accent)}
+.sitem.head{margin-top:14px;border-color:transparent;border-bottom-color:var(--ink);border-radius:0;background:transparent}
+.sitem.head .sbody{padding:8px 0}
+.sitem.head input{font-family:var(--serif);font-size:25px;min-height:36px}
+.sitem.gap{border:1.5px dashed var(--accent);background:transparent}
+.sitem.gap .sbody{flex-direction:row;align-items:center;padding:8px 0 8px 16px}
+.gtag{flex:none;font-size:13px;font-weight:600;color:var(--accent)}
+.sitem.head .sx,.sitem.gap .sx{align-self:center}
+.sitem.gone{position:absolute;visibility:hidden;pointer-events:none}
+.sitem.ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;overflow:hidden;box-shadow:0 16px 36px rgba(0,0,0,.28);background:var(--card)}
+.slot{flex:none;border:2px dashed var(--accent);border-radius:10px;background:var(--accentSoft)}
+.sempty{border:2px dashed var(--line);border-radius:10px;padding:44px 20px;text-align:center;color:var(--soft);font-family:var(--serif);font-size:19px;line-height:1.5}
+.slot~.sempty{display:none}
+.sread{max-width:680px;margin:0 auto;padding:36px 24px 120px;font-family:var(--serif);font-size:21px;line-height:1.6}
+.sread h2{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.2;margin:1.5em 0 .5em}.sread h2:first-child{margin-top:0}
+.sread p{margin:0 0 1em;white-space:pre-line}
+.sread .miss{display:block;width:100%;text-align:left;margin:0 0 1em;padding:10px 14px;border:1.5px dashed var(--line);border-radius:8px;background:none;color:var(--soft);font-family:inherit;font-size:17px;line-height:1.45}
+.cref{margin:0;padding:12px 14px;border-radius:6px;background:var(--bg);font-family:var(--serif);font-size:16px;line-height:1.5;color:var(--soft);white-space:pre-line}
+.cref.gap{border:1.5px dashed var(--accent);background:none}.cref strong{color:var(--accent);font-size:14px}
+.cnote{display:block;margin-top:8px;font-size:14px}
+@media(max-width:600px){.seq{grid-template-columns:none;grid-template-rows:minmax(0,1.3fr) minmax(0,1fr)}#seqPool{border-left:0;border-top:1px solid var(--line)}}
 .tpanel{position:absolute;right:16px;top:16px;width:min(360px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:10px;background:var(--bg);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.18);cursor:auto}
 .tpanel .full{margin:0;font-family:var(--serif);font-size:19px;line-height:1.5;-webkit-user-select:text;user-select:text}
 .thint{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:min(420px,80%);margin:0;text-align:center;font-family:var(--serif);font-size:20px;line-height:1.5;color:var(--soft);pointer-events:none}
@@ -333,6 +384,7 @@ const today = () => {const date=new Date();return new Date(date.getTime()-date.g
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const ICON = {
   speaker: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>',
+  stop: '<svg class="stop" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>',
   bin: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/></svg>',
   tick: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
   shelf: '<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/></svg>',
@@ -350,11 +402,11 @@ function defaults() {
     includeSources: true, day: { date: '', base: 0 },
     table: { cards: [], groups: [], view: { x: 40, y: 40, z: 1 } } };
 }
-// Highlights sent from Readwise: inbox (waiting), seen (ids already brought in), since (last complete check), last (time of last check)
+// Highlights sent from Readwise: inbox (waiting), seen (ids already brought in), since (last complete check), last (time of last check), full (time of last whole-library check)
 function cleanRw(x) {
   const o = x && typeof x === 'object' ? x : {};
   return { inbox: (Array.isArray(o.inbox) ? o.inbox : []).filter((h) => h && typeof h.id === 'string' && typeof h.text === 'string'),
-    seen: o.seen && typeof o.seen === 'object' && !Array.isArray(o.seen) ? o.seen : {}, since: typeof o.since === 'string' ? o.since : '', last: Number(o.last) || 0 };
+    seen: o.seen && typeof o.seen === 'object' && !Array.isArray(o.seen) ? o.seen : {}, since: typeof o.since === 'string' ? o.since : '', last: Number(o.last) || 0, full: Number(o.full) || 0 };
 }
 // Canvas: index cards on a table. Cards are copies of prompts; a group is a cluster of cards with a topic name.
 function cleanTable(x) {
@@ -368,16 +420,22 @@ function cleanTable(x) {
   const ok = num(v.x) && num(v.y) && v.z >= 0.3 && v.z <= 2;
   return { cards: cards, groups: groups, view: ok ? { x: v.x, y: v.y, z: v.z } : { x: 40, y: 40, z: 1 } };
 }
+// Sequence: each draft has its own running order of cards (highlights), headings and gaps
+function cleanSeq(x) {
+  return (Array.isArray(x) ? x : []).filter((i) => i && typeof i.id === 'string' && ['card', 'head', 'gap'].includes(i.kind) && typeof i.text === 'string')
+    .map((i) => i.kind === 'card' ? { id: i.id, kind: 'card', ref: String(i.ref || i.id), text: i.text, source: String(i.source || ''), note: String(i.note || ''), line: String(i.line || '') } : { id: i.id, kind: i.kind, text: i.text });
+}
 let S;
 try { S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) { S = defaults(); }
 // Daily Craft was retired in 2026-12-22.9. Anything saved in S.daily stays on the device and in backups, but nothing reads it.
 if (S.daily && !S.dailyRetired) { S.day = { date: '', base: 0 }; S.dailyRetired = true; }
-if (!['library', 'read', 'canvas', 'write', 'draft'].includes(S.screen)) S.screen = 'library';
+if (!['library', 'read', 'canvas', 'sequence', 'write', 'draft'].includes(S.screen)) S.screen = 'library';
 S.table = cleanTable(S.table);
+S.drafts.forEach((d) => { d.seq = cleanSeq(d.seq); });
 S.rw = cleanRw(S.rw);
-const T = { showAzure: false, azDraft: { key: '', region: 'uksouth' }, storageInfo: '', confirmBook: null, locked: false, selecting: false, selected: {}, pending: null, toast: null, listening: false, showOther: false,
+const T = { showAzure: false, azAsk: false, say: null, sayNow: null, azDraft: { key: '', region: 'uksouth' }, storageInfo: '', confirmBook: null, locked: false, selecting: false, selected: {}, pending: null, toast: null, listening: false, showOther: false,
   confirmDelete: false, exportMsg: '', exportFile: null, importMsg: '', paste: { text: '', title: '', author: '' },
-  seconds: 900, running: false, timer: null, rwDraft: '', rwMsg: '', showRw: false, tsel: null, wg: null, full: false, tray: true, speaking: null, rate: 1, voices: [], voiceURI: '' };
+  seconds: 900, running: false, timer: null, rwDraft: '', rwMsg: '', showRw: false, tsel: null, wg: null, full: false, tray: true, sopen: null, sread: false, speaking: null, rate: 1, voices: [], voiceURI: '' };
 
 let saveTimer = null;
 function save() {
@@ -518,9 +576,32 @@ function deleteHighlights(ids) {
 }
 
 // ---------- speech ----------
-function markSpeaking(id) {
+function markSpeaking(key) { // key: h: highlight, n: note in Write, c: paragraph in a draft, d: whole draft, g: cluster
+  T.sayNow = key ? (key.includes(':') ? key : 'h:' + key) : null; sayMarks();
+  const id = T.sayNow && T.sayNow.startsWith('h:') ? T.sayNow.slice(2) : null;
   document.querySelectorAll('.hl.speaking').forEach((n) => n.classList.remove('speaking'));
   if (id) { const n = document.querySelector('[data-hl="' + id + '"]'); if (n) n.classList.add('speaking'); }
+}
+const sayOn = (key) => T.say === key || T.sayNow === key;
+function sayBtn(key, label, words) {
+  return '<button class="say' + (sayOn(key) ? ' on' : '') + (words ? ' btn' : '') + '" data-act="say" data-say="' + esc(key) + '" aria-pressed="' + sayOn(key) + '" aria-label="' + label + '" title="' + label + '">' + ICON.speaker + ICON.stop + (words ? '<span>' + words + '</span>' : '') + '</button>';
+}
+function sayMarks() { document.querySelectorAll('[data-say]').forEach((b) => { const on = sayOn(b.dataset.say); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
+function sayItems(key) {
+  const id = key.slice(2), one = (t) => [{ id: key, text: t || '' }];
+  if (key[0] === 'n') return one(S.promptNotes[id]);
+  if (key[0] === 'g') return one((groupById(id) || {}).text);
+  if (key[0] === 'c') return one((S.drafts.flatMap((d) => d.chunks).find((c) => c.id === id) || {}).text);
+  if (key[0] === 'd') return (S.drafts.find((d) => d.id === id) || { chunks: [] }).chunks.map((c) => ({ id: 'c:' + c.id, text: c.text }));
+  const all = [S.holder, S.table.cards, S.shelf, S.rw.inbox].concat(S.books.map((b) => b.highlights)).flat();
+  return one((all.find((h) => h.id === id) || S.drafts.flatMap((d) => d.seq || []).find((i) => i.ref === id) || {}).text);
+}
+function say(key) { // tap to listen, tap again to stop
+  if (T.say === key || (!T.say && T.sayNow === key)) { nvStop(); markSpeaking(null); return; }
+  if (!azCreds()) { T.azAsk = true; T.azStatus = ''; render(); return; }
+  const items = sayItems(key).filter((i) => i.text.trim());
+  if (!items.length) { toast('Nothing written here yet'); return; }
+  azSpeak(items); T.say = key; sayMarks();
 }
 function stopSpeech() { T.speaking = null; markSpeaking(null); nvStop(); }
 
@@ -558,7 +639,7 @@ function playUrl(url, session) {
   });
 }
 function nvStop() {
-  NV.session++;
+  NV.session++; T.say = null; T.sayNow = null; sayMarks();
   if (NV.audio) { try { NV.audio.pause(); } catch (e) {} if (NV.audioDone) { const d = NV.audioDone; NV.audioDone = null; d(); } }
   if (azCreds()) azSet('Microsoft voice ready');
 }
@@ -625,7 +706,20 @@ function azUrl(text) {
     });
 }
 function azUsageText() { return 'Used this month on this device: ' + azUsed().toLocaleString('en-GB') + ' of ' + AZ_FREE.toLocaleString('en-GB') + ' free characters'; }
-function azSpeak(items) { playChunks(items, azUrl, azSet, 'Microsoft voice ready'); }
+function azSpeak(items) {
+  const done = 'Microsoft voice ready';
+  playChunks(items, azUrl, (m) => {
+    azSet(m); if (m === 'Preparing…' || m.startsWith('Reading ')) return;
+    T.say = null; T.sayNow = null; sayMarks();
+    if (m !== done && !document.getElementById('azStatus')) toast(m); // away from Read there is no status line, so say what went wrong
+  }, done);
+}
+function azFields() {
+  return '<span style="font-size:13px;line-height:1.5;width:100%">One-time setup: create a free Azure account, add a <strong>Speech</strong> resource on the <strong>Free (F0)</strong> tier, then copy <strong>Key 1</strong> and its <strong>Region</strong> from Keys and Endpoint. The key is stored on this device only.</span>'
+    + '<label class="sr" for="azRegion">Region</label><select id="azRegion" class="field" style="width:auto;min-height:44px;font-size:14px" data-field="azRegionDraft">' + AZ_REGIONS.map(([k, l]) => '<option value="' + k + '"' + (T.azDraft.region === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>'
+    + '<label class="sr" for="azKey">Key</label><input id="azKey" class="field" type="password" autocomplete="off" spellcheck="false" placeholder="Paste Key 1" style="flex:1;min-width:200px;min-height:44px" data-field="azKeyDraft" value="' + esc(T.azDraft.key) + '">'
+    + '<button class="btn sm primary" data-act="azSave">Save and test</button>' + '<span id="azStatus" class="muted" style="font-size:13px;width:100%">' + esc(T.azStatus || '') + '</span>';
+}
 
 // ---------- storage on this device ----------
 function cacheBytes() {
@@ -667,7 +761,7 @@ function toggleTimer() {
 // ---------- drafts & export ----------
 function draftParts(d) {
   const sources = [];
-  d.chunks.forEach((c) => (c.sources || [c.source]).forEach((x) => { if (x && sources.indexOf(x) < 0) sources.push(x); }));
+  d.chunks.filter((c) => c.text.trim()).forEach((c) => (c.sources || [c.source]).forEach((x) => { if (x && sources.indexOf(x) < 0) sources.push(x); }));
   return { title: (d.title || 'Untitled draft').trim(), paras: d.chunks.map((c) => c.text.trim()).filter(Boolean), sources: S.includeSources ? sources : [] };
 }
 function xmlEsc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -743,7 +837,7 @@ function rwGet(path, token) {
   return fetch(RW_API + path, { headers: { Authorization: 'Token ' + token }, cache: 'no-store', credentials: 'omit' })
     .catch(() => { throw new Error('Couldn’t reach Readwise. Check your connection.'); }).then((r) => {
       if (r.status === 401 || r.status === 403) throw new Error('Readwise didn’t accept the token. Copy it again from readwise.io/access_token.');
-      if (r.status === 429) { const w = Number(r.headers.get('Retry-After')); throw new Error('Readwise is busy. Try again in ' + (w > 60 ? Math.ceil(w / 60) + ' minutes.' : 'a minute.')); }
+      if (r.status === 429) { const w = Number(r.headers.get('Retry-After')); throw Object.assign(new Error('Readwise is busy. Try again in ' + (w > 60 ? Math.ceil(w / 60) + ' minutes.' : 'a minute.')), { busy: w || 20 }); }
       if (!r.ok) throw new Error('Readwise returned an error (' + r.status + '). Try again later.');
       return r.status === 204 ? null : r.json();
     });
@@ -760,8 +854,10 @@ async function rwSave() {
   } catch (e) { rwSay(e.message); return; } finally { rwBusy = false; }
   render(); return syncReadwise(true);
 }
-// all: look through the whole library rather than only what changed since the last check.
-async function syncReadwise(manual, all) {
+// Readwise doesn't count tagging as an update, so an old highlight tagged today only turns up in a whole-library check.
+// Fetch always checks the whole library. Automatic checks do so once a day, and otherwise look only at recent changes.
+async function syncReadwise(manual) {
+  const all = manual || Date.now() - S.rw.full > DAY;
   const token = rwToken();
   if (!token || rwBusy || T.locked) return;
   if (!manual && (navigator.onLine === false || Date.now() - S.rw.last < 15 * 60e3)) return;
@@ -772,7 +868,16 @@ async function syncReadwise(manual, all) {
   try {
     do {
       const q = new URLSearchParams(); if (since) q.set('updatedAfter', since); if (cur) q.set('pageCursor', cur);
-      const j = await rwGet('/export/?' + q, token);
+      let j, tries = 0;
+      for (;;) {
+        try { j = await rwGet('/export/?' + q, token); break; }
+        catch (e) { // a short wait when Readwise asks for one, then carry on from the same page
+          if (!e.busy || e.busy > 60 || !page || ++tries > 5) throw e;
+          rwSay('Readwise asked for a short pause. Carrying on in ' + e.busy + ' seconds…');
+          await new Promise((ok) => setTimeout(ok, e.busy * 1000));
+          if (rwToken() !== token) return;
+        }
+      }
       if (!j || !Array.isArray(j.results)) throw new Error('Readwise sent something Margins couldn’t read. Try again later.');
       j.results.forEach((b) => (b.highlights || []).forEach((h) => {
         if (h.is_deleted || !filled(h.text) || !(h.tags || []).some((t) => String(t && t.name).trim().toLowerCase() === RW_TAG)) return;
@@ -785,7 +890,7 @@ async function syncReadwise(manual, all) {
     if (rwToken() !== token) return; // removed or changed while checking
     const fresh = found.filter((h, i) => !S.rw.seen[h.id] && found.findIndex((x) => x.id === h.id) === i);
     const before = S.rw;
-    S.rw = { inbox: fresh.concat(before.inbox), seen: Object.assign({}, before.seen), since: new Date(started).toISOString(), last: Date.now() };
+    S.rw = { inbox: fresh.concat(before.inbox), seen: Object.assign({}, before.seen), since: new Date(started).toISOString(), last: Date.now(), full: all ? started : before.full };
     fresh.forEach((h) => { S.rw.seen[h.id] = 1; });
     if (!flushSave()) { S.rw = before; throw new Error('Storage full. Save a backup and free some space, then try again.'); }
     const n = fresh.length, msg = n + ' new highlight' + (n === 1 ? '' : 's') + ' from Readwise';
@@ -800,13 +905,13 @@ function rwPanel() {
   const items = S.rw.inbox.map((h) => '<article class="hl" style="padding:18px 0"><div style="flex:1;min-width:0"><p class="hl-text" style="font-size:19px;white-space:pre-line">' + esc(h.text) + '</p>'
     + (h.note ? '<p class="hl-note"><span>Your note</span> ' + esc(h.note) + '</p>' : '')
     + '<p class="muted" style="margin:10px 0 0;font-size:13px">' + esc([h.author, h.title].filter(Boolean).join(' · ')) + '</p>'
-    + '<div class="hl-actions"><button class="btn sm pill" data-act="rwAdd" data-id="' + esc(h.id) + '">Add to prompts</button><button class="btn sm pill ghost" data-act="rwDismiss" data-id="' + esc(h.id) + '">Dismiss</button></div></div></article>').join('');
+    + '<div class="hl-actions">' + sayBtn('h:' + h.id, 'Listen to this highlight') + '<button class="btn sm pill" data-act="rwAdd" data-id="' + esc(h.id) + '">Add to prompts</button><button class="btn sm pill ghost" data-act="rwDismiss" data-id="' + esc(h.id) + '">Dismiss</button></div></div></article>').join('');
   const setup = !T.showRw
     ? '<p class="muted" style="margin:0;font-size:14px;line-height:1.5">Tag a highlight <strong>margins</strong> in Readwise and it will arrive here, ready to write from.</p><button class="btn" style="align-self:flex-start" data-act="rwToggle">Connect Readwise</button>'
     : '<p style="margin:0;font-size:14px;line-height:1.5">Copy your access token from <a style="color:var(--accent)" href="https://readwise.io/access_token" target="_blank" rel="noopener">readwise.io/access_token</a> and paste it here. It stays on this device. The token gives full access to your Readwise account, but Margins only reads from it.</p>'
       + '<label class="label" for="rwTok" style="margin:0">Readwise access token</label><input id="rwTok" class="field" type="password" data-field="rwToken" value="' + esc(T.rwDraft) + '" autocomplete="off" spellcheck="false">'
       + '<div class="rowc"><button class="btn primary" data-act="rwSave">Save and check</button><button class="btn ghost" data-act="rwToggle">Cancel</button></div>' + msg;
-  const live = '<div class="rowc"><button class="btn primary" data-act="rwSync">Fetch from Readwise</button><button class="btn link" data-act="rwAll">Check whole library</button><button class="btn link" data-act="rwForget">Remove token</button></div>' + msg;
+  const live = '<div class="rowc"><button class="btn primary" data-act="rwSync">Fetch from Readwise</button><button class="btn link" data-act="rwForget">Remove token</button></div>' + msg;
   return '<section class="card" aria-label="From Readwise" style="display:flex;flex-direction:column;gap:12px"><h2 class="h2">From Readwise' + (n ? ' · ' + n : '') + '</h2>' + (on ? live : setup)
     + (items ? '<div>' + items + '</div>' : on ? '<p class="muted" style="margin:0;font-size:14px;line-height:1.5">Nothing waiting. Tag a highlight <strong>margins</strong> in Readwise and it will arrive here.</p>' : '') + '</section>';
 }
@@ -856,7 +961,7 @@ app.addEventListener('change',async e=>{
 
 // ---------- views ----------
 function header() {
-  const tabs = [['library', 'Library'], ['read', 'Read'], ['canvas', 'Canvas'], ['write', 'Write'], ['draft', 'Draft']]
+  const tabs = [['library', 'Library'], ['read', 'Read'], ['canvas', 'Canvas'], ['sequence', 'Sequence'], ['write', 'Write'], ['draft', 'Draft']]
     .map(([k, l]) => '<button class="tab' + (S.screen === k ? ' on' : '') + '" data-act="go" data-id="' + k + '"' + (S.screen === k ? ' aria-current="page"' : '') + '>' + l + '</button>').join('');
   return '<header class="top"><div style="display:flex;align-items:center;gap:24px"><div class="brand">Margins</div><nav class="nav" aria-label="Views">' + tabs + '</nav></div>'
     + '<div class="top-right"><span id="words" class="hide-narrow">' + wordsToday() + ' words today</span><button class="btn" data-act="theme">' + (S.theme === 'paper' ? 'Night look' : 'Paper look') + '</button><button class="btn ghost" data-act="lock" title="Lock Margins and ask for the passcode next time">Lock</button></div></header>';
@@ -904,7 +1009,7 @@ function viewRead() {
     return head + '<article class="hl' + (T.speaking === h.id ? ' speaking' : '') + '" data-hl="' + h.id + '">'
       + (T.selecting ? '<button class="check' + (sel ? ' on' : '') + '" role="checkbox" aria-checked="' + sel + '" aria-label="Select highlight" data-act="toggleSel" data-id="' + h.id + '">' + ICON.tick + '</button>' : '')
       + '<div style="flex:1;min-width:0"><p class="hl-text">' + esc(h.text) + '</p>' + (h.note ? '<p class="hl-note"><span>Your note</span> ' + esc(h.note) + '</p>' : '') + '<div class="hl-actions">'
-      + (azCreds() ? '<button class="btn sm pill" data-act="azOne" data-id="' + h.id + '">Listen</button>' : '')
+      + sayBtn('h:' + h.id, 'Listen to this highlight')
       + '<button class="btn sm pill' + (ih ? ' on' : '') + '" aria-pressed="' + ih + '" data-act="togglePrompt" data-id="' + h.id + '">' + (ih ? '✓ In prompts' : 'Add to prompts') + '</button>'
       + '<button class="btn sm icon pill" style="margin-left:auto;color:var(--soft)" aria-label="Delete highlight" data-act="delOne" data-id="' + h.id + '">' + ICON.bin + '</button>'
       + '</div></div></article>';
@@ -924,10 +1029,7 @@ function viewRead() {
         + '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:8px"><span id="azStatus" class="muted" style="font-size:13px">' + esc(T.azStatus || '') + '</span><span id="azUsage" class="muted" style="font-size:12px;margin-left:auto">' + azUsageText() + '</span><button class="btn link" style="font-size:12px;min-height:32px" data-act="azForget">Remove key</button></div>'
       : '<div class="toolbar"><button class="btn primary pill" data-act="listen">' + ICON.speaker + 'Listen with Siri voice</button><span class="muted hide-narrow" style="font-size:13px">or select any passage and tap Speak</span>'
         + '<button class="btn pill' + (T.showAzure ? ' on' : '') + '" style="margin-left:auto" aria-expanded="' + T.showAzure + '" data-act="toggleAzure">Set up Microsoft voice</button></div>'
-        + (T.showAzure ? '<div class="backup">' + '<span style="font-size:13px;line-height:1.5;width:100%">One-time setup: create a free Azure account, add a <strong>Speech</strong> resource on the <strong>Free (F0)</strong> tier, then copy <strong>Key 1</strong> and its <strong>Region</strong> from Keys and Endpoint. The key is stored on this device only.</span>'
-          + '<label class="sr" for="azRegion">Region</label><select id="azRegion" class="field" style="width:auto;min-height:44px;font-size:14px" data-field="azRegionDraft">' + AZ_REGIONS.map(([k, l]) => '<option value="' + k + '"' + (T.azDraft.region === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>'
-          + '<label class="sr" for="azKey">Key</label><input id="azKey" class="field" type="password" autocomplete="off" spellcheck="false" placeholder="Paste Key 1" style="flex:1;min-width:200px;min-height:44px" data-field="azKeyDraft" value="' + esc(T.azDraft.key) + '">'
-          + '<button class="btn sm primary" data-act="azSave">Save and test</button>' + '<span id="azStatus" class="muted" style="font-size:13px;width:100%">' + esc(T.azStatus || '') + '</span></div>' : ''))
+        + (T.showAzure ? '<div class="backup">' + azFields() + '</div>' : ''))
     + '<div class="selbar">' + (T.selecting
       ? '<strong style="font-size:14px">' + nSel + ' selected</strong><button class="btn sm" data-act="selectAll">Select all</button><button class="btn sm danger" data-act="delSel"' + (nSel ? '' : ' disabled') + '>Delete selected</button><button class="btn sm ghost" style="margin-left:auto" data-act="selDone">Done</button>'
       : '<button class="btn sm" data-act="selStart">Select</button><span class="muted" style="font-size:13px">' + visible.length + ' highlights</span>') + '</div>'
@@ -940,10 +1042,10 @@ function draftOptions() {
 function viewCluster(g) {
   const cards = inGroup(g.id).sort((a, b) => a.y - b.y || a.x - b.x), opts = draftOptions();
   return '<aside class="side cards" id="clusterCards"><button class="btn" style="align-self:flex-start" data-act="tBack">← Back to canvas</button>'
-    + (cards.map((c) => '<div class="ref"><div class="src">' + esc(c.source || 'No source') + '</div><p>' + esc(c.text) + '</p>' + (c.note ? '<p class="hl-note" style="margin:0"><span>Your note</span> ' + esc(c.note) + '</p>' : '') + ((S.promptNotes[c.id] || '').trim() ? '<p class="hl-note" style="margin:0"><span>From Write</span> ' + esc(S.promptNotes[c.id]) + '</p>' : '') + '</div>').join('') || '<p class="muted" style="margin:0;font-size:14px">No cards in this cluster yet.</p>') + '</aside>'
+    + (cards.map((c) => '<div class="ref"><div class="src" style="display:flex;align-items:center;gap:8px"><span style="flex:1;min-width:0">' + esc(c.source || 'No source') + '</span>' + sayBtn('h:' + c.id, 'Listen to this highlight') + '</div><p>' + esc(c.text) + '</p>' + (c.note ? '<p class="hl-note" style="margin:0"><span>Your note</span> ' + esc(c.note) + '</p>' : '') + ((S.promptNotes[c.id] || '').trim() ? '<p class="hl-note" style="margin:0"><span>From Write</span> ' + esc(S.promptNotes[c.id]) + '</p>' : '') + '</div>').join('') || '<p class="muted" style="margin:0;font-size:14px">No cards in this cluster yet.</p>') + '</aside>'
     + '<section class="pane" id="clusterPane"><div class="wrap" style="max-width:740px;display:flex;flex-direction:column;gap:14px"><label class="label" for="ptopic" style="margin:0">What is this paragraph about?</label><input id="ptopic" class="dtitle" style="flex:none" data-field="topic" data-id="' + esc(g.id) + '" value="' + esc(g.name) + '" autocomplete="off" placeholder="Topic">'
     + '<label class="sr" for="para">Your paragraph</label><textarea id="para" class="field write-area" style="min-height:320px" data-field="para" placeholder="Say what these cards add up to, in your own words.">' + esc(g.text) + '</textarea>'
-    + '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px"><span class="muted" id="paraWords" style="font-size:13px">' + wc(g.text) + ' words</span><label for="cmt" class="muted" style="margin-left:auto;font-size:13px">Send to</label><select id="cmt" class="field" style="width:auto;max-width:220px;min-height:44px" data-field="moveTarget">' + opts + '</select>'
+    + '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">' + sayBtn('g:' + g.id, 'Listen to what you have written', 'Listen') + '<span class="muted" id="paraWords" style="font-size:13px">' + wc(g.text) + ' words</span><label for="cmt" class="muted" style="margin-left:auto;font-size:13px">Send to</label><select id="cmt" class="field" style="width:auto;max-width:220px;min-height:44px" data-field="moveTarget">' + opts + '</select>'
     + '<button class="btn primary" id="sendBtn" data-act="tSend"' + (g.text.trim() && S.moveTarget ? '' : ' disabled') + '>Send to draft →</button></div></div></section>';
 }
 function viewCanvas() {
@@ -959,6 +1061,38 @@ function viewCanvas() {
     + (T.tray ? '<div class="tray" aria-label="Prompts not on the table">' + (off.length > 1 ? '<button class="btn" style="flex:none" data-act="tAll">Put all on table</button>' : '')
       + (tray || '<p class="muted" style="margin:0;font-size:14px">' + (S.holder.length ? 'All your prompts are on the table.' : 'Your prompt holder is empty. Add highlights from Read or Library first.') + '</p>') + '</div>' : '') + '</section>';
 }
+const seqOf = (d) => d.seq || (d.seq = []);
+function seqPool() { // prompts and canvas cards that aren't in this running order yet
+  const d = draft(), used = new Set(d ? seqOf(d).map((i) => i.ref) : []), out = [];
+  S.holder.concat(S.table.cards).forEach((p) => { if (!used.has(p.id)) { used.add(p.id); out.push(p); } });
+  return out;
+}
+function seqItem(i, n) {
+  const grip = '<button class="sgrip" data-id="' + esc(i.id) + '" aria-label="Drag to move, or use the up and down arrow keys">' + ICON.grip + '</button>';
+  const x = '<button class="sx" data-act="sOut" data-id="' + esc(i.id) + '" aria-label="' + (i.kind === 'card' ? 'Take out of the sequence' : 'Remove') + '">×</button>';
+  if (i.kind !== 'card') return '<div class="sitem ' + i.kind + '" data-item="' + esc(i.id) + '"><div class="sbody"><label class="sr" for="si-' + esc(i.id) + '">' + (i.kind === 'head' ? 'Section heading' : 'What is missing here') + '</label>' + (i.kind === 'gap' ? '<span class="gtag">Gap</span>' : '')
+    + '<input id="si-' + esc(i.id) + '" data-field="seqText" data-id="' + esc(i.id) + '" value="' + esc(i.text) + '" autocomplete="off" placeholder="' + (i.kind === 'head' ? 'Section heading' : 'What’s missing here? An example, a counterpoint…') + '"></div>' + x + grip + '</div>';
+  return '<div class="sitem quote" data-item="' + esc(i.id) + '"><span class="snum">' + n + '</span><div class="sbody"><p class="q' + (T.sopen === i.id ? ' open' : '') + '">' + esc(i.text) + '</p>'
+    + (T.sopen === i.id && i.note ? '<p class="hl-note" style="margin:0"><span>Your note</span> ' + esc(i.note) + '</p>' : '') + '<p class="s">' + esc(i.source) + '</p>'
+    + '<label class="sr" for="si-' + esc(i.id) + '">Your line for this card</label><textarea id="si-' + esc(i.id) + '" class="sline" rows="1" data-field="seqLine" data-id="' + esc(i.id) + '" placeholder="So what? Say it in your own words.">' + esc(i.line) + '</textarea></div><div class="sside">' + x + sayBtn('h:' + i.ref, 'Listen to this highlight') + '</div>' + grip + '</div>';
+}
+function viewSequence() {
+  const d = draft();
+  if (!d) return '<div class="empty">No drafts open. Each draft has its own sequence.<br><button class="btn primary" style="margin-top:14px" data-act="newDraft">Start a draft</button></div>';
+  const items = seqOf(d), pool = seqPool(), made = d.chunks.some((c) => c.from); let n = 0;
+  const bar = '<div class="tbar seqbar"><label class="sr" for="sd">Draft</label><select id="sd" class="field" data-field="seqDraft">' + S.drafts.map((x) => '<option value="' + x.id + '"' + (x.id === d.id ? ' selected' : '') + '>' + esc(x.title || 'Untitled draft') + '</option>').join('') + '</select>'
+    + (T.sread ? '' : '<button class="btn sm" data-act="sHead">+ Heading</button><button class="btn sm" data-act="sGap">+ Gap</button>') + '<span style="flex:1"></span>'
+    + '<button class="btn sm' + (T.sread ? ' soft' : '') + '" data-act="sRead"' + (items.length ? '' : ' disabled') + '>' + (T.sread ? 'Back to cards' : 'Read it through') + '</button>'
+    + '<button class="btn sm" data-act="sFull">' + (T.full ? 'Exit full screen' : 'Full screen') + '</button><button class="btn sm primary" data-act="sDraft"' + (items.some((i) => i.kind !== 'head') ? '' : ' disabled') + '>' + (made ? 'Update draft' : 'Create draft') + ' →</button></div>';
+  if (T.sread) return '<section class="canvas">' + bar + '<div class="pane" id="seqRead"><article class="sread">' + items.map((i) => i.kind === 'head' ? '<h2>' + esc(i.text.trim() || 'Untitled section') + '</h2>'
+    : i.kind === 'gap' ? '<p class="miss"><strong>Gap</strong> ' + esc(i.text.trim() || 'something is missing here') + '</p>'
+    : i.line.trim() ? '<p>' + esc(i.line) + '</p>' : '<button class="miss" data-act="sLine" data-id="' + esc(i.id) + '">No line yet for “' + esc(short(i.text, 70)) + '”</button>').join('') + '</article></div></section>';
+  return '<section class="canvas">' + bar + '<div class="seq"><div class="pane" id="seqList"><p class="eyebrow">Running order</p>'
+    + items.map((i) => seqItem(i, i.kind === 'card' ? ++n : 0)).join('') + (items.length ? '' : '<div class="sempty">Drag a highlight here to begin.<br>Tapping one adds it to the end.</div>') + '</div>'
+    + '<div class="pane" id="seqPool"><p class="eyebrow">Highlights · ' + pool.length + '</p>'
+    + (pool.map((p) => '<div class="sitem pool" data-pool="' + esc(p.id) + '" tabindex="0" role="button" aria-label="Add to the end: ' + esc(short(p.text, 80)) + '"><div class="sbody"><p class="q">' + esc(p.text) + '</p><p class="s">' + esc(p.source) + '</p></div>' + sayBtn('h:' + p.id, 'Listen to this highlight') + '<span class="sgrip" aria-hidden="true">' + ICON.grip + '</span></div>').join('')
+      || '<p class="muted" style="margin:0;font-size:14px;line-height:1.5">' + (items.length ? 'Everything is in your running order.' : 'Add highlights to your prompts in Library or Read and they will wait here. Cards on your Canvas show here too.') + '</p>') + '</div></div></section>';
+}
 function viewWrite() {
   const cur = curPrompt();
   const cards = S.holder.map((p) => '<div class="pcard' + (cur && cur.id === p.id ? ' on' : '') + '"><button class="pick" data-act="pick" data-id="' + esc(p.id) + '" aria-pressed="' + !!(cur && cur.id === p.id) + '"><span class="q">' + esc(short(p.text, 120)) + '</span><span class="s">' + esc(p.source) + '</span></button>'
@@ -968,11 +1102,11 @@ function viewWrite() {
   if (!S.drafts.some((d) => d.id === S.moveTarget)) S.moveTarget = S.drafts[0] ? S.drafts[0].id : null;
   const opts = S.drafts.length ? S.drafts.map((d) => '<option value="' + d.id + '"' + (d.id === S.moveTarget ? ' selected' : '') + '>' + esc(d.title || 'Untitled draft') + '</option>').join('') : '<option value="">No drafts open</option>';
   const main = cur
-    ? '<div class="wrap" style="max-width:740px;display:flex;flex-direction:column;gap:14px"><p class="eyebrow" style="color:var(--accent)">Writing from</p><blockquote class="prompt-q">' + esc(cur.text) + '</blockquote><p class="muted" style="margin:0;font-size:14px">' + esc(cur.source) + '</p>'
+    ? '<div class="wrap" style="max-width:740px;display:flex;flex-direction:column;gap:14px"><p class="eyebrow" style="color:var(--accent)">Writing from</p><blockquote class="prompt-q">' + esc(cur.text) + '</blockquote><div style="display:flex;align-items:center;gap:8px">' + sayBtn('h:' + cur.id, 'Listen to this highlight') + '<p class="muted" style="margin:0;font-size:14px">' + esc(cur.source) + '</p></div>'
       + (cur.note ? '<p class="hl-note" style="margin:0"><span>Your note</span> ' + esc(cur.note) + '</p>' : '')
       + '<div style="display:flex;align-items:center;gap:10px"><div class="clock" id="clock">' + clockText() + '</div><button class="btn primary" data-act="timer">' + (T.running ? 'Pause' : (T.seconds < 900 ? 'Resume' : 'Start 15 min')) + '</button><button class="btn ghost" data-act="timerReset">Reset</button></div>'
       + '<label class="sr" for="note">Your note on this highlight</label><textarea id="note" class="field write-area" data-field="note" placeholder="Don’t summarise it. Argue with it, extend it, or tell the story it reminds you of.">' + esc(note) + '</textarea>'
-      + '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px"><span class="muted" id="noteWords" style="font-size:13px">' + wc(note) + ' words</span><label for="mt" class="muted" style="margin-left:auto;font-size:13px">Move to</label><select id="mt" class="field" style="width:auto;max-width:220px;min-height:44px" data-field="moveTarget">' + opts + '</select>'
+      + '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">' + sayBtn('n:' + cur.id, 'Listen to what you have written', 'Listen') + '<span class="muted" id="noteWords" style="font-size:13px">' + wc(note) + ' words</span><label for="mt" class="muted" style="margin-left:auto;font-size:13px">Move to</label><select id="mt" class="field" style="width:auto;max-width:220px;min-height:44px" data-field="moveTarget">' + opts + '</select>'
       + '<button class="btn primary" id="moveBtn" data-act="moveNote"' + (note.trim() && S.moveTarget ? '' : ' disabled') + '>Move note to draft →</button></div></div>'
     : '<div class="empty">Pick a highlight to write from. Add one from Read, or paste one in Library.</div>';
   return '<aside class="side" style="width:330px"><p class="eyebrow">Prompt holder · ' + S.holder.length + ' of ' + HOLD + '</p>'
@@ -989,17 +1123,18 @@ function viewDraft() {
   if (!d) return out + '<div class="empty">No drafts open. Start a new one for your next topic.</div></div>';
   out += '<div class="dbar"><label class="sr" for="dtitle">Draft title</label><input id="dtitle" class="dtitle" data-field="draftTitle" value="' + esc(d.title) + '" placeholder="Name this draft">'
     + '<label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;min-height:44px" class="muted"><input type="checkbox" data-field="sources"' + (S.includeSources ? ' checked' : '') + ' style="width:18px;height:18px">Sources list</label>'
-    + '<button class="btn primary" data-act="exportWord">Export Word</button><button class="btn" data-act="copy">Copy</button><button class="btn icon" style="width:44px;color:var(--soft)" aria-label="Delete this draft" data-act="askDelDraft">' + ICON.bin + '</button></div>';
+    + sayBtn('d:' + d.id, 'Listen to the whole draft', 'Listen') + '<button class="btn primary" data-act="exportWord">Export Word</button><button class="btn" data-act="copy">Copy</button><button class="btn icon" style="width:44px;color:var(--soft)" aria-label="Delete this draft" data-act="askDelDraft">' + ICON.bin + '</button></div>';
   if (T.exportMsg) out += '<div class="notice"><span style="color:var(--accent)">' + esc(T.exportMsg) + '</span>' + (T.exportFile ? '<button class="btn sm primary" data-act="shareWord">Save or share file</button>' : '') + '</div>';
-  if (T.confirmDelete) out += '<div class="notice warn"><span style="flex:1">Delete “' + esc(d.title || 'Untitled draft') + '” for good? Export it first if you haven’t.</span><button class="btn sm danger" data-act="delDraft">Delete draft</button><button class="btn sm" data-act="keepDraft">Keep it</button></div>';
+  if (T.confirmDelete) out += '<div class="notice warn"><span style="flex:1">Delete “' + esc(d.title || 'Untitled draft') + '”' + (d.seq && d.seq.length ? ' and its sequence' : '') + ' for good? Export it first if you haven’t.</span><button class="btn sm danger" data-act="delDraft">Delete draft</button><button class="btn sm" data-act="keepDraft">Keep it</button></div>';
   const chunks = d.chunks.map((c, i) => '<div class="chunk" data-chunk="' + i + '"><button class="grab" aria-label="Drag to reorder" data-grab="' + i + '">' + ICON.grip + '</button>'
-    + '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">' + (c.topic ? '<p class="eyebrow" style="color:var(--accent)">' + esc(c.topic) + '</p>' : '') + '<label class="sr" for="ch-' + c.id + '">Paragraph ' + (i + 1) + '</label><textarea id="ch-' + c.id + '" class="chunk-text" rows="2" data-field="chunk" data-id="' + c.id + '" placeholder="Write a new paragraph…">' + esc(c.text) + '</textarea>'
+    + '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">' + (c.topic ? '<p class="eyebrow" style="color:var(--accent)">' + esc(c.topic) + '</p>' : '') + '<label class="sr" for="ch-' + c.id + '">Paragraph ' + (i + 1) + '</label><textarea id="ch-' + c.id + '" class="chunk-text" rows="2" data-field="chunk" data-id="' + c.id + '" placeholder="' + (c.gap ? 'Fill this gap…' : 'Write a new paragraph…') + '">' + esc(c.text) + '</textarea>'
+    + (c.gap ? '<p class="cref gap"><strong>Gap</strong> ' + esc(c.gap) + '</p>' : '') + (c.quote ? '<blockquote class="cref">' + esc(c.quote) + (c.note ? '<span class="cnote">Your note: ' + esc(c.note) + '</span>' : '') + '</blockquote>' : '')
     + '<div style="display:flex;align-items:center;gap:6px">' + (c.source ? '<span class="chip">From: ' + esc(c.source) + '</span>' : '')
-    + '<button class="btn sm icon" style="margin-left:auto;width:36px" aria-label="Move paragraph up" data-act="up" data-idx="' + i + '"' + (i === 0 ? ' disabled' : '') + '>↑</button><button class="btn sm icon" style="width:36px" aria-label="Move paragraph down" data-act="down" data-idx="' + i + '"' + (i === d.chunks.length - 1 ? ' disabled' : '') + '>↓</button><button class="btn sm icon" style="width:36px;color:var(--soft)" aria-label="Delete paragraph" data-act="delChunk" data-id="' + c.id + '">×</button></div></div></div>').join('');
+    + '<span style="margin-left:auto"></span>' + sayBtn('c:' + c.id, 'Listen to this paragraph') + '<button class="btn sm icon" style="width:36px" aria-label="Move paragraph up" data-act="up" data-idx="' + i + '"' + (i === 0 ? ' disabled' : '') + '>↑</button><button class="btn sm icon" style="width:36px" aria-label="Move paragraph down" data-act="down" data-idx="' + i + '"' + (i === d.chunks.length - 1 ? ' disabled' : '') + '>↓</button><button class="btn sm icon" style="width:36px;color:var(--soft)" aria-label="Delete paragraph" data-act="delChunk" data-id="' + c.id + '">×</button></div></div></div>').join('');
   const words = d.chunks.reduce((n, c) => n + wc(c.text), 0);
   out += '<div class="pane" id="chunks"><div style="max-width:780px;margin:0 auto;padding:22px 24px 100px;display:flex;flex-direction:column;gap:12px">'
     + '<p class="muted" style="margin:0 0 4px;font-size:13px">Hold the handle and drag to reorder paragraphs. Arrows move one step.</p>'
-    + (chunks || '<p class="muted" style="margin:20px 0;font-size:15px">No paragraphs yet. Move a note here from Write, or add a paragraph below.</p>')
+    + (chunks || '<p class="muted" style="margin:20px 0;font-size:15px">No paragraphs yet. Arrange highlights in Sequence, move a note here from Write, or add a paragraph below.</p>')
     + '<button class="btn" style="align-self:flex-start;border-style:dashed;color:var(--accent);font-weight:600" data-act="addChunk">+ Add paragraph</button><p class="muted" id="draftWords" style="margin:6px 0 0;font-size:13px">' + words + ' words in this draft</p></div></div></div>';
   return out;
 }
@@ -1013,6 +1148,7 @@ function overlays() {
       + '<button class="btn" data-act="closeListen">Close</button></div><div class="pane listen-body"><div style="max-width:680px;margin:0 auto;padding:36px 24px 100px">'
       + '<h1 class="h1" style="font-size:30px;margin-bottom:26px">' + esc(b ? b.title : '') + '</h1>' + vis.map((h) => '<p>' + esc(h.text) + '</p>').join('') + '</div></div></div>';
   }
+  if (T.azAsk) o += '<div class="scrim"><div class="dialog" role="dialog" aria-label="Set up Microsoft voice"><h2 class="h2">Set up Microsoft voice</h2><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">' + azFields() + '</div><button class="btn" style="align-self:flex-end" data-act="azCancel">Not now</button></div></div>';
   if (T.pending) {
     o += '<div class="scrim"><div class="dialog" role="dialog" aria-label="Prompt holder is full"><h2 class="h2">Your prompt holder is full</h2><p class="muted" style="margin:0;font-size:14px;line-height:1.5">It holds ' + HOLD + '. Shelve one to make room for: <em>' + esc(short(T.pending.text, 90)) + '</em></p>'
       + S.holder.map((p) => '<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)"><span style="flex:1;min-width:0;font-family:var(--serif);font-size:15px;line-height:1.4">' + esc(short(p.text, 110)) + '</span><button class="btn sm primary" data-act="swapIn" data-id="' + esc(p.id) + '">Shelve this</button></div>').join('')
@@ -1025,17 +1161,17 @@ function render() {
   document.body.dataset.theme = S.theme;
   const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.setAttribute('content', S.theme === 'paper' ? '#F6F1E7' : '#141518');
   const scrolls = {}; document.querySelectorAll('.pane[id], .side').forEach((el, i) => { scrolls[el.id || 'side' + i] = el.scrollTop; });
-  const v = S.screen === 'read' ? viewRead() : S.screen === 'canvas' ? viewCanvas() : S.screen === 'write' ? viewWrite() : S.screen === 'draft' ? viewDraft() : viewLibrary();
+  const v = S.screen === 'read' ? viewRead() : S.screen === 'canvas' ? viewCanvas() : S.screen === 'sequence' ? viewSequence() : S.screen === 'write' ? viewWrite() : S.screen === 'draft' ? viewDraft() : viewLibrary();
   app.innerHTML = header() + '<main>' + v + '</main>' + overlays() + '<div id="toast" aria-live="polite"></div>';
   document.querySelectorAll('.pane[id], .side').forEach((el, i) => { const k = el.id || 'side' + i; if (scrolls[k]) el.scrollTop = scrolls[k]; });
-  document.querySelectorAll('.chunk-text').forEach(autosize);
-  document.body.classList.toggle('full', T.full && S.screen === 'canvas');
+  document.querySelectorAll('.chunk-text, .sline').forEach(autosize);
+  document.body.classList.toggle('full', T.full && (S.screen === 'canvas' || S.screen === 'sequence'));
   if (S.screen === 'canvas') drawTable();
   renderToast();
   if (S.screen === 'library') updateStorageInfo();
 }
 function autosize(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
-function go(screen) { T.wg = null;
+function go(screen) { if (T.say) nvStop(); T.azAsk = false; T.wg = null; T.full = false; T.tray = true; T.sread = false;
   S.screen = screen; T.confirmDelete = false;
   if (screen === 'library') syncReadwise(false);
   if (screen !== 'draft') { T.exportMsg = ''; T.exportFile = null; }
@@ -1083,12 +1219,13 @@ app.addEventListener('click', async (e) => {
     case 'azSave': {
       const k = (T.azDraft.key || '').trim(); if (!k) { azSet('Paste your key first.'); return; }
       await vault.put(AZ_KEY, { key: k, region: T.azDraft.region || 'uksouth' });
-      T.azDraft = { key: '', region: T.azDraft.region }; T.showAzure = false; render();
+      T.azDraft = { key: '', region: T.azDraft.region }; T.showAzure = false; T.azAsk = false; render();
       azSpeak([{ id: null, text: 'Margins is ready to read to you.' }]); break;
     }
     case 'azForget': await vault.put(AZ_KEY,null); nvStop(); T.azStatus = ''; T.showAzure = false; render(); break;
     case 'azAll': azSpeak(b.highlights.filter((h) => S.section === 'all' || h.section === S.section)); break;
-    case 'azOne': azSpeak(b.highlights.filter((h) => h.id === id)); break;
+    case 'say': say(el.dataset.say); break;
+    case 'azCancel': T.azAsk = false; T.azDraft.key = ''; render(); break;
     case 'azRate': { const r = [0.8, 1, 1.15, 1.3]; S.azRate = r[(r.indexOf(S.azRate || 1) + 1) % r.length]; save(); render(); break; }
     case 'clearVoice': clearVoiceFiles(); break;
     case 'nvStop': nvStop(); markSpeaking(null); break;
@@ -1142,10 +1279,18 @@ app.addEventListener('click', async (e) => {
     case 'rwToggle': T.showRw = !T.showRw; T.rwDraft = ''; T.rwMsg = ''; render(); break;
     case 'rwSave': rwSave(); break;
     case 'rwSync': syncReadwise(true); break;
-    case 'rwAll': syncReadwise(true, true); break;
     case 'rwForget': await vault.put(RW_KEY,null); T.rwMsg = ''; T.showRw = false; render(); toast('Readwise token removed from this device'); break;
     case 'rwAdd': { const h = rwItem(id); if (h) addToHolder({ id: h.id, text: h.text, source: [h.author, h.title].filter(Boolean).join(' · '), note: h.note }); break; }
     case 'rwDismiss': { const sn = snap(); S.rw.inbox = S.rw.inbox.filter((x) => x.id !== id); save(); render(); toast('Dismissed. It stays in Readwise.', sn); break; }
+    case 'sHead': case 'sGap': {
+      const i = { id: uid(), kind: act === 'sHead' ? 'head' : 'gap', text: '' }; seqOf(draft()).push(i); save(); render();
+      const el2 = document.getElementById('si-' + i.id); if (el2) { el2.scrollIntoView({ block: 'nearest' }); el2.focus(); } break;
+    }
+    case 'sOut': seqOut(id); break;
+    case 'sRead': T.sread = !T.sread; render(); break;
+    case 'sLine': { T.sread = false; render(); const l = document.getElementById('si-' + id); if (l) { l.scrollIntoView({ block: 'center' }); l.focus(); } break; }
+    case 'sFull': T.full = !T.full; render(); break;
+    case 'sDraft': seqToDraft(); break;
     case 'tAdd': { const p = S.holder.find((x) => x.id === id); if (p) { placeCards([p]); } break; }
     case 'tAll': placeCards(offTable()); break;
     case 'tTray': T.tray = !T.tray; render(); break;
@@ -1177,6 +1322,11 @@ app.addEventListener('input', (e) => {
   const v = e.target.value;
   if (f === 'azKeyDraft') { T.azDraft.key = v; return; }
   if (f === 'rwToken') { T.rwDraft = v; return; }
+  if (f === 'seqText' || f === 'seqLine') {
+    const i = seqOf(draft()).find((x) => x.id === e.target.dataset.id); if (!i) return;
+    if (f === 'seqText') i.text = v; else { i.line = v; autosize(e.target); }
+    save(); return;
+  }
   if (f === 'para') {
     const g = groupById(T.wg); if (!g) return;
     if (!g.box) g.box = outline(g); // keeps the writing on the table even if every card is taken away
@@ -1214,7 +1364,8 @@ app.addEventListener('change', (e) => {
     return;
   }
   const f = t.dataset && t.dataset.field;
-  if (f === 'azVoice') { S.azVoice = t.value; save(); }
+  if (f === 'seqDraft') { S.activeDraft = t.value; T.sopen = null; T.exportMsg = ''; T.exportFile = null; save(); render(); }
+  else if (f === 'azVoice') { S.azVoice = t.value; save(); }
   else if (f === 'azRegionDraft') { T.azDraft.region = t.value; }
   else if (f === 'moveTarget') { S.moveTarget = t.value; save(); const sb = document.getElementById('sendBtn'), wg = groupById(T.wg); if (sb && wg) sb.disabled = !(wg.text.trim() && S.moveTarget); const mb = document.getElementById('moveBtn'); const cur = curPrompt(); if (mb) mb.disabled = !((cur && (S.promptNotes[cur.id] || '').trim()) && S.moveTarget); }
   else if (f === 'sources') { S.includeSources = t.checked; T.exportFile = null; T.exportMsg = ''; save(); render(); }
@@ -1357,7 +1508,7 @@ function drawPanel() {
   const c = S.table.cards.find((x) => x.id === T.tsel), g = S.table.groups.find((x) => x.id === T.tsel);
   if (!c && !g && !S.table.cards.length && !S.table.groups.length) { p.innerHTML = '<p class="thint">Tap a prompt to put it on the table. Drag cards close together to make a cluster, then name the paragraph it could become.</p>'; return; }
   p.innerHTML = c ? '<div class="tpanel"><p class="full">' + esc(c.text) + '</p>' + (c.note ? '<p class="hl-note" style="margin:0"><span>Your note</span> ' + esc(c.note) + '</p>' : '') + '<p class="muted" style="margin:0;font-size:13px">' + esc(c.source) + '</p>'
-      + '<div class="rowc"><button class="btn sm" data-act="tOff" data-id="' + esc(c.id) + '">Take off table</button><button class="btn sm ghost" data-act="tClose">Close</button></div></div>'
+      + '<div class="rowc">' + sayBtn('h:' + c.id, 'Listen to this highlight') + '<button class="btn sm" data-act="tOff" data-id="' + esc(c.id) + '">Take off table</button><button class="btn sm ghost" data-act="tClose">Close</button></div></div>'
     : g ? '<div class="tpanel"><label class="label" for="topic" style="margin:0">What is this paragraph about?</label><input id="topic" class="field" style="font-size:17px" data-field="topic" data-id="' + esc(g.id) + '" value="' + esc(g.name) + '" autocomplete="off" placeholder="Topic"><p class="muted" style="margin:0;font-size:13px">' + inGroup(g.id).length + (inGroup(g.id).length === 1 ? ' card' : ' cards') + '</p>'
       + '<button class="btn primary" data-act="tWrite" data-id="' + esc(g.id) + '">' + (g.text.trim() ? 'Continue writing' : 'Write this paragraph') + ' →</button><div class="rowc"><button class="btn sm" data-act="tClose">Done</button><button class="btn sm ghost" data-act="tSplit" data-id="' + esc(g.id) + '">Break up cluster</button></div></div>' : '';
 }
@@ -1478,6 +1629,130 @@ document.addEventListener('keydown', (e) => {
   else return;
   e.preventDefault(); drawTable();
   const again = [...document.getElementById('world').children].find((n) => n.dataset.card === id || n.dataset.group === id); if (again) again.focus();
+});
+
+// ---------- sequence: put highlights in order with a finger ----------
+function seqPut(ref, at) {
+  const p = seqPool().find((x) => x.id === ref); if (!p) return;
+  seqOf(draft()).splice(at, 0, { id: uid(), kind: 'card', ref: p.id, text: p.text, source: p.source || '', note: p.note || '', line: '' });
+  save(); render();
+}
+function seqMove(id, at) { // at: its place once it has been lifted out
+  const q = seqOf(draft()), i = q.find((x) => x.id === id); if (!i) return;
+  q.splice(q.indexOf(i), 1); q.splice(Math.max(0, Math.min(q.length, at)), 0, i); save(); render();
+}
+function seqOut(id) {
+  const d = draft(), i = seqOf(d).find((x) => x.id === id); if (!i) return;
+  const sn = snap(); d.seq = d.seq.filter((x) => x !== i);
+  let msg = i.kind === 'head' ? 'Heading removed' : i.kind === 'gap' ? 'Gap removed' : 'Back with your highlights';
+  if (i.kind === 'card' && ![S.holder, S.table.cards, S.shelf].some((l) => l.some((p) => p.id === i.ref))) { S.shelf.unshift({ id: i.ref, text: i.text, source: i.source, note: i.note }); msg = 'Moved to your shelf in Write'; } // never lose a card
+  if (i.kind === 'card' && i.line.trim()) msg += '. Your line was removed';
+  save(); render(); toast(msg, sn);
+}
+// One card, one paragraph. Running it again adds what's new and follows the new order, but never overwrites what has been written.
+function seqToDraft() {
+  const d = draft(), q = seqOf(d), sn = snap(), had = d.chunks.some((c) => c.from), ids = new Set(q.filter((i) => i.kind !== 'head').map((i) => i.id));
+  const first = [], after = {}, old = {}; let prev = null;
+  d.chunks.forEach((c) => {
+    if (c.from && ids.has(c.from)) { old[c.from] = c; prev = c.from; return; }
+    if (c.from) { if (!c.text.trim()) return; delete c.from; } // its card has left the sequence: keep the writing
+    if (prev) (after[prev] = after[prev] || []).push(c); else first.push(c); // paragraphs of his own stay behind the one they follow
+  });
+  let topic = ''; const out = first;
+  q.forEach((i) => {
+    if (i.kind === 'head') { topic = i.text.trim(); return; }
+    const c = old[i.id] || { id: uid(), text: '', seed: '' }, line = i.kind === 'card' ? i.line.trim() : '';
+    if (c.text === c.seed) { c.text = line; c.seed = line; }
+    Object.assign(c, { from: i.id, topic: topic, source: i.source || '', quote: i.kind === 'card' ? i.text : '', note: i.note || '', gap: i.kind === 'gap' ? i.text.trim() || 'something is missing here' : '' });
+    topic = ''; out.push(c); (after[i.id] || []).forEach((x) => out.push(x));
+  });
+  d.chunks = out; T.exportMsg = ''; T.exportFile = null; go('draft'); toast(had ? 'Draft updated to match your sequence' : 'Draft created from your sequence', sn);
+}
+let sd = null; // the card being moved
+const seqKids = () => [...document.querySelectorAll('#seqList > [data-item]:not(.gone)')];
+function seqLift() {
+  const el = sd.el, b = el.getBoundingClientRect();
+  sd.on = true; clearTimeout(sd.timer); if (document.activeElement) document.activeElement.blur();
+  sd.ox = sd.x0 - b.left; sd.oy = sd.y0 - b.top;
+  sd.ghost = el.cloneNode(true); sd.ghost.classList.add('ghost'); sd.ghost.style.width = b.width + 'px'; sd.ghost.style.height = b.height + 'px';
+  sd.ghost.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+  const v = el.querySelector('.sline'), g = sd.ghost.querySelector('.sline'); if (v) g.value = v.value;
+  document.body.appendChild(sd.ghost);
+  sd.slot = document.createElement('div'); sd.slot.className = 'slot'; sd.slot.style.height = b.height + 'px';
+  if (sd.item) el.before(sd.slot);
+  el.classList.add('gone');
+  if (navigator.vibrate) { try { navigator.vibrate(10); } catch (er) {} }
+  seqTrack(); sd.raf = requestAnimationFrame(seqScroll);
+}
+function seqSlot(before) { // move the space, letting the other cards slide out of its way
+  const list = document.getElementById('seqList');
+  if (sd.slot.parentNode === list && sd.slot.nextElementSibling === before) return;
+  const kids = seqKids(), was = kids.map((k) => k.offsetTop);
+  list.insertBefore(sd.slot, before);
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  kids.forEach((k, n) => { const dy = was[n] - k.offsetTop; if (dy && k.animate) k.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: 150, easing: 'ease-out' }); });
+}
+function seqTrack() {
+  sd.ghost.style.transform = 'translate(' + Math.max(10, sd.x - sd.ox) + 'px,' + (sd.y - sd.oy) + 'px) rotate(1.2deg)';
+  const list = document.getElementById('seqList'), pool = document.getElementById('seqPool'), b = list.getBoundingClientRect(), c = pool.getBoundingClientRect();
+  const inside = (r) => sd.x >= r.left && sd.x <= r.right && sd.y >= r.top - 40 && sd.y <= r.bottom + 40;
+  // from the pool, count it as over the list once the card's own left part is, so a short drag is enough
+  sd.over = inside(b) || (!sd.item && sd.x - sd.ox < b.right - 60 && sd.y >= b.top - 40 && sd.y <= b.bottom + 40 && b.right <= c.left + 2) ? 'list' : inside(c) ? 'pool' : null;
+  pool.classList.toggle('drop', !!sd.item && sd.over === 'pool');
+  if (sd.over !== 'list') { if (!sd.item || sd.over === 'pool') sd.slot.remove(); return; }
+  const y = sd.y - b.top + list.scrollTop, next = seqKids().find((k) => y < k.offsetTop + k.offsetHeight / 2);
+  seqSlot(next || list.querySelector('.sempty') || null);
+}
+function seqScroll() { // scroll when the card is held near the top or bottom
+  if (!sd || !sd.on) return;
+  const el = document.getElementById(sd.over === 'pool' ? 'seqPool' : 'seqList'), b = el.getBoundingClientRect(), up = b.top + 70 - sd.y, down = sd.y - b.bottom + 70, was = el.scrollTop;
+  if (up > 0) el.scrollTop -= Math.min(14, up / 5); else if (down > 0) el.scrollTop += Math.min(14, down / 5);
+  if (el.scrollTop !== was) seqTrack();
+  sd.raf = requestAnimationFrame(seqScroll);
+}
+function seqDone(drop) {
+  const h = sd; sd = null; if (!h) return;
+  clearTimeout(h.timer); if (!h.on) return;
+  cancelAnimationFrame(h.raf); h.ghost.remove();
+  const at = h.slot.parentNode ? [...h.slot.parentNode.querySelectorAll('[data-item]:not(.gone)')].filter((k) => k.compareDocumentPosition(h.slot) & 4).length : -1;
+  if (drop && h.item && h.over === 'pool') seqOut(h.item);
+  else if (drop && at >= 0 && h.item) seqMove(h.item, at);
+  else if (drop && at >= 0) seqPut(h.ref, at);
+  else render();
+}
+app.addEventListener('pointerdown', (e) => {
+  if (S.screen !== 'sequence' || sd || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  const el = e.target.closest('[data-item],[data-pool]'), grip = e.target.closest('.sgrip'); if (!el || (!grip && e.target.closest('input,textarea,button'))) return;
+  sd = { el: el, item: el.dataset.item || null, ref: el.dataset.pool || null, pid: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false, now: !!grip || e.pointerType === 'mouse', quote: !!e.target.closest('.q') };
+  if (!sd.now) sd.timer = setTimeout(() => { if (sd && !sd.on) seqLift(); }, 220); // hold a card to lift it; a quick swipe still scrolls
+  try { el.setPointerCapture(e.pointerId); } catch (er) {}
+});
+app.addEventListener('pointermove', (e) => {
+  if (!sd || e.pointerId !== sd.pid) return;
+  sd.x = e.clientX; sd.y = e.clientY;
+  if (sd.on) { seqTrack(); return; }
+  const far = Math.hypot(sd.x - sd.x0, sd.y - sd.y0);
+  if (sd.now) { if (far > 5) seqLift(); } else if (far > 10) seqDone(false);
+});
+app.addEventListener('pointerup', (e) => {
+  if (!sd || e.pointerId !== sd.pid) return;
+  if (sd.on) { seqDone(true); return; }
+  const h = sd; seqDone(false);
+  if (h.ref) { seqPut(h.ref, seqOf(draft()).length); const l = document.getElementById('seqList'); l.scrollTop = l.scrollHeight; }
+  else if (h.quote) { T.sopen = T.sopen === h.item ? null : h.item; render(); }
+});
+app.addEventListener('pointercancel', (e) => { if (sd && e.pointerId === sd.pid) seqDone(false); });
+document.addEventListener('touchmove', (e) => { if (sd && sd.on) e.preventDefault(); }, { passive: false });
+app.addEventListener('contextmenu', (e) => { if (S.screen === 'sequence' && e.target.closest('[data-item],[data-pool]') && !e.target.closest('input,textarea')) e.preventDefault(); });
+document.addEventListener('keydown', (e) => {
+  if (S.screen !== 'sequence' || T.locked) return;
+  if (e.key === 'Escape') { if (sd) seqDone(false); else if (T.sread) { T.sread = false; render(); } else if (T.full) { T.full = false; render(); } return; }
+  const ref = e.target.dataset && e.target.dataset.pool;
+  if (ref && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); seqPut(ref, seqOf(draft()).length); return; }
+  if (e.target.classList && e.target.classList.contains('sgrip') && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+    e.preventDefault(); const id = e.target.dataset.id, n = seqOf(draft()).findIndex((x) => x.id === id);
+    seqMove(id, n + (e.key === 'ArrowUp' ? -1 : 1)); const g = document.querySelector('.sgrip[data-id="' + id + '"]'); if (g) g.focus();
+  }
 });
 
 // ---------- self-update: always run the newest version from GitHub ----------
